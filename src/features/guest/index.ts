@@ -1,1 +1,1 @@
-export {};
+export { GuestPage } from "./GuestPage";
