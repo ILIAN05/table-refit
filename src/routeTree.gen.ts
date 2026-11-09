@@ -10,15 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as StaffRouteImport } from './routes/staff'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardQrRouteImport } from './routes/dashboard.qr'
+import { Route as DashboardTablesRouteImport } from './routes/dashboard.tables'
 import { Route as TTokenRouteImport } from './routes/t.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -41,6 +50,21 @@ const StaffRoute = StaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardQrRoute = DashboardQrRouteImport.update({
+  id: '/qr',
+  path: '/qr',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardTablesRoute = DashboardTablesRouteImport.update({
+  id: '/tables',
+  path: '/tables',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const TTokenRoute = TTokenRouteImport.update({
   id: '/t/$token',
   path: '/t/$token',
@@ -49,11 +73,15 @@ const TTokenRoute = TTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,28 +89,65 @@ export interface FileRoutesByTo {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
+  '/dashboard': typeof DashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/demo' | '/kitchen' | '/login' | '/staff' | '/t/$token'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/demo'
+    | '/kitchen'
+    | '/login'
+    | '/staff'
+    | '/dashboard/qr'
+    | '/dashboard/tables'
+    | '/t/$token'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/demo' | '/kitchen' | '/login' | '/staff' | '/t/$token'
+  to:
+    | '/'
+    | '/demo'
+    | '/kitchen'
+    | '/login'
+    | '/staff'
+    | '/dashboard/qr'
+    | '/dashboard/tables'
+    | '/t/$token'
+    | '/dashboard'
   id:
-    '__root__' | '/' | '/demo' | '/kitchen' | '/login' | '/staff' | '/t/$token'
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/demo'
+    | '/kitchen'
+    | '/login'
+    | '/staff'
+    | '/dashboard/qr'
+    | '/dashboard/tables'
+    | '/t/$token'
+    | '/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   DemoRoute: typeof DemoRoute
   KitchenRoute: typeof KitchenRoute
   LoginRoute: typeof LoginRoute
@@ -97,6 +162,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -127,6 +199,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/qr': {
+      id: '/dashboard/qr'
+      path: '/qr'
+      fullPath: '/dashboard/qr'
+      preLoaderRoute: typeof DashboardQrRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/tables': {
+      id: '/dashboard/tables'
+      path: '/tables'
+      fullPath: '/dashboard/tables'
+      preLoaderRoute: typeof DashboardTablesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/t/$token': {
       id: '/t/$token'
       path: '/t/$token'
@@ -137,8 +230,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DashboardRouteChildren {
+  DashboardQrRoute: typeof DashboardQrRoute
+  DashboardTablesRoute: typeof DashboardTablesRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardQrRoute: DashboardQrRoute,
+  DashboardTablesRoute: DashboardTablesRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   DemoRoute: DemoRoute,
   KitchenRoute: KitchenRoute,
   LoginRoute: LoginRoute,
