@@ -51,7 +51,7 @@ async function buildPdf(cards: CardData[], size: CardSize) {
     const qrSize = Math.min(w * 0.7, h - 34);
     const cell = qrSize / matrix.length;
     const x0 = x + (w - qrSize) / 2;
-    pdf.setFillColor(0);
+    pdf.setFillColor(0, 0, 0);
     matrix.forEach((row, ry) => row.forEach((dark, rx) => { if (dark) pdf.rect(x0 + rx * cell, y + 16 + ry * cell, cell, cell, "F"); }));
     pdf.setFont("helvetica", "normal").setFontSize(small).text(CARD_TEXT, x + w / 2, y + 16 + qrSize + 7, { align: "center", maxWidth: w - 6 });
   });

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useDashboard, useRestaurant, useTables } from "../hooks";
 import { CARD_SIZES, cardSvg, cardsPerPage, guestUrl, type CardData, type CardSize } from "../qr";
 
-const BASE_URL = import.meta.env.VITE_PUBLIC_APP_URL as string | undefined;
+const BASE_URL = import.meta.env["VITE_PUBLIC_APP_URL"] as string | undefined;
 
 async function run(fn: () => Promise<void>) {
   try { await fn(); } catch { toast.error("Downloaden mislukt. Probeer opnieuw."); }
