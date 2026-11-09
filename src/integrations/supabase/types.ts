@@ -868,6 +868,10 @@ export type Database = {
         Returns: string
       }
       _option_ordered: { Args: { _id: string }; Returns: boolean }
+      _parse_allergens: {
+        Args: { _v: Json }
+        Returns: Database["public"]["Enums"]["allergen"][]
+      }
       _place_order_core: {
         Args: {
           p_client_request_id: string
