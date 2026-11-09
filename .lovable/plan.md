@@ -26,12 +26,12 @@ Remove direct writes on `menu_categories`, `menu_items`, `menu_item_options` (dr
 |---|---|
 | `save_category(p_restaurant_id, p_id null, p_data)` | role; NL name 1–60 chars, FR/EN ≤60; station kitchen/bar; new → sort_order at end |
 | `reorder_categories(p_restaurant_id, p_ids uuid[])` | role; ids are exactly all categories of that restaurant |
-| `delete_category(p_id)` | role; no items (incl. archived) → else `CATEGORY_NOT_EMPTY` |
+| `delete_category(p_id)` | owner only; no items (incl. archived) → else `CATEGORY_NOT_EMPTY` |
 | `save_menu_item(p_id null, p_data)` | role on category's restaurant; name 1–80, description ≤500; price 0–999.99, 2 decimals; allergens subset of enum; image_url must be inside `restaurant-media/<restaurant_id>/` or null; category same restaurant |
 | `reorder_menu_items(p_category_id, p_ids uuid[])` | role; ids = all non-archived items of that category |
 | `save_item_options(p_menu_item_id, p_options jsonb)` | role; replaces the full option list: max 10 groups, 20 options per group, names 1–40, delta -100..100; existing options that were ordered are never deleted – removed ones get archived instead; others deleted |
 | `archive_menu_item(p_id, p_archived bool)` | role; archiving also sets not visible for guests; restore keeps old position |
-| `delete_menu_item(p_id)` | role; only when never in order_items → else `ITEM_HAS_ORDERS`; removes its recipe_lines and options |
+| `delete_menu_item(p_id)` | owner only; only when never in order_items → else `ITEM_HAS_ORDERS`; removes its recipe_lines and options |
 
 "Ordered" check for options: search `order_items.options` json for the option id.
 Images: path `<restaurant_id>/menu/<uuid>.<ext>`, PNG/JPG/WEBP ≤5 MB (same rules as logo).
@@ -48,8 +48,10 @@ Images: path `<restaurant_id>/menu/<uuid>.<ext>`, PNG/JPG/WEBP ≤5 MB (same rul
 - Re-run phase A guest checks (idempotency, stock, rate limit).
 - Browser check as demo manager: add/edit/reorder/archive, preview button.
 
-## Open questions
-1. **Images**: the image storage still doesn't exist (your workspace blocks public file storage). Should I (a) wait until an admin enables public storage, or (b) use private storage with temporary links for guests? Until then image upload stays disabled.
-2. **Manager rights**: in 5a "managers cannot delete things". Is real delete of never-ordered items/options/empty categories owner-only, with managers allowed to archive? (Proposed: yes.)
-3. **Available vs archived**: today an item with "Beschikbaar" off is shown greyed out to guests. Keep that (temporary, e.g. "vandaag niet"), with archive = fully hidden? (Proposed: yes.)
-4. **Preview for the demo**: for the demo restaurant open `demo-t01`; for own restaurants table 1 — agreed?
+## Decisions
+1. **Images**: create bucket `restaurant-media` if missing, exactly as 5a: public read, 5 MB, png/jpeg/webp, per-restaurant folder policies (existing upload/update/delete policies stay). Image upload enabled for logos and menu items.
+2. **Rights**: real delete (never-ordered items/options, empty categories) is owner-only; managers may archive and restore.
+3. **Available vs archived**: "Beschikbaar" off = greyed out for guests (temporary); archived = fully hidden.
+4. **Preview**: demo restaurant opens `demo-t01`; own restaurants open table 1, or the lowest active table.
+5. **save_item_options** matches by id: existing options are updated in place (id kept); new ones inserted; only options truly removed are archived (if ordered) or deleted.
+6. **_place_order_core**: reject a line when item price + chosen option deltas < 0 with `INVALID_OPTION` (applies to guest and staff ordering). DB test covers it.
