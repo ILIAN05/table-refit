@@ -43,6 +43,13 @@
       "when": 1794220260950,
       "tag": "0005_dashboard_settings_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794227306187,
+      "tag": "0006_menu_manager",
+      "breakpoints": true
     }
   ]
 }
