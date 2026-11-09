@@ -8,6 +8,13 @@
       "when": 1794216074215,
       "tag": "0000_foundations_schema_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794216165365,
+      "tag": "0001_foundations_rpc_functions",
+      "breakpoints": true
     }
   ]
 }

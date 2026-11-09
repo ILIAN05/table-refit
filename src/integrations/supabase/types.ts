@@ -828,8 +828,76 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _current_session: {
+        Args: { _table_id: string }
+        Returns: {
+          closed_at: string | null
+          closed_by: string | null
+          confirmed: boolean
+          created_at: string
+          id: string
+          last_activity_at: string
+          opened_at: string
+          restaurant_id: string
+          table_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "table_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _is_open_at: {
+        Args: { _at: string; _hours: Json; _tz: string }
+        Returns: boolean
+      }
       _recompute_sold_out: {
         Args: { _menu_item_id: string }
+        Returns: undefined
+      }
+      _resolve_table: {
+        Args: { _token: string }
+        Returns: {
+          active: boolean
+          area: string | null
+          created_at: string
+          id: string
+          number: number
+          qr_token: string
+          restaurant_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tables"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _restore_order_stock: {
+        Args: { _order_id: string; _user: string }
+        Returns: undefined
+      }
+      close_table_session: {
+        Args: { p_session_id: string }
+        Returns: undefined
+      }
+      confirm_session: { Args: { p_session_id: string }; Returns: undefined }
+      create_restaurant: { Args: { p_name: string }; Returns: string }
+      create_service_request: {
+        Args: {
+          p_payment_preference?: Database["public"]["Enums"]["payment_preference"]
+          p_token: string
+          p_type: Database["public"]["Enums"]["service_request_type"]
+        }
+        Returns: Json
+      }
+      get_menu: { Args: { p_token: string }; Returns: Json }
+      get_my_visit: { Args: { p_token: string }; Returns: Json }
+      get_table_context: { Args: { p_token: string }; Returns: Json }
+      handle_service_request: {
+        Args: { p_request_id: string }
         Returns: undefined
       }
       has_role: {
@@ -840,6 +908,37 @@ export type Database = {
         Returns: boolean
       }
       is_member: { Args: { _restaurant_id: string }; Returns: boolean }
+      place_order: {
+        Args: { p_client_request_id: string; p_items: Json; p_token: string }
+        Returns: Json
+      }
+      record_stock_movement: {
+        Args: {
+          p_delta: number
+          p_inventory_item_id: string
+          p_note?: string
+          p_reason: Database["public"]["Enums"]["stock_reason"]
+        }
+        Returns: undefined
+      }
+      regenerate_table_token: { Args: { p_table_id: string }; Returns: string }
+      reset_demo: { Args: { p_restaurant_id: string }; Returns: undefined }
+      set_item_availability: {
+        Args: { p_available: boolean; p_menu_item_id: string }
+        Returns: undefined
+      }
+      set_order_status: {
+        Args: {
+          p_cancel_reason?: string
+          p_order_id: string
+          p_status: Database["public"]["Enums"]["order_status"]
+        }
+        Returns: undefined
+      }
+      set_ordering_enabled: {
+        Args: { p_enabled: boolean; p_restaurant_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       allergen:
