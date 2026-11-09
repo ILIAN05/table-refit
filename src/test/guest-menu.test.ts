@@ -16,12 +16,12 @@ const menu: Menu = {
 
 describe("guest menu", () => {
   it("hides items containing a selected allergen", () => {
-    const names = filterMenu(menu, "", ["milk"], "nl")[0].items.map((i) => i.id);
+    const names = filterMenu(menu, "", ["milk"], "nl")[0]!.items.map((i) => i.id);
     expect(names).toEqual(["steak"]);
   });
 
   it("searches in the chosen language", () => {
-    expect(filterMenu(menu, "frites en", [], "en")[0].items.map((i) => i.id)).toEqual(["steak"]);
+    expect(filterMenu(menu, "frites en", [], "en")[0]!.items.map((i) => i.id)).toEqual(["steak"]);
   });
 
   it("totals the cart including option price deltas", () => {

@@ -67,6 +67,6 @@ const ERRORS: Record<Lang, Record<string, string>> = {
 };
 
 export function errorText(code: string, detail: string | null, lang: Lang): string {
-  const msg = ERRORS[lang][code] ?? ERRORS[lang].UNKNOWN;
+  const msg = ERRORS[lang][code] ?? ERRORS[lang]["UNKNOWN"] ?? "";
   return msg.replace("{item}", detail ?? "—");
 }

@@ -55,8 +55,8 @@ export function ItemSheet({ item, maxQty, onClose, onAdd }: Props) {
 
         <div className="space-y-5 px-4 pb-6">
           {groups.map((group) => (
-            <fieldset key={group[0].group_name}>
-              <legend className="mb-2 font-semibold text-foreground">{tr(group[0], "group_name", lang)}</legend>
+            <fieldset key={group[0]?.group_name}>
+              <legend className="mb-2 font-semibold text-foreground">{group[0] ? tr(group[0], "group_name", lang) : ""}</legend>
               <div className="flex flex-wrap gap-2">
                 {group.map((o) => {
                   const active = selected.includes(o.id);
