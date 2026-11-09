@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useDashboard, useRestaurant } from "../../hooks";
+import { useMenu, useMenuActions } from "../../menu-hooks";
+import type { MenuCategory, MenuItem } from "../../menu-types";
+import { ConfirmDialog, type ConfirmRequest } from "../ConfirmDialog";
+import { ArchivedItems } from "./ArchivedItems";
+import { CategoryFormDialog } from "./CategoryFormDialog";
+import { CategorySection } from "./CategorySection";
+import { GuestPreviewButton } from "./GuestPreviewButton";
+import { ItemFormSheet, type ItemEditTarget } from "./ItemFormSheet";
+import { SortableList } from "./SortableList";
+
+export function MenuPage() {
+  const { current } = useDashboard();
+  const restaurant = useRestaurant(current.id);
+  const menu = useMenu(current.id);
+  const actions = useMenuActions(current.id);
+  const [editCat, setEditCat] = useState<MenuCategory | "new" | null>(null);
+  const [editItem, setEditItem] = useState<ItemEditTarget>(null);
+  const [confirm, setConfirm] = useState<ConfirmRequest>(null);
+  const isOwner = current.role === "owner";
+
+  if (menu.isLoading) return <p className="p-4 text-muted-foreground">Menu laden…</p>;
+  if (menu.error || !menu.data) return <p className="p-4">Het menu kon niet geladen worden.</p>;
+  const { categories, items } = menu.data;
+  const sorted = [...categories].sort((a, b) => a.sort_order - b.sort_order);
+  const archived = items.filter((i) => i.archived_at);
+
+  const askDeleteItem = (i: MenuItem) => setConfirm({
+    title: `"${i.name}" verwijderen?`, description: "Dit kan alleen als het gerecht nooit besteld werd. Dit kan niet ongedaan gemaakt worden.",
+    confirmLabel: "Verwijderen", onConfirm: () => actions.deleteItem.mutate(i.id),
+  });
+  const askDeleteCat = (c: MenuCategory) => setConfirm({
+    title: `Categorie "${c.name}" verwijderen?`, description: "Alleen lege categorieën kunnen verwijderd worden.",
+    confirmLabel: "Verwijderen", onConfirm: () => { actions.deleteCategory.mutate(c.id); setEditCat(null); },
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto text-2xl font-bold">Menu</h2>
+        <GuestPreviewButton restaurantId={current.id} isDemo={!!restaurant.data?.is_demo} />
+        <Button className="h-12" onClick={() => setEditCat("new")}>+ Categorie</Button>
+      </div>
+      {sorted.length === 0 && <p className="text-muted-foreground">Nog geen categorieën. Begin met "+ Categorie".</p>}
+      <SortableList ids={sorted.map((c) => c.id)} onReorder={(ids) => actions.reorderCategories.mutate(ids)}>
+        {(id, handle) => {
+          const c = sorted.find((x) => x.id === id)!;
+          return (
+            <CategorySection
+              category={c}
+              items={items.filter((i) => i.category_id === id)}
+              handle={handle}
+              actions={actions}
+              onEditCategory={() => setEditCat(c)}
+              onEditItem={(item) => setEditItem({ item })}
+              onNewItem={() => setEditItem({ categoryId: id })}
+            />
+          );
+        }}
+      </SortableList>
+      <ArchivedItems items={archived} isOwner={isOwner} actions={actions} onDelete={askDeleteItem} />
+
+      <CategoryFormDialog
+        category={editCat}
+        pending={actions.saveCategory.isPending}
+        onClose={() => setEditCat(null)}
+        onSave={(cid, data) => actions.saveCategory.mutate({ id: cid, data }, { onSuccess: () => setEditCat(null) })}
+      />
+      {isOwner && editCat && editCat !== "new" && !items.some((i) => i.category_id === editCat.id) && (
+        <div className="fixed inset-x-0 bottom-4 z-[60] flex justify-center">
+          <Button variant="destructive" className="h-12" onClick={() => askDeleteCat(editCat)}>Lege categorie verwijderen</Button>
+        </div>
+      )}
+      <ItemFormSheet
+        target={editItem}
+        restaurantId={current.id}
+        categories={sorted}
+        pending={actions.saveItem.isPending}
+        onClose={() => setEditItem(null)}
+        onSave={(iid, data, options) => actions.saveItem.mutate({ id: iid, data, options }, { onSuccess: () => setEditItem(null) })}
+      />
+      <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
+    </div>
+  );
+}
