@@ -222,3 +222,15 @@ describe("POS state in the staff view", () => {
     expect(tableStatus(t, Date.parse("2026-11-09T12:01:00Z")).posProblemCount).toBe(2);
   });
 });
+
+describe("POS error texts", () => {
+  it("translates codes and auth errors, keeps readable connector messages", async () => {
+    const { posErrorText } = await import("@/features/pos/texts");
+    expect(posErrorText(new Error("FORBIDDEN"))).toBe("Je hebt hiervoor geen rechten.");
+    expect(posErrorText(new Error("Unauthorized: Invalid token"))).toContain("niet meer aangemeld");
+    expect(posErrorText(new Error("Mock-kassa: gesimuleerde fout"))).toBe(
+      "Mock-kassa: gesimuleerde fout",
+    );
+    expect(posErrorText(new Error("SOMETHING_ELSE"))).toBe("Er ging iets mis. Probeer opnieuw.");
+  });
+});

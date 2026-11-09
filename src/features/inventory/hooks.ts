@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   archiveInventoryItem,
+  fetchCurrentStock,
   fetchInventory,
   fetchMovements,
   recordStockMovement,
   saveInventoryItem,
   setRecipeLines,
 } from "./api";
-import { lowStockItems } from "./logic";
+import { lowStockItems, round3 } from "./logic";
 import { inventoryErrorText } from "./texts";
 import type { InventoryItemDraft, RecipeLine } from "./types";
 
@@ -61,7 +62,22 @@ export type MovementInput = {
   delta: number;
   reason: "delivery" | "manual_correction";
   note: string | null;
+  /** For a count: the counted level. The delta is then recomputed from the live stock. */
+  countedLevel?: number;
 };
+
+/**
+ * A count is booked against the stock as it is right now, not as it was when the dialog opened:
+ * orders placed in between would otherwise make the correction wrong.
+ */
+async function bookMovement(v: MovementInput) {
+  let delta = v.delta;
+  if (v.countedLevel !== undefined) {
+    delta = round3(v.countedLevel - (await fetchCurrentStock(v.itemId)));
+    if (delta === 0) return;
+  }
+  await recordStockMovement(v.itemId, delta, v.reason, v.note);
+}
 
 export function useInventoryActions(restaurantId: string) {
   return {
@@ -76,7 +92,7 @@ export function useInventoryActions(restaurantId: string) {
     ),
     movement: useInvMutation(
       restaurantId,
-      (v: MovementInput) => recordStockMovement(v.itemId, v.delta, v.reason, v.note),
+      (v: MovementInput) => bookMovement(v),
       "Voorraad bijgewerkt",
     ),
     recipe: useInvMutation(

@@ -82,27 +82,43 @@ describe("stock movements", () => {
 
 describe("item form", () => {
   it("validates name, unit, threshold and initial stock", () => {
-    expect(validateItemDraft({ name: "Frieten", unit: "kg", low_stock_threshold: 2, initial_stock: 10 })).toBeNull();
-    expect(validateItemDraft({ name: "  ", unit: "kg", low_stock_threshold: 2 })).toBe("INVALID_NAME");
-    expect(validateItemDraft({ name: "x".repeat(61), unit: "kg", low_stock_threshold: 2 })).toBe("TEXT_TOO_LONG");
+    expect(
+      validateItemDraft({ name: "Frieten", unit: "kg", low_stock_threshold: 2, initial_stock: 10 }),
+    ).toBeNull();
+    expect(validateItemDraft({ name: "  ", unit: "kg", low_stock_threshold: 2 })).toBe(
+      "INVALID_NAME",
+    );
+    expect(validateItemDraft({ name: "x".repeat(61), unit: "kg", low_stock_threshold: 2 })).toBe(
+      "TEXT_TOO_LONG",
+    );
     expect(validateItemDraft({ name: "A", unit: "", low_stock_threshold: 2 })).toBe("INVALID_UNIT");
-    expect(validateItemDraft({ name: "A", unit: "kg", low_stock_threshold: -1 })).toBe("INVALID_THRESHOLD");
-    expect(validateItemDraft({ name: "A", unit: "kg", low_stock_threshold: 0, initial_stock: -1 })).toBe("INVALID_STOCK");
+    expect(validateItemDraft({ name: "A", unit: "kg", low_stock_threshold: -1 })).toBe(
+      "INVALID_THRESHOLD",
+    );
+    expect(
+      validateItemDraft({ name: "A", unit: "kg", low_stock_threshold: 0, initial_stock: -1 }),
+    ).toBe("INVALID_STOCK");
   });
 });
 
 describe("recipes", () => {
   const active = new Set(["steak", "fries"]);
   it("accepts a valid recipe and an empty one", () => {
-    expect(validateRecipe([{ inventory_item_id: "steak", quantity_per_portion: 1 }], active)).toBeNull();
+    expect(
+      validateRecipe([{ inventory_item_id: "steak", quantity_per_portion: 1 }], active),
+    ).toBeNull();
     expect(validateRecipe([], active)).toBeNull();
   });
   it("rejects duplicates, unknown items and bad quantities", () => {
     const steak = { inventory_item_id: "steak", quantity_per_portion: 1 };
     expect(validateRecipe([steak, steak], active)).toBe("INVALID_RECIPE");
-    expect(validateRecipe([{ inventory_item_id: "gone", quantity_per_portion: 1 }], active)).toBe("INVALID_RECIPE");
+    expect(validateRecipe([{ inventory_item_id: "gone", quantity_per_portion: 1 }], active)).toBe(
+      "INVALID_RECIPE",
+    );
     expect(validateRecipe([{ ...steak, quantity_per_portion: 0 }], active)).toBe("INVALID_RECIPE");
-    expect(validateRecipe([{ ...steak, quantity_per_portion: 1001 }], active)).toBe("INVALID_RECIPE");
+    expect(validateRecipe([{ ...steak, quantity_per_portion: 1001 }], active)).toBe(
+      "INVALID_RECIPE",
+    );
   });
 
   const lines: RecipeLine[] = [
@@ -118,13 +134,31 @@ describe("recipes", () => {
     expect(portionsLeft("other", lines, items)).toBeNull();
   });
   it("finds the dishes that use an item", () => {
-    const dishes: RecipeDish[] = [{ id: "dish", name: "Steak-friet", category: "Hoofd", category_sort: 1, sort_order: 1, sold_out: false }];
+    const dishes: RecipeDish[] = [
+      {
+        id: "dish",
+        name: "Steak-friet",
+        category: "Hoofd",
+        category_sort: 1,
+        sort_order: 1,
+        sold_out: false,
+      },
+    ];
     expect(dishesUsing("fries", lines, dishes)).toEqual(["Steak-friet"]);
     expect(dishesUsing("beer", lines, dishes)).toEqual([]);
   });
   it("groups dishes per category in menu order", () => {
-    const d = (id: string, category: string, category_sort: number, sort_order: number): RecipeDish => ({ id, name: id, category, category_sort, sort_order, sold_out: false });
-    const groups = groupDishes([d("ijs", "Dessert", 3, 1), d("steak", "Hoofd", 2, 2), d("stoof", "Hoofd", 2, 1)]);
+    const d = (
+      id: string,
+      category: string,
+      category_sort: number,
+      sort_order: number,
+    ): RecipeDish => ({ id, name: id, category, category_sort, sort_order, sold_out: false });
+    const groups = groupDishes([
+      d("ijs", "Dessert", 3, 1),
+      d("steak", "Hoofd", 2, 2),
+      d("stoof", "Hoofd", 2, 1),
+    ]);
     expect(groups.map((g) => [g.category, g.dishes.map((x) => x.id)])).toEqual([
       ["Hoofd", ["stoof", "steak"]],
       ["Dessert", ["ijs"]],

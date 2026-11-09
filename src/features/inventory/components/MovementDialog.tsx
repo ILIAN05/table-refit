@@ -65,6 +65,7 @@ export function MovementDialog({ request, busy, onClose, onSave }: Props) {
       delta,
       reason: mode === "delivery" ? "delivery" : "manual_correction",
       note: fullNote || null,
+      ...(mode === "count" ? { countedLevel: value ?? 0 } : {}),
     });
   };
 

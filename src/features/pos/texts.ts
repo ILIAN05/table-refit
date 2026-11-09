@@ -10,6 +10,7 @@ const ERRORS: Record<string, string> = {
 export function posErrorText(e: unknown) {
   const code = e instanceof Error ? e.message : "";
   if (ERRORS[code]) return ERRORS[code];
+  if (code.startsWith("Unauthorized")) return "Je bent niet meer aangemeld. Meld je opnieuw aan.";
   // connector errors are already readable Dutch sentences
   return code && !/^[A-Z_]+$/.test(code) && code !== "UNKNOWN"
     ? code

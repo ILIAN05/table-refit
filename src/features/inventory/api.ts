@@ -81,6 +81,17 @@ export async function fetchMovements(
   }));
 }
 
+/** Fresh stock level of one item, read right before booking a count. */
+export async function fetchCurrentStock(itemId: string): Promise<number> {
+  const { data, error } = await supabase
+    .from("inventory_items")
+    .select("current_stock")
+    .eq("id", itemId)
+    .single();
+  check(error);
+  return Number(data!.current_stock);
+}
+
 export async function saveInventoryItem(
   restaurantId: string,
   id: string | null,
