@@ -44,7 +44,7 @@ export function SettingsForm({ restaurantId }: { restaurantId: string }) {
 
   return (
     <div className="space-y-6">
-      {saved.is_demo && <p className="rounded-xl bg-secondary p-3 font-semibold">Demorestaurant (niet aanpasbaar)</p>}
+      {saved.is_demo && <p className="rounded-xl bg-secondary p-3 font-semibold">Demorestaurant – deze status kan je niet wijzigen</p>}
       <section className="space-y-2">
         <Label htmlFor="name" className="text-base">Naam</Label>
         <Input id="name" className="h-12 text-base" maxLength={80} value={form.name} onChange={(e) => set("name", e.target.value)} />
