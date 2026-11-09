@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { LoginForm } from "./LoginForm";
 import { useSignOut, useStaffSession } from "./hooks";
 
-export type LoginRedirect = "/kitchen" | "/demo" | "/staff";
+export type LoginRedirect = "/kitchen" | "/demo" | "/staff" | "/dashboard";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Eigenaar",
@@ -21,6 +21,7 @@ export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | un
   const navigate = useNavigate();
   const canKitchen = session.data?.memberships.some((m) => KITCHEN_ROLES.includes(m.role)) ?? false;
 
+  const canDashboard = session.data?.memberships.some((m) => m.role === "owner" || m.role === "manager") ?? false;
   const canStaff = session.data?.memberships.some((m) => STAFF_ROLES.includes(m.role)) ?? false;
   // remember whether the user arrived signed out, so we only auto-redirect right after signing in
   const arrivedSignedOut = useRef(false);
@@ -33,9 +34,10 @@ export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | un
     if (redirectTo === "/demo") target = "/demo";
     else if (redirectTo === "/kitchen" && canKitchen) target = "/kitchen";
     else if (redirectTo === "/staff" && canStaff) target = "/staff";
+    else if (redirectTo === "/dashboard" && canDashboard) target = "/dashboard";
     else if (redirectTo || arrivedSignedOut.current) target = canStaff ? "/staff" : canKitchen ? "/kitchen" : null;
     if (target) void navigate({ to: target, replace: true });
-  }, [session.data?.email, redirectTo, canKitchen, canStaff, navigate]);
+  }, [session.data?.email, redirectTo, canKitchen, canStaff, canDashboard, navigate]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6">
@@ -59,6 +61,11 @@ export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | un
             )}
             {redirectTo === "/kitchen" && !canKitchen && (
               <p className="text-sm text-destructive">Voor het keukenscherm heb je de rol keuken, manager of eigenaar nodig.</p>
+            )}
+            {canDashboard && (
+              <Button asChild className="h-12 w-full">
+                <Link to="/dashboard">Naar dashboard</Link>
+              </Button>
             )}
             {canStaff && (
               <Button asChild className="h-12 w-full">
