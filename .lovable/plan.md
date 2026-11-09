@@ -22,9 +22,11 @@ Scope: settings, tables, QR codes, image storage. No onboarding, no menu manager
 - Deactivating a table with an open visit shows a warning first.
 
 ## 4. QR codes page
-- Per table: preview, download PNG, download PDF.
-- "Alles downloaden": one A4 PDF (grid of QR cards, e.g. 2×3 per page) and a ZIP with one PNG per table.
-- Each card: restaurant name, "Tafel X", the QR code, short text "Scan om te bestellen".
+- Per table: preview, download PNG, PDF and SVG.
+- "Alles downloaden": one A4 PDF (6 cards per page by default, 2×3), plus a ZIP with one PNG per table and a ZIP with one SVG per table.
+- Card size adjustable on the QR page (small / medium / large; cards per A4 page follow from the size, default = 6 per page).
+- SVG files are pure vector (QR as paths, text as outlined paths or plain text) so they can be used for laser engraving in the fablab.
+- Each card: restaurant name, "Tafel X", the QR code, and the text "Scan om te bestellen · Scannez pour commander · Scan to order".
 - URL in the QR = VITE_PUBLIC_APP_URL + /t/<token>. If VITE_PUBLIC_APP_URL is not set, the page shows an error and disables downloads (never falls back to the preview URL or window.location).
 - Only active tables are included in "Alles downloaden".
 - Generated fully in the browser (no server work, no files stored).
@@ -67,16 +69,18 @@ No new tables.
 - api.ts (RPC + storage calls), hooks.ts, opening-hours.ts (pure helpers: validate, sort, detect overnight), qr.ts (build URL from VITE_PUBLIC_APP_URL, PNG/PDF/ZIP generation), texts.ts (Dutch errors).
 - Components (< 200 lines): DashboardLayout, RestaurantSwitcher, SettingsForm, LogoUpload, OpeningHoursEditor, DayHoursRow, TablesList, TableFormDialog, RegenerateTokenDialog, QrCard, QrDownloads.
 - Libraries to add: `qrcode` (QR images), `jspdf` (A4 PDF), `jszip` (PNG bundle).
-- Tests: opening-hours validation (overlap, past-midnight), QR URL building (uses VITE_PUBLIC_APP_URL, rejects missing), table-number rules.
+- Tests: opening-hours validation (overlap, past-midnight), QR URL building (uses VITE_PUBLIC_APP_URL, rejects missing or placeholder values), cards-per-page for each card size, table-number rules.
 
-## 8. Open questions
-1. What is the value of VITE_PUBLIC_APP_URL (your published domain)? It is not set yet. Until published I can set it to the Lovable published URL once you publish.
-2. Should direct table/restaurant writes really be removed in favour of RPCs (my proposal, for server-side validation), or keep the current direct-update policies and only add constraints?
-3. Manager "cannot delete things": may a manager still replace/remove the restaurant logo (which deletes the old file)? Proposal: yes for logo/menu images, no for tables.
-4. Hard-deleting a never-used table: owner only (proposal), or not at all in 5a (deactivate only)?
-5. Opening-hours limits: max 4 slots per day and no overlapping slots – OK?
-6. Should a table number be reusable after a table is deactivated (e.g. replace table 5)? Proposal: no, the number stays taken; reactivate the old one instead.
-7. PDF layout: 6 cards per A4 (2×3, cut out) or 1 large card per page? Proposal: 6 per page.
+## 8. Decisions (confirmed)
+1. VITE_PUBLIC_APP_URL: your answer still contained the placeholder text. The app is not published yet, so there is no real address. I will add the setting and the QR page will show "Publiek adres ontbreekt" and block downloads until you give me the real address (or publish, after which I set it to the published URL).
+2. Direct writes on restaurants and tables are removed; RPCs only.
+3. Managers may upload, replace and remove logo and menu images; they cannot delete tables.
+4. Hard delete of a never-used table: owner only.
+5. Max 4 slots per day, no overlaps.
+6. Table numbers stay taken after deactivation; reactivate instead.
+7. PDF: 6 cards per A4 by default; card size adjustable on the QR page.
+8. SVG download per table and in "Alles downloaden".
+9. Card text: "Scan om te bestellen · Scannez pour commander · Scan to order".
 
 ## Technical notes
 - Verification: RPC checks as owner, manager, waiter (FORBIDDEN) and anon; manager delete_table → FORBIDDEN; storage upload to another restaurant's folder rejected; regenerate token makes old /t/<token> show "ongeldige QR-code"; QR PDF/PNG contain the VITE_PUBLIC_APP_URL link; linter run.
