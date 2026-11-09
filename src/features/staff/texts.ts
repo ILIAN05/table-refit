@@ -28,7 +28,8 @@ export function staffErrorText(e: unknown) {
   if (e instanceof StaffError) {
     const base = ERRORS[e.code];
     if (!base) return "Er ging iets mis. Probeer opnieuw.";
-    return e.detail && base.endsWith(":") || e.detail && base.endsWith("voor") ? `${base} ${e.detail}.` : base;
+    const takesDetail = base.endsWith(":") || base.endsWith("voor");
+    return takesDetail && e.detail ? `${base} ${e.detail}.` : base;
   }
   return "Er ging iets mis. Probeer opnieuw.";
 }
