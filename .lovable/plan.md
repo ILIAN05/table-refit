@@ -55,9 +55,15 @@ Scope: only /staff, plus the database changes it needs. No dashboard, inventory 
 - Order not cancelled (INVALID_TRANSITION); not already booked (idempotent: returns without change).
 - Sets pos_booked_at = now().
 
+**New: `unmark_pos_booked(p_order_id)`** (authenticated)
+- Order exists and is booked (else NOT_BOOKED); caller role waiter/manager/owner, else FORBIDDEN.
+- Waiter: only within 5 minutes after pos_booked_at (else UNDO_EXPIRED). Manager/owner: anytime.
+- Sets pos_booked_at = null, so the "Nog in te boeken" warning returns.
+
 **New: `staff_place_order(p_table_id, p_items, p_client_request_id)`** (authenticated)
-- Caller role waiter/manager/owner in the table's restaurant; table active.
-- Shares the same order logic as place_order: refactor the body into an internal `_place_order_core(table, items, client_request_id, placed_by, is_staff)` that both RPCs call, so validation and stock logic exist once.
+- Caller role waiter/manager/owner in the table's restaurant; table active; ordering_enabled (ORDERING_PAUSED).
+- Order gets needs_confirmation = false and the session is set confirmed = true.
+- Shares the same order logic as place_order: refactor the body into an internal `_place_order_core(table, items, client_request_id, placed_by, is_staff)` that both RPCs call, so validation and stock logic exist once. `_place_order_core` is not callable from the app: REVOKE EXECUTE FROM PUBLIC, anon, authenticated; only place_order and staff_place_order (SECURITY DEFINER) call it.
 - Same checks as place_order: idempotency, 1..max lines, quantity 1..max, note ≤ 200, items/options belong to restaurant and are orderable, stock locked and sufficient (whole order rejected naming the item), stock decrement + stock_movements, sold-out recompute, session opened if none, round number.
 - Skipped for staff: guest rate limit (already only counts placed_by is null), opening-hours check.
 - Sets placed_by = auth.uid().
@@ -66,7 +72,13 @@ Scope: only /staff, plus the database changes it needs. No dashboard, inventory 
 **Changed: `create_service_request`**
 - After token check: if restaurant is not is_demo and not open now (restaurant timezone, midnight slots handled by `_is_open_at`) → RESTAURANT_CLOSED. Guest page already shows a Dutch/FR/EN message for this code (will verify, add text if missing).
 
-**Changed (role tightening): `confirm_session`, `close_table_session`, `handle_service_request`** – verify they allow only waiter/manager/owner (not kitchen); adjust if needed.
+**Changed: `close_table_session(p_session_id, p_confirm_unbooked boolean default false)`**
+- Role waiter/manager/owner.
+- If the session has non-cancelled orders with pos_booked_at null and p_confirm_unbooked is false → UNBOOKED_ORDERS.
+- Closes the session and marks all open service requests of that table as handled (handled_by = caller).
+- Old one-argument signature is dropped and replaced, so there is a single function.
+
+**Changed (role tightening): `confirm_session`, `handle_service_request`** – verify they allow only waiter/manager/owner (not kitchen); adjust if needed.
 
 **Publication:** `ALTER PUBLICATION supabase_realtime ADD TABLE public.service_requests, public.table_sessions;`
 
@@ -78,13 +90,15 @@ No new tables, no anon grants, no new policies for anon.
 - Route: src/routes/staff.tsx with its own head() title/description.
 - Tests: floor-logic sorting and status, 10-minute POS warning.
 
-## 7. Open questions
-1. Should staff_place_order still be blocked when ordering is paused ("Bestellen pauzeren" in the kitchen)? Proposal: yes, block (kitchen paused means kitchen can't take more).
-2. Staff orders and first-order confirmation: proposal – a staff order never needs confirmation and also marks the session as confirmed.
-3. Should "Ingeboekt in kassa" be undoable (in case of a mis-tap)? Proposal: no undo in this phase.
-4. Closing a table with unserved or unbooked orders: warning only (allowed) or blocked? Proposal: warning only, as you described.
-5. Should cancelled orders also show the "Nog in te boeken" warning? Proposal: no, cancelled orders are excluded.
-6. After login, should waiters land on /staff automatically (and kitchen users on /kitchen)? Proposal: yes.
+## 7. Decisions (confirmed)
+1. staff_place_order is blocked when ordering is paused (ORDERING_PAUSED).
+2. Staff orders never need confirmation and mark the session as confirmed.
+3. "Ingeboekt in kassa" has an undo button (see unmark_pos_booked). After undo the order gets its warning back.
+4. Closing a table: unserved orders = warning only. Unbooked orders are listed and the close button stays disabled until the checkbox "Ik bevestig dat alles in de kassa is ingeboekt" is ticked.
+5. Cancelled orders are excluded from the POS warning.
+6. After login: waiter/manager/owner → /staff, kitchen → /kitchen.
 
 ## Technical notes
+- Regression after the refactor: re-run the phase A guest checks (idempotency, stock rejection and restore, rate limit 5 per 10 min, waiter-call cooldown) to prove place_order behaves exactly as before; confirm anon/authenticated get a permission error calling _place_order_core.
+- Also test: unmark within/after 5 minutes as waiter and as manager; close_table_session with unbooked orders with and without confirmation; open requests handled after close.
 - Verification: call each new RPC as the demo manager and as a kitchen user (FORBIDDEN), try staff_place_order outside hours on a non-demo restaurant, check create_service_request returns RESTAURANT_CLOSED, check anon still cannot read tables, run linter, and a tablet/phone browser pass of /staff.
