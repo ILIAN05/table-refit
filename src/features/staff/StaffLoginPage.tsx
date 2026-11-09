@@ -14,7 +14,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 const KITCHEN_ROLES = ["owner", "manager", "kitchen"];
 
-export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect }) {
+export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | undefined }) {
   const session = useStaffSession();
   const signOut = useSignOut();
   const navigate = useNavigate();
