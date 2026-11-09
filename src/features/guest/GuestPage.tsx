@@ -1,9 +1,8 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { GuestError } from "./api";
-import { cartTotal } from "./cart";
-import { useCart } from "./cart";
+import { cartTotal, useCart } from "./cart";
 import { useMenu, usePlaceOrder, useTableContext, useVisit } from "./hooks";
 import { DICTS } from "./i18n";
 import { errorText } from "./i18n-data";
@@ -44,7 +43,7 @@ export function GuestPage({ token }: { token: string }) {
   );
 
   const ctxValue = useMemo(() => ({ lang, t }), [lang, t]);
-  const wrap = (node: React.ReactNode) => (
+  const wrap = (node: ReactNode) => (
     <LangContext.Provider value={ctxValue}>
       {node}
       <Toaster position="top-center" />
