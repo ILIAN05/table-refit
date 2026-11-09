@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { LowStockNavBadge } from "@/features/inventory";
 import { DashboardContext } from "../hooks";
 import type { DashboardRestaurant } from "../types";
 
@@ -10,6 +11,7 @@ const NAV = [
   { to: "/dashboard/menu", label: "Menu" },
   { to: "/dashboard/tables", label: "Tafels" },
   { to: "/dashboard/qr", label: "QR-codes" },
+  { to: "/dashboard/inventory", label: "Voorraad" },
 ] as const;
 
 export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaurant[] }) {
@@ -61,6 +63,7 @@ export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaur
               activeProps={{ className: "bg-primary text-primary-foreground" }}
             >
               {n.label}
+              {n.to === "/dashboard/inventory" && <LowStockNavBadge restaurantId={value.current.id} />}
             </Link>
           ))}
         </nav>

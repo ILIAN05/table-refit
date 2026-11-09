@@ -16,6 +16,7 @@ import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardInventoryRouteImport } from './routes/dashboard.inventory'
 import { Route as DashboardMenuRouteImport } from './routes/dashboard.menu'
 import { Route as DashboardQrRouteImport } from './routes/dashboard.qr'
 import { Route as DashboardTablesRouteImport } from './routes/dashboard.tables'
@@ -56,6 +57,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardInventoryRoute = DashboardInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardMenuRoute = DashboardMenuRouteImport.update({
   id: '/menu',
   path: '/menu',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/qr': typeof DashboardQrRoute
   '/dashboard/tables': typeof DashboardTablesRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/qr': typeof DashboardQrRoute
   '/dashboard/tables': typeof DashboardTablesRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/qr': typeof DashboardQrRoute
   '/dashboard/tables': typeof DashboardTablesRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/dashboard/inventory'
     | '/dashboard/menu'
     | '/dashboard/qr'
     | '/dashboard/tables'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/dashboard/inventory'
     | '/dashboard/menu'
     | '/dashboard/qr'
     | '/dashboard/tables'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/dashboard/inventory'
     | '/dashboard/menu'
     | '/dashboard/qr'
     | '/dashboard/tables'
@@ -218,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/inventory': {
+      id: '/dashboard/inventory'
+      path: '/inventory'
+      fullPath: '/dashboard/inventory'
+      preLoaderRoute: typeof DashboardInventoryRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/menu': {
       id: '/dashboard/menu'
       path: '/menu'
@@ -250,6 +269,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardRouteChildren {
+  DashboardInventoryRoute: typeof DashboardInventoryRoute
   DashboardMenuRoute: typeof DashboardMenuRoute
   DashboardQrRoute: typeof DashboardQrRoute
   DashboardTablesRoute: typeof DashboardTablesRoute
@@ -257,6 +277,7 @@ interface DashboardRouteChildren {
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardInventoryRoute: DashboardInventoryRoute,
   DashboardMenuRoute: DashboardMenuRoute,
   DashboardQrRoute: DashboardQrRoute,
   DashboardTablesRoute: DashboardTablesRoute,
