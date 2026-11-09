@@ -67,12 +67,12 @@ export function useInventoryActions(restaurantId: string) {
   return {
     save: useInvMutation(
       restaurantId,
-      (v: { id: string | null; draft: InventoryItemDraft }) => saveInventoryItem(restaurantId, v.id, v.draft),
+      (v: { id: string | null; draft: InventoryItemDraft }) =>
+        saveInventoryItem(restaurantId, v.id, v.draft),
       "Voorraaditem opgeslagen",
     ),
-    archive: useInvMutation(
-      restaurantId,
-      (v: { id: string; archived: boolean }) => archiveInventoryItem(v.id, v.archived),
+    archive: useInvMutation(restaurantId, (v: { id: string; archived: boolean }) =>
+      archiveInventoryItem(v.id, v.archived),
     ),
     movement: useInvMutation(
       restaurantId,
@@ -81,7 +81,8 @@ export function useInventoryActions(restaurantId: string) {
     ),
     recipe: useInvMutation(
       restaurantId,
-      (v: { menuItemId: string; lines: Omit<RecipeLine, "menu_item_id">[] }) => setRecipeLines(v.menuItemId, v.lines),
+      (v: { menuItemId: string; lines: Omit<RecipeLine, "menu_item_id">[] }) =>
+        setRecipeLines(v.menuItemId, v.lines),
       "Recept opgeslagen",
     ),
   };

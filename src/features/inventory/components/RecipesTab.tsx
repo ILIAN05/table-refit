@@ -32,11 +32,18 @@ export function RecipesTab({ restaurantId, data }: Props) {
               const lines = data.lines.filter((l) => l.menu_item_id === dish.id);
               const left = portionsLeft(dish.id, data.lines, itemsById);
               return (
-                <li key={dish.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3">
+                <li
+                  key={dish.id}
+                  className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3"
+                >
                   <div className="mr-auto min-w-40">
                     <p className="text-lg font-bold">
                       {dish.name}
-                      {dish.sold_out && <span className="ml-2 rounded-lg bg-warning px-2 py-0.5 text-sm text-warning-foreground">Uitverkocht</span>}
+                      {dish.sold_out && (
+                        <span className="ml-2 rounded-lg bg-warning px-2 py-0.5 text-sm text-warning-foreground">
+                          Uitverkocht
+                        </span>
+                      )}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {lines.length === 0
@@ -48,7 +55,11 @@ export function RecipesTab({ restaurantId, data }: Props) {
                             })
                             .join(" · ")}
                     </p>
-                    {left !== null && <p className="text-sm">Nog {left} {left === 1 ? "portie" : "porties"} mogelijk</p>}
+                    {left !== null && (
+                      <p className="text-sm">
+                        Nog {left} {left === 1 ? "portie" : "porties"} mogelijk
+                      </p>
+                    )}
                   </div>
                   <Button variant="secondary" className="h-12" onClick={() => setEditing(dish)}>
                     {lines.length ? "Recept bewerken" : "Recept toevoegen"}
@@ -66,7 +77,11 @@ export function RecipesTab({ restaurantId, data }: Props) {
         busy={actions.recipe.isPending}
         onClose={() => setEditing(null)}
         onSave={(lines) =>
-          editing && actions.recipe.mutate({ menuItemId: editing.id, lines }, { onSuccess: () => setEditing(null) })
+          editing &&
+          actions.recipe.mutate(
+            { menuItemId: editing.id, lines },
+            { onSuccess: () => setEditing(null) },
+          )
         }
       />
     </div>

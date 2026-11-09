@@ -21,13 +21,21 @@ export function InventoryPage() {
     <div className="space-y-4">
       <h2 className="text-2xl font-bold">Voorraad</h2>
       {inventory.isLoading && <p className="text-muted-foreground">Laden…</p>}
-      {inventory.isError && <p className="text-destructive">De voorraad kon niet geladen worden. Herlaad de pagina.</p>}
+      {inventory.isError && (
+        <p className="text-destructive">De voorraad kon niet geladen worden. Herlaad de pagina.</p>
+      )}
       {inventory.data && (
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="h-auto w-full justify-start gap-1 rounded-2xl p-1">
-            <TabsTrigger value="stock" className="h-11 rounded-xl px-4 text-base">Voorraad</TabsTrigger>
-            <TabsTrigger value="recipes" className="h-11 rounded-xl px-4 text-base">Recepten</TabsTrigger>
-            <TabsTrigger value="history" className="h-11 rounded-xl px-4 text-base">Historiek</TabsTrigger>
+            <TabsTrigger value="stock" className="h-11 rounded-xl px-4 text-base">
+              Voorraad
+            </TabsTrigger>
+            <TabsTrigger value="recipes" className="h-11 rounded-xl px-4 text-base">
+              Recepten
+            </TabsTrigger>
+            <TabsTrigger value="history" className="h-11 rounded-xl px-4 text-base">
+              Historiek
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="stock" className="mt-4">
             <StockTab restaurantId={current.id} data={inventory.data} onShowHistory={showHistory} />

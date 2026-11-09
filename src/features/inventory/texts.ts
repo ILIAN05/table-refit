@@ -10,7 +10,8 @@ const ERRORS: Record<string, string> = {
   INVALID_STOCK: "De beginvoorraad moet 0 of meer zijn.",
   ARCHIVED: "Dit voorraaditem is gearchiveerd. Zet het eerst terug actief.",
   IN_USE: "Dit item zit nog in een recept. Haal het eerst uit de recepten.",
-  INVALID_RECIPE: "Het recept is ongeldig: elk ingrediënt één keer, hoeveelheid tussen 0 en 1000, max. 20 regels.",
+  INVALID_RECIPE:
+    "Het recept is ongeldig: elk ingrediënt één keer, hoeveelheid tussen 0 en 1000, max. 20 regels.",
   NEGATIVE_STOCK: "De voorraad kan niet onder 0 gaan.",
   INVALID_REQUEST: "Deze wijziging is ongeldig.",
 };

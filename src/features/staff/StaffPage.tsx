@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { SoundBanner } from "@/features/kitchen/components/SoundBanner";
 import { useNow } from "@/features/kitchen/hooks";
 import { useOrderSound } from "@/features/kitchen/useDeviceFeatures";
-import { alertIds, sortFloor } from "./floor-logic";
-import { useFloor, useStaffActions } from "./floor-hooks";
+import { alertIds, posProblems, sortFloor } from "./floor-logic";
+import { useFloor, useStaffActions, useStaffPosQueue } from "./floor-hooks";
 import type { StaffAccess } from "./types";
 import { TableCard } from "./components/TableCard";
 import { TableDetailSheet } from "./components/TableDetailSheet";
@@ -17,6 +17,7 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   const sound = useOrderSound();
   const now = useNow();
   const [openTable, setOpenTable] = useState<string | null>(null);
+  useStaffPosQueue(restaurantId);
 
   // sound + vibration on a new request or a newly ready order (not on first load)
   const seen = useRef<Set<string> | null>(null);
@@ -29,6 +30,7 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   }, [floor.data, play]);
 
   const sorted = useMemo(() => sortFloor(floor.data ?? [], now), [floor.data, now]);
+  const posProblemCount = useMemo(() => (floor.data ?? []).reduce((n, t) => n + posProblems(t.orders), 0), [floor.data]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -48,6 +50,11 @@ export function StaffPage({ access }: { access: StaffAccess }) {
       <main className="p-4">
         {floor.isLoading && <p className="text-muted-foreground">Laden…</p>}
         {floor.isError && <p className="text-destructive">De tafels konden niet geladen worden. Probeer opnieuw.</p>}
+        {posProblemCount > 0 && (
+          <p role="alert" className="mb-3 rounded-2xl border border-warning bg-warning/10 p-4 font-semibold text-warning">
+            {posProblemCount === 1 ? "1 bestelling is" : `${posProblemCount} bestellingen zijn`} niet in de kassa geraakt. Open de tafel om opnieuw te proberen.
+          </p>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map(({ table, status }) => (
             <TableCard key={table.table_id} table={table} status={status} now={now} onOpen={() => setOpenTable(table.table_id)} />

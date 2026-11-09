@@ -54,6 +54,7 @@ export function TableDetailSheet({ restaurantId, tableId, now, actions, onClose 
                 onConfirm={() => d.session && actions.confirm.mutate(d.session.id)}
                 onReject={() => setRejecting(round.order_id)}
                 onPos={(booked) => actions.pos.mutate({ orderId: round.order_id, booked })}
+                onRetryPos={() => actions.retryPos.mutate(round.order_id)}
               />
             ))}
             {d.rounds.length > 0 && (

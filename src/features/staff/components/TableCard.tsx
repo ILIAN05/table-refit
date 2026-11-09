@@ -9,6 +9,7 @@ function badges(s: TableStatus): Badge[] {
   if (s.bill) list.push({ label: `Rekening gevraagd${s.bill.payment ? ` – ${s.bill.payment === "cash" ? "cash" : "kaart"}` : ""}`, tone: "alert" });
   if (s.readyCount) list.push({ label: `Klaar om te serveren (${s.readyCount})`, tone: "ok" });
   if (s.awaitingConfirmation) list.push({ label: "Wacht op bevestiging", tone: "warn" });
+  if (s.posProblemCount) list.push({ label: `Niet in kassa geraakt (${s.posProblemCount})`, tone: "warn" });
   if (s.unbookedCount) list.push({ label: `Nog in te boeken in kassa (${s.unbookedCount})`, tone: s.unbookedOverdue ? "warn" : "muted" });
   if (!list.length) list.push({ label: s.free ? "Vrij" : "Bezet", tone: "muted" });
   return list;
@@ -34,7 +35,7 @@ export function TableCard({ table, status, now, onOpen }: Props) {
       type="button"
       onClick={onOpen}
       className={`flex min-h-36 flex-col gap-3 rounded-2xl border-2 bg-card p-4 text-left text-card-foreground transition-colors active:bg-secondary ${
-        urgent ? "border-primary" : status.unbookedOverdue ? "border-warning" : "border-border"
+        urgent ? "border-primary" : status.unbookedOverdue || status.posProblemCount ? "border-warning" : "border-border"
       } ${status.free ? "opacity-70" : ""}`}
     >
       <div className="flex items-baseline justify-between gap-2">

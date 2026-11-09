@@ -35,7 +35,8 @@ export function StockTab({ restaurantId, data, onShowHistory }: Props) {
     }
     setConfirm({
       title: `${item.name} archiveren?`,
-      description: "Het item verdwijnt uit de lijst. De historiek blijft bewaard en je kan het later terugzetten.",
+      description:
+        "Het item verdwijnt uit de lijst. De historiek blijft bewaard en je kan het later terugzetten.",
       confirmLabel: "Archiveren",
       onConfirm: () => actions.archive.mutate({ id: item.id, archived: true }),
     });
@@ -46,10 +47,12 @@ export function StockTab({ restaurantId, data, onShowHistory }: Props) {
       <LowStockAlert items={low} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground">
-          Gerechten met een recept worden automatisch afgeboekt bij elke bestelling en zijn uitverkocht als
-          een ingrediënt op is.
+          Gerechten met een recept worden automatisch afgeboekt bij elke bestelling en zijn
+          uitverkocht als een ingrediënt op is.
         </p>
-        <Button className="h-12" onClick={() => setEditing("new")}>Item toevoegen</Button>
+        <Button className="h-12" onClick={() => setEditing("new")}>
+          Item toevoegen
+        </Button>
       </div>
       {active.length === 0 && (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-muted-foreground">
@@ -76,7 +79,10 @@ export function StockTab({ restaurantId, data, onShowHistory }: Props) {
           {showArchived && (
             <ul className="space-y-2">
               {archived.map((item) => (
-                <li key={item.id} className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3 opacity-70">
+                <li
+                  key={item.id}
+                  className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3 opacity-70"
+                >
                   <span className="mr-auto font-semibold">
                     {item.name} · {formatQty(item.current_stock, item.unit)}
                   </span>

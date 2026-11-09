@@ -59,3 +59,48 @@ Every table except `restaurants` has `restaurant_id`.
 Demo restaurant "Bistro Devil's breath" with tables `demo-t01` … `demo-t10`. A private manager
 account `demo@tablerefit.be` exists; its password is stored as the `DEMO_MANAGER_PASSWORD` secret.
 Set `VITE_ENABLE_DEMO=false` to hide demo links.
+
+## Inventory (phase 6)
+
+Dashboard → **Voorraad** (`/dashboard/inventory`, code in `src/features/inventory`).
+
+- Stock items are only changed through database functions: `save_inventory_item` (name, unit,
+  warning threshold; initial stock on create), `archive_inventory_item`, `set_recipe_lines` and
+  `record_stock_movement` (delivery or correction, never below 0). Every change is a row in
+  `stock_movements`, so the history tab is a complete audit trail.
+- Orders decrement stock in `place_order` (via `recipe_lines`); a dish is sold out automatically
+  as soon as one ingredient is short. Dishes without a recipe are not stock-tracked.
+- "Lage voorraad" = threshold > 0 and stock ≤ threshold; shown on the page and as a counter in the
+  dashboard navigation.
+
+## POS link (phase 7)
+
+Dashboard → **Kassa** (`/dashboard/pos`, code in `src/features/pos`). The app never handles
+payments; the POS link only makes sure orders end up in the restaurant's certified register.
+
+How an order reaches the POS:
+
+1. A database trigger marks every new order `pos_push_status = 'pending'` when the restaurant has
+   an active, automatic connector (not `manual`).
+2. While a staff or kitchen screen is open it calls the server function `processPosQueue` every
+   15 s. That function (server side, service role) claims due orders with `claim_pos_orders`
+   (`FOR UPDATE SKIP LOCKED`, so two screens never send the same order twice) and calls the
+   connector's `pushOrder`.
+3. Every attempt is written to `pos_sync_log`. Success → `sent` and the order counts as
+   "ingeboekt in kassa". Failure → retried after 30 s, 1, 2 and 5 min; after 5 attempts the
+   order is `failed` and the staff view shows a warning with **Opnieuw proberen**.
+
+Files: `connector.ts` (the `PosConnector` interface), `connectors/` (one file per POS),
+`runner.ts` (queue + retry, unit-tested with a fake store), `store.server.ts` (database access,
+server only), `pos.functions.ts` (server functions called by the app).
+
+### Adding a POS connector (e.g. Lightspeed)
+
+1. Create `src/features/pos/connectors/lightspeed.ts` that exports a `PosConnector`:
+   `id` (e.g. `"lightspeed"`), `label`, `description`, `automatic: true`, `parseConfig`
+   (validate the settings), `pushOrder`, `syncMenu`, `syncStock`, `getTableStatus`.
+   Return `{ ok: false, error: "…" }` instead of throwing; errors are shown to staff.
+2. Add it to the list in `src/features/pos/connectors/index.ts`.
+3. API keys are secrets: store them in Lovable Secrets and read them with `process.env` inside
+   the connector. Never put them in `pos_connections.config` (owners/managers can read that).
+4. Add a settings form in `components/` if the connector needs settings, and tests.

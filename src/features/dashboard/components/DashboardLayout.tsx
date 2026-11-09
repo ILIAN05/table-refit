@@ -12,6 +12,7 @@ const NAV = [
   { to: "/dashboard/tables", label: "Tafels" },
   { to: "/dashboard/qr", label: "QR-codes" },
   { to: "/dashboard/inventory", label: "Voorraad" },
+  { to: "/dashboard/pos", label: "Kassa" },
 ] as const;
 
 export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaurant[] }) {

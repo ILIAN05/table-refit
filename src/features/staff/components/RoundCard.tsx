@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { PosOrderStatus } from "@/features/pos";
 import { POS_WARNING_MINUTES } from "../floor-logic";
 import { STATUS_LABELS } from "../texts";
 import type { DetailRound } from "../types";
@@ -13,9 +14,10 @@ type Props = {
   onConfirm: () => void;
   onReject: () => void;
   onPos: (booked: boolean) => void;
+  onRetryPos: () => void;
 };
 
-export function RoundCard({ round, now, busy, onServed, onConfirm, onReject, onPos }: Props) {
+export function RoundCard({ round, now, busy, onServed, onConfirm, onReject, onPos, onRetryPos }: Props) {
   const cancelled = round.status === "cancelled";
   const overdue = !cancelled && !round.pos_booked_at && now - new Date(round.created_at).getTime() >= POS_WARNING_MINUTES * 60_000;
   return (
@@ -60,6 +62,7 @@ export function RoundCard({ round, now, busy, onServed, onConfirm, onReject, onP
           )}
         </div>
       )}
+      <PosOrderStatus order={round} busy={busy} onRetry={onRetryPos} />
       {overdue && <p className="text-sm font-semibold text-warning">Nog niet ingeboekt in de kassa (meer dan 10 min)</p>}
     </section>
   );

@@ -36,8 +36,14 @@ export function round3(n: number) {
 }
 
 /** Low stock = a threshold is set and the stock is at or below it. */
-export function isLowStock(item: Pick<InventoryItem, "current_stock" | "low_stock_threshold" | "archived_at">) {
-  return item.archived_at === null && item.low_stock_threshold > 0 && item.current_stock <= item.low_stock_threshold;
+export function isLowStock(
+  item: Pick<InventoryItem, "current_stock" | "low_stock_threshold" | "archived_at">,
+) {
+  return (
+    item.archived_at === null &&
+    item.low_stock_threshold > 0 &&
+    item.current_stock <= item.low_stock_threshold
+  );
 }
 
 export function isEmpty(item: Pick<InventoryItem, "current_stock">) {
@@ -45,7 +51,13 @@ export function isEmpty(item: Pick<InventoryItem, "current_stock">) {
 }
 
 export function lowStockItems(items: InventoryItem[]) {
-  return items.filter(isLowStock).sort((a, b) => a.current_stock / (a.low_stock_threshold || 1) - b.current_stock / (b.low_stock_threshold || 1));
+  return items
+    .filter(isLowStock)
+    .sort(
+      (a, b) =>
+        a.current_stock / (a.low_stock_threshold || 1) -
+        b.current_stock / (b.low_stock_threshold || 1),
+    );
 }
 
 /** Active items first: low stock on top, then alphabetical. */
@@ -60,7 +72,11 @@ export function sortItems(items: InventoryItem[]) {
  * Turns the dialog input into the delta for record_stock_movement.
  * Returns null when the input is invalid, would make the stock negative or changes nothing.
  */
-export function movementDelta(mode: MovementMode, amount: number, currentStock: number): number | null {
+export function movementDelta(
+  mode: MovementMode,
+  amount: number,
+  currentStock: number,
+): number | null {
   let delta: number;
   if (mode === "delivery") {
     if (amount <= 0) return null;
@@ -75,7 +91,12 @@ export function movementDelta(mode: MovementMode, amount: number, currentStock: 
   return round3(delta);
 }
 
-export function validateItemDraft(d: { name: string; unit: string; low_stock_threshold: number; initial_stock?: number }) {
+export function validateItemDraft(d: {
+  name: string;
+  unit: string;
+  low_stock_threshold: number;
+  initial_stock?: number;
+}) {
   const name = d.name.trim();
   if (!name) return "INVALID_NAME";
   if (name.length > MAX_NAME) return "TEXT_TOO_LONG";
@@ -92,15 +113,21 @@ export function validateRecipe(lines: RecipeDraftLine[], activeItemIds: Set<stri
   if (lines.length > MAX_RECIPE_LINES) return "INVALID_RECIPE";
   const seen = new Set<string>();
   for (const l of lines) {
-    if (!activeItemIds.has(l.inventory_item_id) || seen.has(l.inventory_item_id)) return "INVALID_RECIPE";
-    if (!(l.quantity_per_portion > 0) || l.quantity_per_portion > MAX_QTY_PER_PORTION) return "INVALID_RECIPE";
+    if (!activeItemIds.has(l.inventory_item_id) || seen.has(l.inventory_item_id))
+      return "INVALID_RECIPE";
+    if (!(l.quantity_per_portion > 0) || l.quantity_per_portion > MAX_QTY_PER_PORTION)
+      return "INVALID_RECIPE";
     seen.add(l.inventory_item_id);
   }
   return null;
 }
 
 /** How many portions of a dish the current stock allows (null = dish is not stock-tracked). */
-export function portionsLeft(dishId: string, lines: RecipeLine[], items: Map<string, InventoryItem>) {
+export function portionsLeft(
+  dishId: string,
+  lines: RecipeLine[],
+  items: Map<string, InventoryItem>,
+) {
   const own = lines.filter((l) => l.menu_item_id === dishId);
   if (!own.length) return null;
   return Math.min(
@@ -113,13 +140,17 @@ export function portionsLeft(dishId: string, lines: RecipeLine[], items: Map<str
 
 /** Names of the dishes whose recipe uses this item (archiving is refused while this is not empty). */
 export function dishesUsing(itemId: string, lines: RecipeLine[], dishes: RecipeDish[]) {
-  const ids = new Set(lines.filter((l) => l.inventory_item_id === itemId).map((l) => l.menu_item_id));
+  const ids = new Set(
+    lines.filter((l) => l.inventory_item_id === itemId).map((l) => l.menu_item_id),
+  );
   return dishes.filter((d) => ids.has(d.id)).map((d) => d.name);
 }
 
 /** Dishes grouped per category in menu order. */
 export function groupDishes(dishes: RecipeDish[]) {
-  const sorted = [...dishes].sort((a, b) => a.category_sort - b.category_sort || a.sort_order - b.sort_order);
+  const sorted = [...dishes].sort(
+    (a, b) => a.category_sort - b.category_sort || a.sort_order - b.sort_order,
+  );
   const groups: { category: string; dishes: RecipeDish[] }[] = [];
   for (const d of sorted) {
     const last = groups[groups.length - 1];

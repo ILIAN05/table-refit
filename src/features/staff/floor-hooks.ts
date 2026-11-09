@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fetchMenu } from "@/features/guest/api";
+import { usePosQueueRunner, useRetryPosOrder } from "@/features/pos";
 import {
   closeTable, confirmSession, fetchFloor, fetchTableDetail, handleRequest, markServed,
   rejectOrder, setPosBooked, staffPlaceOrder, subscribeToFloor,
@@ -50,7 +51,9 @@ function useStaffMutation<V>(restaurantId: string, fn: (v: V) => Promise<unknown
 }
 
 export function useStaffActions(restaurantId: string) {
+  const qc = useQueryClient();
   return {
+    retryPos: useRetryPosOrder(() => qc.invalidateQueries({ queryKey: keys.all(restaurantId) })),
     served: useStaffMutation(restaurantId, (orderId: string) => markServed(orderId)),
     reject: useStaffMutation(restaurantId, (v: { orderId: string; reason: string }) => rejectOrder(v.orderId, v.reason), "Bestelling geweigerd"),
     handle: useStaffMutation(restaurantId, (id: string) => handleRequest(id)),
@@ -63,6 +66,12 @@ export function useStaffActions(restaurantId: string) {
       "Bestelling geplaatst",
     ),
   };
+}
+
+/** Pushes due orders to the POS while the staff view is open and refreshes the floor afterwards. */
+export function useStaffPosQueue(restaurantId: string) {
+  const qc = useQueryClient();
+  usePosQueueRunner(restaurantId, () => void qc.invalidateQueries({ queryKey: keys.all(restaurantId) }));
 }
 
 export type StaffActions = ReturnType<typeof useStaffActions>;
