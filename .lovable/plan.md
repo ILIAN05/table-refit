@@ -78,19 +78,24 @@ Triggers: `updated_at`, protect last owner, sold_out recompute when stock change
 ## 4. Seed data and demo login
 
 - Seed inserted inside a migration (fixed UUIDs so it is idempotent): restaurant "Bistro Devil's breath" (is_demo = true, open hours wide enough to test), ~15 items (stoofvlees, steak frites, vol-au-vent, balletjes in tomatensaus, américain, carbonnade, boulettes liégeoises, ribbetjes, Duvel, Westmalle, Jupiler, Spa, cola, koffie, dame blanche…) with NL/FR/EN and allergens, 2 categories per station, options for steak cooking level, 10 tables `demo-t01`…`demo-t10`, inventory items with recipe lines for a few dishes (one with low stock to test sold-out).
-- Demo login: one auth user `demo@tablerefit.be` with kitchen-only (or manager, see question) membership on the demo restaurant. Auth users can't be created in a migration, so I create it once via the admin API and add the membership row; the password is stored as a secret, not in code.
+- Demo login: one auth user `demo@tablerefit.be` with manager membership on the demo restaurant. Auth users can't be created in a migration, so I create it once via the admin API and add the membership row; the password is stored as a secret, not in code.
 - Minimal `/login` page (email + password) in `src/features/staff` so you can verify RLS as that user. Google login not added unless you want it.
 - `VITE_ENABLE_DEMO` only affects UI links (phase C); data stays in the DB.
 
-## 5. Questions / risks
+## 5. Decisions (confirmed)
 
-1. **Opening hours vs demo**: if the demo restaurant follows real hours, /demo stops working at night. OK to give demo restaurants a "always open" bypass (is_demo ⇒ skip hours check)?
-2. **Demo login role**: manager (sees everything) or kitchen only? And should the password be public on /demo (any visitor can mark orders), or private for you?
-3. **Sessions**: a session stays open until staff closes it (phase 4). Until then the demo tables would accumulate rounds forever. Auto-close sessions after e.g. 4 hours of inactivity, and/or a "reset demo" function?
-4. **First-order confirmation**: while unconfirmed, should the order stay invisible to the kitchen (status `new` + flag) and is stock decremented immediately or only after confirmation? I propose: decrement immediately, kitchen hides it until a waiter confirms.
-5. **Sign-up**: should anyone be able to create an account and a restaurant (self-service onboarding, phase 5), or only invited staff? For phase A I'd disable open sign-up.
-6. **Prices**: VAT-inclusive display prices only, no VAT breakdown (avoids anything resembling a receipt). Correct?
-7. **Rate-limit scope**: 5 orders / 10 min per table — also counts orders placed by staff on behalf of guests? I propose guests only.
+1. **Opening hours**: `is_demo` restaurants skip the hours check; `ordering_enabled` still applies. `is_demo` is not editable by owners/managers (trigger blocks changes from any non-migration role). Slots crossing midnight (e.g. 18:00–01:00) work: a slot whose end ≤ start is treated as running into the next day, and the previous day's late slot is also checked after midnight, in the restaurant timezone.
+2. **Demo login**: role manager, password stored as a private secret, never shown in the app.
+3. **Sessions**: a session counts as closed after 3 hours without new orders or service requests (`last_activity_at` column on table_sessions, updated by place_order / create_service_request). `get_my_visit` and `place_order` treat such a session as closed (closing it and opening a new one on the next order). New RPC `reset_demo(restaurant_id)` for owner/manager, only on `is_demo` restaurants: closes all sessions, closes open service requests, restores demo stock to seed values (logged as `manual_correction`).
+4. **First-order confirmation** (default off): stock decremented immediately; order hidden from kitchen until a waiter confirms (`confirm_session`); rejecting = cancel with reason via `set_order_status`, which restores stock.
+5. **Sign-up**: open sign-up disabled; the login page has sign-in only.
+6. **Prices**: VAT-inclusive only, no VAT breakdown.
+7. **Rate limit**: applies to guest orders only (`placed_by is null`).
+
+## 6. Also in phase A
+
+- **Home page**: when `VITE_ENABLE_DEMO` is not `'false'`, shows links to `/t/demo-t01` … `/t/demo-t10` (they 404 until phase B).
+- **README**: sections "Folder structure" and "Data model" (tables, relations, security model summary).
 
 ## Technical notes
 
