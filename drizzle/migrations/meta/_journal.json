@@ -29,6 +29,13 @@
       "when": 1794218003259,
       "tag": "0003_kitchen_realtime_and_demo_join",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794219209427,
+      "tag": "0004_staff_view_rpcs",
+      "breakpoints": true
     }
   ]
 }

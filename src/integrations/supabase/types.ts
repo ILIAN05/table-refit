@@ -852,6 +852,15 @@ export type Database = {
         Args: { _at: string; _hours: Json; _tz: string }
         Returns: boolean
       }
+      _place_order_core: {
+        Args: {
+          p_client_request_id: string
+          p_items: Json
+          p_placed_by: string
+          p_table_id: string
+        }
+        Returns: Json
+      }
       _recompute_sold_out: {
         Args: { _menu_item_id: string }
         Returns: undefined
@@ -880,7 +889,7 @@ export type Database = {
         Returns: undefined
       }
       close_table_session: {
-        Args: { p_session_id: string }
+        Args: { p_confirm_unbooked?: boolean; p_session_id: string }
         Returns: undefined
       }
       confirm_session: { Args: { p_session_id: string }; Returns: undefined }
@@ -895,6 +904,8 @@ export type Database = {
       }
       get_menu: { Args: { p_token: string }; Returns: Json }
       get_my_visit: { Args: { p_token: string }; Returns: Json }
+      get_staff_floor: { Args: { p_restaurant_id: string }; Returns: Json }
+      get_staff_table_detail: { Args: { p_table_id: string }; Returns: Json }
       get_table_context: { Args: { p_token: string }; Returns: Json }
       handle_service_request: {
         Args: { p_request_id: string }
@@ -909,6 +920,7 @@ export type Database = {
       }
       is_member: { Args: { _restaurant_id: string }; Returns: boolean }
       join_demo_restaurant: { Args: never; Returns: string }
+      mark_pos_booked: { Args: { p_order_id: string }; Returns: undefined }
       place_order: {
         Args: { p_client_request_id: string; p_items: Json; p_token: string }
         Returns: Json
@@ -940,6 +952,11 @@ export type Database = {
         Args: { p_enabled: boolean; p_restaurant_id: string }
         Returns: undefined
       }
+      staff_place_order: {
+        Args: { p_client_request_id: string; p_items: Json; p_table_id: string }
+        Returns: Json
+      }
+      unmark_pos_booked: { Args: { p_order_id: string }; Returns: undefined }
     }
     Enums: {
       allergen:

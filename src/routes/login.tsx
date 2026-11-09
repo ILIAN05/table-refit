@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StaffLoginPage, type LoginRedirect } from "@/features/staff/StaffLoginPage";
 
-const ALLOWED: LoginRedirect[] = ["/kitchen", "/demo"];
+const ALLOWED: LoginRedirect[] = ["/kitchen", "/demo", "/staff"];
 
 export const Route = createFileRoute("/login")({
   ssr: false,
