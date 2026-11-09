@@ -1,0 +1,92 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+import { MAX_IMAGE_BYTES, MEDIA_BUCKET } from "./api";
+import type { CategoryDraft, ItemDraft, MenuCategory, MenuItem, MenuOption } from "./menu-types";
+
+const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+
+function check(error: { message: string } | null) {
+  if (error) throw new Error(/^[A-Z_]+$/.test(error.message) ? error.message : "UNKNOWN");
+}
+
+export async function fetchMenu(restaurantId: string): Promise<{ categories: MenuCategory[]; items: MenuItem[] }> {
+  const [cats, items, opts] = await Promise.all([
+    supabase.from("menu_categories").select("id, name, name_fr, name_en, station, active, sort_order").eq("restaurant_id", restaurantId).order("sort_order"),
+    supabase.from("menu_items")
+      .select("id, category_id, name, name_fr, name_en, description, description_fr, description_en, price, image_url, allergens, available, sold_out, sort_order, archived_at")
+      .eq("restaurant_id", restaurantId).order("sort_order"),
+    supabase.from("menu_item_options")
+      .select("id, menu_item_id, group_name, group_name_fr, group_name_en, name, name_fr, name_en, price_delta, sort_order")
+      .eq("restaurant_id", restaurantId).is("archived_at", null).order("sort_order"),
+  ]);
+  check(cats.error);
+  check(items.error);
+  check(opts.error);
+  return {
+    categories: cats.data ?? [],
+    items: (items.data ?? []).map((i) => ({
+      ...i,
+      price: Number(i.price),
+      allergens: i.allergens as string[],
+      options: (opts.data ?? []).filter((o) => o.menu_item_id === i.id).map(({ menu_item_id: _m, sort_order: _s, ...o }) => ({ ...o, price_delta: Number(o.price_delta) })),
+    })),
+  };
+}
+
+export async function saveCategory(restaurantId: string, id: string | null, data: CategoryDraft) {
+  const { error } = await supabase.rpc("save_category", { p_restaurant_id: restaurantId, p_id: id as string, p_data: data as unknown as Json });
+  check(error);
+}
+
+export async function reorderCategories(restaurantId: string, ids: string[]) {
+  const { error } = await supabase.rpc("reorder_categories", { p_restaurant_id: restaurantId, p_ids: ids });
+  check(error);
+}
+
+export async function deleteCategory(id: string) {
+  const { error } = await supabase.rpc("delete_category", { p_id: id });
+  check(error);
+}
+
+export async function saveMenuItem(id: string | null, data: ItemDraft, options: MenuOption[]) {
+  const { data: itemId, error } = await supabase.rpc("save_menu_item", { p_id: id as string, p_data: data as unknown as Json });
+  check(error);
+  const { error: e2 } = await supabase.rpc("save_item_options", { p_menu_item_id: itemId as string, p_options: options as unknown as Json });
+  check(e2);
+}
+
+export async function reorderItems(categoryId: string, ids: string[]) {
+  const { error } = await supabase.rpc("reorder_menu_items", { p_category_id: categoryId, p_ids: ids });
+  check(error);
+}
+
+export async function setItemAvailable(id: string, available: boolean) {
+  const { error } = await supabase.rpc("set_item_availability", { p_menu_item_id: id, p_available: available });
+  check(error);
+}
+
+export async function archiveItem(id: string, archived: boolean) {
+  const { error } = await supabase.rpc("archive_menu_item", { p_id: id, p_archived: archived });
+  check(error);
+}
+
+export async function deleteItem(id: string) {
+  const { error } = await supabase.rpc("delete_menu_item", { p_id: id });
+  check(error);
+}
+
+export async function uploadMenuImage(restaurantId: string, file: File): Promise<string> {
+  const ext = IMAGE_TYPES[file.type];
+  if (!ext || file.size > MAX_IMAGE_BYTES) throw new Error("UPLOAD_FAILED");
+  const path = `${restaurantId}/menu/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type });
+  if (error) throw new Error("UPLOAD_FAILED");
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/** Token of the table the "Bekijk als gast" button opens. */
+export async function fetchPreviewToken(restaurantId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("tables").select("number, qr_token").eq("restaurant_id", restaurantId).eq("active", true).order("number").limit(1);
+  check(error);
+  return data?.[0]?.qr_token ?? null;
+}
