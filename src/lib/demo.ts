@@ -1,5 +1,5 @@
 /** Demo is on unless VITE_ENABLE_DEMO is exactly "false". */
-export function isDemoEnabled(flag: string | undefined = import.meta.env.VITE_ENABLE_DEMO): boolean {
+export function isDemoEnabled(flag: string | undefined = import.meta.env["VITE_ENABLE_DEMO"] as string | undefined): boolean {
   return flag !== "false";
 }
 
