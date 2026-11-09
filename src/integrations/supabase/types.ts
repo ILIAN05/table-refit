@@ -908,6 +908,7 @@ export type Database = {
         Returns: boolean
       }
       is_member: { Args: { _restaurant_id: string }; Returns: boolean }
+      join_demo_restaurant: { Args: never; Returns: string }
       place_order: {
         Args: { p_client_request_id: string; p_items: Json; p_token: string }
         Returns: Json
