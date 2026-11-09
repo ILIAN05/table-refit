@@ -39,6 +39,9 @@ function Index() {
               </a>
             ))}
           </div>
+          <Link to="/demo" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-secondary font-semibold text-secondary-foreground">
+            Bekijk gast + keuken naast elkaar
+          </Link>
         </section>
       )}
 

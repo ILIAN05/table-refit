@@ -1,1 +1,1 @@
-export {};
+export { KitchenPage } from "./KitchenPage";
