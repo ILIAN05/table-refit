@@ -44,3 +44,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Guest and staff ordering share one internal order function (not executable by anon/authenticated); add order rules there so both paths stay identical.
