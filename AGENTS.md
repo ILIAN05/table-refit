@@ -46,5 +46,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Guest and staff ordering share one internal order function (not executable by anon/authenticated); add order rules there so both paths stay identical.
-- Restaurants and tables have no direct write grants; all changes go through validated RPCs.
+- Restaurants, tables and menu tables (categories/items/options) have no direct write grants; all changes go through validated RPCs.
+- Menu items/options are archived (archived_at), never hard-deleted once ordered; every guest/ordering read must filter archived_at IS NULL.
 - QR URLs come only from VITE_PUBLIC_APP_URL (never window.location) so printed codes never point at a preview.
