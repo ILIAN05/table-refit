@@ -1,8 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { StaffLoginPage } from "@/features/staff/StaffLoginPage";
+import { StaffLoginPage, type LoginRedirect } from "@/features/staff/StaffLoginPage";
+
+const ALLOWED: LoginRedirect[] = ["/kitchen", "/demo"];
 
 export const Route = createFileRoute("/login")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { redirect?: LoginRedirect } => {
+    const r = search["redirect"];
+    return ALLOWED.includes(r as LoginRedirect) ? { redirect: r as LoginRedirect } : {};
+  },
   head: () => ({
     meta: [
       { title: "Personeel aanmelden – Table ReFit" },
@@ -14,5 +20,10 @@ export const Route = createFileRoute("/login")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: StaffLoginPage,
+  component: LoginRoute,
 });
+
+function LoginRoute() {
+  const { redirect } = Route.useSearch();
+  return <StaffLoginPage redirectTo={redirect} />;
+}

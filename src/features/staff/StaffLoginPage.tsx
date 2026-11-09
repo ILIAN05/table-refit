@@ -1,6 +1,10 @@
+import { useEffect } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { LoginForm } from "./LoginForm";
 import { useSignOut, useStaffSession } from "./hooks";
+
+export type LoginRedirect = "/kitchen" | "/demo";
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Eigenaar",
@@ -8,10 +12,19 @@ const ROLE_LABELS: Record<string, string> = {
   waiter: "Ober",
   kitchen: "Keuken",
 };
+const KITCHEN_ROLES = ["owner", "manager", "kitchen"];
 
-export function StaffLoginPage() {
+export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | undefined }) {
   const session = useStaffSession();
   const signOut = useSignOut();
+  const navigate = useNavigate();
+  const canKitchen = session.data?.memberships.some((m) => KITCHEN_ROLES.includes(m.role)) ?? false;
+
+  // after signing in, go back where the user came from (only if allowed, to avoid a redirect loop)
+  useEffect(() => {
+    if (!session.data?.email || !redirectTo) return;
+    if (redirectTo === "/demo" || canKitchen) void navigate({ to: redirectTo, replace: true });
+  }, [session.data?.email, redirectTo, canKitchen, navigate]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6">
@@ -32,6 +45,14 @@ export function StaffLoginPage() {
                   </li>
                 ))}
               </ul>
+            )}
+            {redirectTo === "/kitchen" && !canKitchen && (
+              <p className="text-sm text-destructive">Voor het keukenscherm heb je de rol keuken, manager of eigenaar nodig.</p>
+            )}
+            {canKitchen && (
+              <Button asChild className="h-12 w-full">
+                <Link to="/kitchen">Naar keukenscherm</Link>
+              </Button>
             )}
             <Button variant="outline" className="h-12 w-full" onClick={() => signOut.mutate()}>
               Afmelden
