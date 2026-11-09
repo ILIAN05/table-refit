@@ -44,7 +44,7 @@ export type KitchenMenuItem = { id: string; name: string; available: boolean; so
 
 export async function fetchMenuItems(restaurantId: string): Promise<KitchenMenuItem[]> {
   const [items, cats] = await Promise.all([
-    supabase.from("menu_items").select("id, name, available, sold_out, category_id, sort_order").eq("restaurant_id", restaurantId),
+    supabase.from("menu_items").select("id, name, available, sold_out, category_id, sort_order").eq("restaurant_id", restaurantId).is("archived_at", null),
     supabase.from("menu_categories").select("id, name, station, sort_order").eq("restaurant_id", restaurantId),
   ]);
   if (items.error) throw items.error;

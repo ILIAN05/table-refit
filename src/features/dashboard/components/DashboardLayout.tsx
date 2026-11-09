@@ -7,6 +7,7 @@ import type { DashboardRestaurant } from "../types";
 const STORAGE_KEY = "tablerefit:dashboard:restaurant";
 const NAV = [
   { to: "/dashboard", label: "Instellingen" },
+  { to: "/dashboard/menu", label: "Menu" },
   { to: "/dashboard/tables", label: "Tafels" },
   { to: "/dashboard/qr", label: "QR-codes" },
 ] as const;

@@ -10,6 +10,18 @@ const ERRORS: Record<string, string> = {
   AREA_TOO_LONG: "Zone mag max. 40 tekens zijn.",
   TABLE_NUMBER_TAKEN: "Dit tafelnummer bestaat al (ook inactieve tafels houden hun nummer).",
   TABLE_HAS_HISTORY: "Deze tafel heeft al bestellingen of bezoeken. Zet ze op inactief.",
+  TEXT_TOO_LONG: "Een tekst is te lang (naam max. 60–80, beschrijving max. 500, optie max. 40 tekens).",
+  INVALID_STATION: "Kies Keuken of Bar.",
+  INVALID_ORDER: "De volgorde is intussen gewijzigd. Herlaad de pagina.",
+  CATEGORY_NOT_EMPTY: "Deze categorie bevat nog gerechten. Zet ze op inactief.",
+  INVALID_PRICE: "Prijs moet tussen 0,00 en 999,99 liggen.",
+  INVALID_IMAGE: "Deze afbeelding hoort niet bij dit restaurant.",
+  INVALID_ALLERGEN: "Onbekend allergeen.",
+  INVALID_OPTIONS: "De opties zijn ongeldig.",
+  TOO_MANY_OPTIONS: "Max. 10 groepen en 20 opties per groep.",
+  INVALID_DELTA: "Meerprijs moet tussen -100,00 en 100,00 liggen.",
+  ITEM_HAS_ORDERS: "Dit gerecht werd al besteld. Archiveer het in plaats van te verwijderen.",
+  NOT_FOUND: "Niet gevonden. Herlaad de pagina.",
   UPLOAD_FAILED: "Uploaden mislukt. Gebruik een PNG, JPG of WEBP van max. 5 MB.",
 };
 

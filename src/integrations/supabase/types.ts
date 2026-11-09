@@ -107,6 +107,7 @@ export type Database = {
       }
       menu_item_options: {
         Row: {
+          archived_at: string | null
           created_at: string
           group_name: string
           group_name_en: string | null
@@ -121,6 +122,7 @@ export type Database = {
           sort_order: number
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           group_name: string
           group_name_en?: string | null
@@ -135,6 +137,7 @@ export type Database = {
           sort_order?: number
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           group_name?: string
           group_name_en?: string | null
@@ -168,6 +171,7 @@ export type Database = {
       menu_items: {
         Row: {
           allergens: Database["public"]["Enums"]["allergen"][]
+          archived_at: string | null
           available: boolean
           category_id: string
           created_at: string
@@ -187,6 +191,7 @@ export type Database = {
         }
         Insert: {
           allergens?: Database["public"]["Enums"]["allergen"][]
+          archived_at?: string | null
           available?: boolean
           category_id: string
           created_at?: string
@@ -206,6 +211,7 @@ export type Database = {
         }
         Update: {
           allergens?: Database["public"]["Enums"]["allergen"][]
+          archived_at?: string | null
           available?: boolean
           category_id?: string
           created_at?: string
@@ -857,6 +863,15 @@ export type Database = {
         Returns: boolean
       }
       _media_restaurant: { Args: { _name: string }; Returns: string }
+      _menu_text: {
+        Args: { _key: string; _max: number; _required: boolean; _v: Json }
+        Returns: string
+      }
+      _option_ordered: { Args: { _id: string }; Returns: boolean }
+      _parse_allergens: {
+        Args: { _v: Json }
+        Returns: Database["public"]["Enums"]["allergen"][]
+      }
       _place_order_core: {
         Args: {
           p_client_request_id: string
@@ -894,6 +909,10 @@ export type Database = {
         Returns: undefined
       }
       _valid_opening_hours: { Args: { _h: Json }; Returns: boolean }
+      archive_menu_item: {
+        Args: { p_archived: boolean; p_id: string }
+        Returns: undefined
+      }
       close_table_session: {
         Args: { p_confirm_unbooked?: boolean; p_session_id: string }
         Returns: undefined
@@ -912,6 +931,8 @@ export type Database = {
         Args: { p_area?: string; p_number: number; p_restaurant_id: string }
         Returns: string
       }
+      delete_category: { Args: { p_id: string }; Returns: undefined }
+      delete_menu_item: { Args: { p_id: string }; Returns: undefined }
       delete_table: { Args: { p_table_id: string }; Returns: undefined }
       get_menu: { Args: { p_token: string }; Returns: Json }
       get_my_dashboard_restaurants: { Args: never; Returns: Json }
@@ -947,7 +968,24 @@ export type Database = {
         Returns: undefined
       }
       regenerate_table_token: { Args: { p_table_id: string }; Returns: string }
+      reorder_categories: {
+        Args: { p_ids: string[]; p_restaurant_id: string }
+        Returns: undefined
+      }
+      reorder_menu_items: {
+        Args: { p_category_id: string; p_ids: string[] }
+        Returns: undefined
+      }
       reset_demo: { Args: { p_restaurant_id: string }; Returns: undefined }
+      save_category: {
+        Args: { p_data: Json; p_id: string; p_restaurant_id: string }
+        Returns: string
+      }
+      save_item_options: {
+        Args: { p_menu_item_id: string; p_options: Json }
+        Returns: undefined
+      }
+      save_menu_item: { Args: { p_data: Json; p_id: string }; Returns: string }
       set_item_availability: {
         Args: { p_available: boolean; p_menu_item_id: string }
         Returns: undefined
