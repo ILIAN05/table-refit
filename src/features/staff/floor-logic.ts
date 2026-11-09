@@ -17,7 +17,7 @@ export type TableStatus = {
 const t = (iso: string) => new Date(iso).getTime();
 const oldest = (values: number[]) => (values.length ? Math.min(...values) : Infinity);
 
-export function isUnbooked(o: FloorOrder) {
+export function isUnbooked(o: Pick<FloorOrder, "status" | "pos_booked_at">) {
   return o.status !== "cancelled" && o.pos_booked_at === null;
 }
 

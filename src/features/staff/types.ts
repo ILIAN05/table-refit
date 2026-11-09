@@ -26,7 +26,7 @@ export type FloorTable = {
 };
 
 export type DetailItem = { name: string; quantity: number; note: string | null; options: { name: string }[]; unit_price: number };
-export type DetailRound = FloorOrder & {
+export type DetailRound = Omit<FloorOrder, "id"> & {
   order_id: string;
   round_number: number;
   cancel_reason: string | null;
