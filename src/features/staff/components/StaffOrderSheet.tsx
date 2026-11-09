@@ -41,8 +41,12 @@ export function StaffOrderSheet({ open, tableNumber, token, busy, onClose, onSub
     update(line.key, { optionIds: [...line.optionIds.filter((o) => !groupIds.includes(o)), ...(id ? [id] : [])] });
 
   const submit = async () => {
-    await onSubmit(lines, requestId.current);
-    onClose();
+    try {
+      await onSubmit(lines, requestId.current);
+      onClose();
+    } catch {
+      // error toast is shown by the mutation; keep the lines so the waiter can fix them
+    }
   };
 
   return (
