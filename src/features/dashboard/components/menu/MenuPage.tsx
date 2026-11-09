@@ -66,13 +66,9 @@ export function MenuPage() {
         category={editCat}
         pending={actions.saveCategory.isPending}
         onClose={() => setEditCat(null)}
+        onDelete={isOwner && editCat && editCat !== "new" && !items.some((i) => i.category_id === editCat.id) ? () => askDeleteCat(editCat) : undefined}
         onSave={(cid, data) => actions.saveCategory.mutate({ id: cid, data }, { onSuccess: () => setEditCat(null) })}
       />
-      {isOwner && editCat && editCat !== "new" && !items.some((i) => i.category_id === editCat.id) && (
-        <div className="fixed inset-x-0 bottom-4 z-[60] flex justify-center">
-          <Button variant="destructive" className="h-12" onClick={() => askDeleteCat(editCat)}>Lege categorie verwijderen</Button>
-        </div>
-      )}
       <ItemFormSheet
         target={editItem}
         restaurantId={current.id}

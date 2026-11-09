@@ -10,12 +10,13 @@ type Props = {
   category: MenuCategory | "new" | null;
   pending: boolean;
   onClose: () => void;
+  onDelete?: () => void;
   onSave: (id: string | null, data: CategoryDraft) => void;
 };
 
 const EMPTY: CategoryDraft = { name: "", name_fr: "", name_en: "", station: "kitchen", active: true };
 
-export function CategoryFormDialog({ category, pending, onClose, onSave }: Props) {
+export function CategoryFormDialog({ category, pending, onClose, onDelete, onSave }: Props) {
   const [d, setD] = useState<CategoryDraft>(EMPTY);
   useEffect(() => {
     if (category && category !== "new") setD({ name: category.name, name_fr: category.name_fr ?? "", name_en: category.name_en ?? "", station: category.station, active: category.active });
@@ -46,6 +47,7 @@ export function CategoryFormDialog({ category, pending, onClose, onSave }: Props
             <span>Actief (zichtbaar voor gasten)</span>
             <Switch checked={d.active} onCheckedChange={(v) => set({ active: v })} />
           </label>
+          {onDelete && <Button type="button" variant="destructive" className="h-12 w-full" onClick={onDelete}>Lege categorie verwijderen</Button>}
           <DialogFooter className="flex-row gap-2">
             <Button type="button" variant="outline" className="h-12 flex-1" onClick={onClose}>Annuleren</Button>
             <Button type="submit" className="h-12 flex-1" disabled={pending}>{pending ? "Opslaan…" : "Opslaan"}</Button>
