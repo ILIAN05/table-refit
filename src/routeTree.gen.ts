@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as StaffRouteImport } from './routes/staff'
 import { Route as TTokenRouteImport } from './routes/t.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TTokenRoute = TTokenRouteImport.update({
   id: '/t/$token',
   path: '/t/$token',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
+  '/staff': typeof StaffRoute
   '/t/$token': typeof TTokenRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
+  '/staff': typeof StaffRoute
   '/t/$token': typeof TTokenRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,16 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
+  '/staff': typeof StaffRoute
   '/t/$token': typeof TTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/demo' | '/kitchen' | '/login' | '/t/$token'
+  fullPaths: '/' | '/demo' | '/kitchen' | '/login' | '/staff' | '/t/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/demo' | '/kitchen' | '/login' | '/t/$token'
-  id: '__root__' | '/' | '/demo' | '/kitchen' | '/login' | '/t/$token'
+  to: '/' | '/demo' | '/kitchen' | '/login' | '/staff' | '/t/$token'
+  id:
+    '__root__' | '/' | '/demo' | '/kitchen' | '/login' | '/staff' | '/t/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +86,7 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   KitchenRoute: typeof KitchenRoute
   LoginRoute: typeof LoginRoute
+  StaffRoute: typeof StaffRoute
   TTokenRoute: typeof TTokenRoute
 }
 
@@ -109,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/t/$token': {
       id: '/t/$token'
       path: '/t/$token'
@@ -124,6 +142,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   KitchenRoute: KitchenRoute,
   LoginRoute: LoginRoute,
+  StaffRoute: StaffRoute,
   TTokenRoute: TTokenRoute,
 }
 export const routeTree = rootRouteImport
