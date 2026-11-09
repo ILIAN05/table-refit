@@ -1,7 +1,7 @@
 import { parsePrice } from "./menu-logic";
 import type { MenuOption } from "./menu-types";
 
-export type OptionRow = { key: string; id?: string; name: string; name_fr: string; name_en: string; delta: string };
+export type OptionRow = { key: string; id?: string | undefined; name: string; name_fr: string; name_en: string; delta: string };
 export type OptionGroup = { key: string; name: string; name_fr: string; name_en: string; options: OptionRow[] };
 
 const k = () => crypto.randomUUID();

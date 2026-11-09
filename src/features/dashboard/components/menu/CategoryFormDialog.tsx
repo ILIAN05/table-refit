@@ -10,7 +10,7 @@ type Props = {
   category: MenuCategory | "new" | null;
   pending: boolean;
   onClose: () => void;
-  onDelete?: () => void;
+  onDelete?: (() => void) | undefined;
   onSave: (id: string | null, data: CategoryDraft) => void;
 };
 

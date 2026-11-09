@@ -11,7 +11,7 @@ export type MenuCategory = {
 };
 
 export type MenuOption = {
-  id?: string;
+  id?: string | undefined;
   group_name: string;
   group_name_fr: string | null;
   group_name_en: string | null;

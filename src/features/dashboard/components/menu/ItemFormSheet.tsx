@@ -55,9 +55,9 @@ export function ItemFormSheet({ target, restaurantId, categories, pending, onClo
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const p = parsePrice(price);
-    if (p === null) return toast.error("Prijs moet tussen 0,00 en 999,99 liggen.");
-    if (!options) return toast.error("Een meerprijs is ongeldig (bv. 1,50 of -1,00).");
-    if (cheapestCombination(p, options) < 0) return toast.error("Prijs + meerprijzen mag nooit onder 0 gaan.");
+    if (p === null) { toast.error("Prijs moet tussen 0,00 en 999,99 liggen."); return; }
+    if (!options) { toast.error("Een meerprijs is ongeldig (bv. 1,50 of -1,00)."); return; }
+    if (cheapestCombination(p, options) < 0) { toast.error("Prijs + meerprijzen mag nooit onder 0 gaan."); return; }
     onSave(item?.id ?? null, { ...draft, price: p }, options);
   };
 
