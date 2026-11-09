@@ -46,3 +46,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Guest and staff ordering share one internal order function (not executable by anon/authenticated); add order rules there so both paths stay identical.
+- Restaurants and tables have no direct write grants; all changes go through validated RPCs.
+- QR URLs come only from VITE_PUBLIC_APP_URL (never window.location) so printed codes never point at a preview.
