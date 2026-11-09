@@ -1,3 +1,19 @@
+Table ReFit – permanent rules. The full spec is in docs/SPEC.md; read it before every task.
+
+1. Only build what the current message asks for. Never start other phases on your own.
+2. NO payments in the app: no pay button, nothing that looks like a bill, receipt or invoice.
+   The order overview is labelled "Overzicht van je bestelling – dit is geen kasticket".
+3. RLS on every table; every row has restaurant_id. Staff only see their own restaurant.
+4. Guests (anon) NEVER access tables directly. Guests only call SECURITY DEFINER RPC functions
+   that validate the qr_token. Never add policies that let anon read or write tables.
+5. Every trusted rule (orders, stock, status, rate limits, token checks) runs server-side.
+6. Keep src/integrations/supabase as Lovable created it. Feature code goes in src/features/<feature>
+   with api.ts + React Query hooks. No database calls inside UI components.
+7. Components under 200 lines. TypeScript strict, clear names.
+8. UI text in Dutch by default; guest page also French and English.
+9. Design: bordeaux tones, light black background, white accents, rounded corners, large touch targets.
+10. After each task: list what you changed and what I should test. If something in my request
+    conflicts with these rules or the spec, ask me before building.
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
