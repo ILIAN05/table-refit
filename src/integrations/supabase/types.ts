@@ -828,6 +828,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _check_table_fields: {
+        Args: { _area: string; _number: number }
+        Returns: undefined
+      }
       _current_session: {
         Args: { _table_id: string }
         Returns: {
@@ -852,6 +856,7 @@ export type Database = {
         Args: { _at: string; _hours: Json; _tz: string }
         Returns: boolean
       }
+      _media_restaurant: { Args: { _name: string }; Returns: string }
       _place_order_core: {
         Args: {
           p_client_request_id: string
@@ -888,6 +893,7 @@ export type Database = {
         Args: { _order_id: string; _user: string }
         Returns: undefined
       }
+      _valid_opening_hours: { Args: { _h: Json }; Returns: boolean }
       close_table_session: {
         Args: { p_confirm_unbooked?: boolean; p_session_id: string }
         Returns: undefined
@@ -902,7 +908,13 @@ export type Database = {
         }
         Returns: Json
       }
+      create_table: {
+        Args: { p_area?: string; p_number: number; p_restaurant_id: string }
+        Returns: string
+      }
+      delete_table: { Args: { p_table_id: string }; Returns: undefined }
       get_menu: { Args: { p_token: string }; Returns: Json }
+      get_my_dashboard_restaurants: { Args: never; Returns: Json }
       get_my_visit: { Args: { p_token: string }; Returns: Json }
       get_staff_floor: { Args: { p_restaurant_id: string }; Returns: Json }
       get_staff_table_detail: { Args: { p_table_id: string }; Returns: Json }
@@ -952,11 +964,23 @@ export type Database = {
         Args: { p_enabled: boolean; p_restaurant_id: string }
         Returns: undefined
       }
+      set_table_active: {
+        Args: { p_active: boolean; p_table_id: string }
+        Returns: undefined
+      }
       staff_place_order: {
         Args: { p_client_request_id: string; p_items: Json; p_table_id: string }
         Returns: Json
       }
       unmark_pos_booked: { Args: { p_order_id: string }; Returns: undefined }
+      update_restaurant_settings: {
+        Args: { p_restaurant_id: string; p_settings: Json }
+        Returns: undefined
+      }
+      update_table: {
+        Args: { p_area?: string; p_number: number; p_table_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       allergen:
