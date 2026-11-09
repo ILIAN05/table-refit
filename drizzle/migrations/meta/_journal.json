@@ -36,6 +36,13 @@
       "when": 1794219209427,
       "tag": "0004_staff_view_rpcs",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794220260950,
+      "tag": "0005_dashboard_settings_tables",
+      "breakpoints": true
     }
   ]
 }
