@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       inventory_items: {
         Row: {
+          archived_at: string | null
           created_at: string
           current_stock: number
           id: string
@@ -27,6 +28,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           current_stock?: number
           id?: string
@@ -38,6 +40,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           current_stock?: number
           id?: string
@@ -909,6 +912,10 @@ export type Database = {
         Returns: undefined
       }
       _valid_opening_hours: { Args: { _h: Json }; Returns: boolean }
+      archive_inventory_item: {
+        Args: { p_archived: boolean; p_id: string }
+        Returns: undefined
+      }
       archive_menu_item: {
         Args: { p_archived: boolean; p_id: string }
         Returns: undefined
@@ -981,6 +988,10 @@ export type Database = {
         Args: { p_data: Json; p_id: string; p_restaurant_id: string }
         Returns: string
       }
+      save_inventory_item: {
+        Args: { p_data: Json; p_id: string; p_restaurant_id: string }
+        Returns: string
+      }
       save_item_options: {
         Args: { p_menu_item_id: string; p_options: Json }
         Returns: undefined
@@ -1000,6 +1011,10 @@ export type Database = {
       }
       set_ordering_enabled: {
         Args: { p_enabled: boolean; p_restaurant_id: string }
+        Returns: undefined
+      }
+      set_recipe_lines: {
+        Args: { p_lines: Json; p_menu_item_id: string }
         Returns: undefined
       }
       set_table_active: {

@@ -57,6 +57,13 @@
       "when": 1794227570703,
       "tag": "0007_menu_manager_allergen_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794350144986,
+      "tag": "0008_inventory_rpc_management",
+      "breakpoints": true
     }
   ]
 }
