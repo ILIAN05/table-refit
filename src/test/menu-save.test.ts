@@ -22,7 +22,10 @@ describe("atomic menu save", () => {
   it("removes a replaced image after successful save", async () => {
     await saveMenuItemWithMediaCleanup("dish", draft, options, "old-photo");
     expect(mocks.remove).toHaveBeenCalledWith("old-photo");
-    expect(mocks.rpc.mock.invocationCallOrder[0]).toBeLessThan(mocks.remove.mock.invocationCallOrder[0]);
+    const savedAt = mocks.rpc.mock.invocationCallOrder[0];
+    const removedAt = mocks.remove.mock.invocationCallOrder[0];
+    if (savedAt === undefined || removedAt === undefined) throw new Error("Missing save or removal");
+    expect(savedAt).toBeLessThan(removedAt);
   });
   it("removes the old image after clearing the photo", async () => {
     await saveMenuItemWithMediaCleanup("dish", { ...draft, image_url: null }, options, "old-photo");
