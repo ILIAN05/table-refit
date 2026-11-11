@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sortFloor, tableStatus } from "@/features/staff/floor-logic";
+import { alertIds, sortFloor, tableStatus } from "@/features/staff/floor-logic";
 import type { FloorOrder, FloorTable } from "@/features/staff/types";
 
 const NOW = new Date("2026-11-09T12:00:00Z").getTime();
@@ -10,6 +10,22 @@ const order = (p: Partial<FloorOrder>): FloorOrder => ({
 });
 const table = (number: number, p: Partial<FloorTable> = {}): FloorTable => ({
   table_id: `t${number}`, number, area: null, session: null, requests: [], orders: [], ...p,
+});
+
+describe("floor alert ids", () => {
+  it("includes requests and ready orders with distinct prefixes", () => {
+    expect(alertIds([table(1, {
+      requests: [{ id: "same", type: "call_waiter", payment_preference: null, created_at: ago(1) }],
+      orders: [order({ id: "same", status: "ready" }), order({ id: "new", status: "new" }),
+        order({ id: "served", status: "served" }), order({ id: "cancelled", status: "cancelled" })],
+    }), table(2, {
+      requests: [{ id: "bill", type: "request_bill", payment_preference: "cash", created_at: ago(1) }],
+      orders: [order({ id: "ready2", status: "ready" })],
+    })])).toEqual(["r:same", "o:same", "r:bill", "o:ready2"]);
+  });
+  it("returns no alerts for free tables", () => {
+    expect(alertIds([table(1)])).toEqual([]);
+  });
 });
 
 describe("staff floor sorting", () => {

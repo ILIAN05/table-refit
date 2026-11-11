@@ -29,10 +29,7 @@ function useMenuMutation<V>(restaurantId: string, fn: (v: V) => Promise<unknown>
         await qc.cancelQueries({ queryKey: key });
         const prev = qc.getQueryData<MenuData>(key);
         if (prev) qc.setQueryData(key, optimistic(prev, v));
-      }
-
-export function useMenuActions(restaurantId: string) {
-  return { prev };
+        return { prev };
       },
       onError: (e, _v, ctx) => {
         if (ctx?.prev) qc.setQueryData(key, ctx.prev);
@@ -42,6 +39,9 @@ export function useMenuActions(restaurantId: string) {
       onSettled: () => qc.invalidateQueries({ queryKey: key }),
     });
 
+}
+
+export function useMenuActions(restaurantId: string) {
   return {
     saveCategory: useMenuMutation(restaurantId, (v: { id: string | null; data: CategoryDraft }) => saveCategory(restaurantId, v.id, v.data), "Categorie opgeslagen"),
     reorderCategories: useMenuMutation(restaurantId, (ids: string[]) => reorderCategories(restaurantId, ids), undefined, (d, ids) => ({
