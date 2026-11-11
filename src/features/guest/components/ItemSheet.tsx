@@ -64,7 +64,7 @@ export function ItemSheet({ item, maxQty, onClose, onAdd }: Props) {
                     <button key={o.id} type="button" onClick={() => pick(group, o.id)} aria-pressed={active}
                       className={`h-12 rounded-xl px-4 text-sm font-medium ${active ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
                       {trName(o, lang)}
-                      {Number(o.price_delta) > 0 && ` +${formatPrice(Number(o.price_delta), lang)}`}
+                      {Number(o.price_delta) !== 0 && ` ${Number(o.price_delta) > 0 ? "+" : "−"}${formatPrice(Math.abs(Number(o.price_delta)), lang)}`}
                     </button>
                   );
                 })}
