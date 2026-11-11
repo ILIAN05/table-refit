@@ -64,6 +64,13 @@
       "when": 1794350144986,
       "tag": "0008_inventory_rpc_management",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794437206031,
+      "tag": "0009_existing_features_hardening",
+      "breakpoints": true
     }
   ]
 }

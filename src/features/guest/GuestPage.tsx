@@ -96,7 +96,7 @@ export function GuestPage({ token }: { token: string }) {
         },
         onError: (err) => {
           // keep the same id after a network failure so a retry can't create a second order
-          if (err instanceof GuestError) requestId.current = null;
+          if (err instanceof GuestError && err.code !== "UNKNOWN") requestId.current = null;
           const code = err instanceof GuestError ? err.code : "UNKNOWN";
           setOrderError(errorText(code, err instanceof GuestError ? err.detail : null, lang));
         },

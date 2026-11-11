@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   archiveItem, deleteCategory, deleteItem, fetchMenu, fetchPreviewToken, reorderCategories, reorderItems,
-  saveCategory, saveMenuItem, setItemAvailable, uploadMenuImage,
+  saveCategory, setItemAvailable, uploadMenuImage,
+  saveMenuItemWithMediaCleanup,
 } from "./menu-api";
 import type { CategoryDraft, ItemDraft, MenuOption } from "./menu-types";
 import { dashboardErrorText } from "./texts";
@@ -18,11 +19,10 @@ export function usePreviewToken(restaurantId: string) {
   return useQuery({ queryKey: ["dashboard", restaurantId, "preview-token"], queryFn: () => fetchPreviewToken(restaurantId) });
 }
 
-export function useMenuActions(restaurantId: string) {
+function useMenuMutation<V>(restaurantId: string, fn: (v: V) => Promise<unknown>, success?: string, optimistic?: (d: MenuData, v: V) => MenuData) {
   const qc = useQueryClient();
   const key = menuKey(restaurantId);
-  const m = <V,>(fn: (v: V) => Promise<unknown>, success?: string, optimistic?: (d: MenuData, v: V) => MenuData) =>
-    useMutation({
+  return useMutation({
       mutationFn: fn,
       onMutate: async (v: V) => {
         if (!optimistic) return undefined;
@@ -39,21 +39,27 @@ export function useMenuActions(restaurantId: string) {
       onSettled: () => qc.invalidateQueries({ queryKey: key }),
     });
 
+}
+
+export function useMenuActions(restaurantId: string) {
   return {
-    saveCategory: m((v: { id: string | null; data: CategoryDraft }) => saveCategory(restaurantId, v.id, v.data), "Categorie opgeslagen"),
-    reorderCategories: m((ids: string[]) => reorderCategories(restaurantId, ids), undefined, (d, ids) => ({
-      ...d, categories: ids.map((id, i) => ({ ...d.categories.find((c) => c.id === id)!, sort_order: i + 1 })),
+    saveCategory: useMenuMutation(restaurantId, (v: { id: string | null; data: CategoryDraft }) => saveCategory(restaurantId, v.id, v.data), "Categorie opgeslagen"),
+    reorderCategories: useMenuMutation(restaurantId, (ids: string[]) => reorderCategories(restaurantId, ids), undefined, (d, ids) => ({
+      ...d, categories: ids.flatMap((id, i) => {
+        const category = d.categories.find((c) => c.id === id);
+        return category ? [{ ...category, sort_order: i + 1 }] : [];
+      }),
     })),
-    deleteCategory: m((id: string) => deleteCategory(id), "Categorie verwijderd"),
-    saveItem: m((v: { id: string | null; data: ItemDraft; options: MenuOption[] }) => saveMenuItem(v.id, v.data, v.options), "Gerecht opgeslagen"),
-    reorderItems: m((v: { categoryId: string; ids: string[] }) => reorderItems(v.categoryId, v.ids), undefined, (d, v) => ({
+    deleteCategory: useMenuMutation(restaurantId, (id: string) => deleteCategory(id), "Categorie verwijderd"),
+    saveItem: useMenuMutation(restaurantId, (v: { id: string | null; data: ItemDraft; options: MenuOption[]; previousImageUrl: string | null }) => saveMenuItemWithMediaCleanup(v.id, v.data, v.options, v.previousImageUrl), "Gerecht opgeslagen"),
+    reorderItems: useMenuMutation(restaurantId, (v: { categoryId: string; ids: string[] }) => reorderItems(v.categoryId, v.ids), undefined, (d, v) => ({
       ...d, items: d.items.map((i) => (v.ids.includes(i.id) ? { ...i, sort_order: v.ids.indexOf(i.id) + 1 } : i)),
     })),
-    setAvailable: m((v: { id: string; available: boolean }) => setItemAvailable(v.id, v.available), undefined, (d, v) => ({
+    setAvailable: useMenuMutation(restaurantId, (v: { id: string; available: boolean }) => setItemAvailable(v.id, v.available), undefined, (d, v) => ({
       ...d, items: d.items.map((i) => (i.id === v.id ? { ...i, available: v.available } : i)),
     })),
-    archive: m((v: { id: string; archived: boolean }) => archiveItem(v.id, v.archived), undefined),
-    deleteItem: m((id: string) => deleteItem(id), "Gerecht verwijderd"),
+    archive: useMenuMutation(restaurantId, (v: { id: string; archived: boolean }) => archiveItem(v.id, v.archived), undefined),
+    deleteItem: useMenuMutation(restaurantId, (id: string) => deleteItem(id), "Gerecht verwijderd"),
   };
 }
 export type MenuActions = ReturnType<typeof useMenuActions>;

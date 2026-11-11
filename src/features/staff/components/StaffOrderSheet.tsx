@@ -70,7 +70,7 @@ export function StaffOrderSheet({ open, tableNumber, token, busy, onClose, onSub
                       value={opts.find((o) => line.optionIds.includes(o.id))?.id ?? ""}
                       onChange={(e) => pickOption(line, opts.map((o) => o.id), e.target.value)}>
                       <option value="">{group}: geen keuze</option>
-                      {opts.map((o) => <option key={o.id} value={o.id}>{group}: {o.name}{o.price_delta ? ` (+${euro(o.price_delta)})` : ""}</option>)}
+                      {opts.map((o) => <option key={o.id} value={o.id}>{group}: {o.name}{Number(o.price_delta) !== 0 ? ` (${Number(o.price_delta) > 0 ? "+" : "-"}${euro(Math.abs(Number(o.price_delta)))})` : ""}</option>)}
                     </select>
                   ))}
                   <Input className="h-12" placeholder="Opmerking" maxLength={200} value={line.note} onChange={(e) => update(line.key, { note: e.target.value })} />

@@ -50,3 +50,6 @@ use the editor.
 - Menu items/options are archived (archived_at), never hard-deleted once ordered; every guest/ordering read must filter archived_at IS NULL.
 - QR URLs come only from VITE_PUBLIC_APP_URL (never window.location) so printed codes never point at a preview.
 - Inventory and recipe writes use validated owner/manager RPCs, not direct table writes, so stock and restaurant boundaries remain server-enforced.
+
+- Menu item and option edits use one atomic RPC; delete replaced media only after saving succeeds, to avoid partial saves and broken images.
+- Shared device sound uses a per-screen scope so kitchen and staff mute preferences stay independent.

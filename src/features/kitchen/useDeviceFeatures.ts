@@ -30,36 +30,36 @@ export function useWakeLock() {
   return active;
 }
 
-const MUTE_KEY = "tablerefit:kitchen:muted";
-
 /** Beep via Web Audio. `blocked` = browser needs a tap before sound can play. */
-export function useOrderSound() {
+export function useOrderSound(scope: "kitchen" | "staff" = "kitchen") {
+  const muteKey = `tablerefit:${scope}:muted`;
   const ctxRef = useRef<AudioContext | null>(null);
   const [blocked, setBlocked] = useState(true);
   const [muted, setMuted] = useState(false);
 
   useEffect(() => {
-    setMuted(window.localStorage.getItem(MUTE_KEY) === "1");
+    setMuted(window.localStorage.getItem(muteKey) === "1");
+    if (typeof AudioContext === "undefined") return;
     const ctx = new AudioContext();
     ctxRef.current = ctx;
     const sync = () => setBlocked(ctx.state !== "running");
     sync();
     ctx.addEventListener("statechange", sync);
-    return () => { void ctx.close(); };
-  }, []);
+    return () => { ctxRef.current = null; void ctx.close(); };
+  }, [muteKey]);
 
   const enable = useCallback(async () => {
     await ctxRef.current?.resume();
     setMuted(false);
-    window.localStorage.setItem(MUTE_KEY, "0");
-  }, []);
+    window.localStorage.setItem(muteKey, "0");
+  }, [muteKey]);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
-      window.localStorage.setItem(MUTE_KEY, m ? "0" : "1");
+      window.localStorage.setItem(muteKey, m ? "0" : "1");
       return !m;
     });
-  }, []);
+  }, [muteKey]);
 
   const play = useCallback(() => {
     navigator.vibrate?.(200);
