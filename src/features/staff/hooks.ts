@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isPlatformAdmin } from "@/features/admin/api";
 import { getCurrentUserEmail, getMyMemberships, signIn, signOut } from "./api";
 
 const sessionKey = ["staff", "session"] as const;
@@ -8,8 +9,8 @@ export function useStaffSession() {
     queryKey: sessionKey,
     queryFn: async () => {
       const email = await getCurrentUserEmail();
-      const memberships = email ? await getMyMemberships() : [];
-      return { email, memberships };
+      const [memberships, isAdmin] = email ? await Promise.all([getMyMemberships(), isPlatformAdmin()]) : [[], false];
+      return { email, memberships, isAdmin };
     },
   });
 }

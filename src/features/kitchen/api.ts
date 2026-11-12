@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { chooseRestaurant, uniqueRestaurants, type RestaurantChoice } from "@/lib/restaurant-choice";
 
 export type MemberRole = Database["public"]["Enums"]["member_role"];
 export type OrderStatus = Database["public"]["Enums"]["order_status"];
@@ -7,19 +8,23 @@ export type Station = Database["public"]["Enums"]["station"];
 
 export const KITCHEN_ROLES: MemberRole[] = ["kitchen", "manager", "owner"];
 
-export type KitchenAccess = { restaurantId: string; role: MemberRole };
+export type KitchenAccess = { restaurantId: string; role: MemberRole; choices: RestaurantChoice[] };
+export const KITCHEN_RESTAURANT_KEY = "tablerefit:kitchen:restaurant";
 
-/** Returns the first restaurant where the signed-in user may use the kitchen, or null. */
+/** The restaurant chosen on this device (or the first one) where the user may use the kitchen, or null. */
 export async function getKitchenAccess(): Promise<KitchenAccess | null> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return null;
   const { data, error } = await supabase
     .from("restaurant_members")
-    .select("restaurant_id, role")
+    .select("restaurant_id, role, restaurants(name)")
     .eq("user_id", u.user.id)
     .in("role", KITCHEN_ROLES);
   if (error || !data?.length) return null;
-  return { restaurantId: data[0]!.restaurant_id, role: data[0]!.role };
+  const choices = uniqueRestaurants(data);
+  const chosen = chooseRestaurant(choices, KITCHEN_RESTAURANT_KEY)!;
+  const row = data.find((m) => m.restaurant_id === chosen.id)!;
+  return { restaurantId: chosen.id, role: row.role, choices };
 }
 
 export type KitchenRestaurant = {

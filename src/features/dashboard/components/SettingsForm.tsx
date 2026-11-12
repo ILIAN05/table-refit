@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { useRemoveMedia, useRestaurant, useSaveSettings } from "../hooks";
 import { validateHours } from "../opening-hours";
 import type { RestaurantRecord, RestaurantSettings } from "../types";
+import { BrandColorPicker } from "./BrandColorPicker";
 import { LogoUpload } from "./LogoUpload";
 import { OpeningHoursEditor } from "./OpeningHoursEditor";
 
@@ -13,7 +14,7 @@ const pick = (r: RestaurantRecord): RestaurantSettings => ({
   name: r.name, logo_url: r.logo_url, opening_hours: r.opening_hours, ordering_enabled: r.ordering_enabled,
   kitchen_warn_minutes: r.kitchen_warn_minutes, kitchen_alert_minutes: r.kitchen_alert_minutes,
   max_qty_per_line: r.max_qty_per_line, max_lines_per_order: r.max_lines_per_order,
-  require_first_order_confirmation: r.require_first_order_confirmation,
+  require_first_order_confirmation: r.require_first_order_confirmation, brand_color: r.brand_color,
 });
 
 const NUMBERS = [
@@ -52,6 +53,10 @@ export function SettingsForm({ restaurantId }: { restaurantId: string }) {
       <section className="space-y-2">
         <Label className="text-base">Logo</Label>
         <LogoUpload restaurantId={restaurantId} value={form.logo_url} onChange={(url) => set("logo_url", url)} />
+      </section>
+      <section className="space-y-2">
+        <Label className="text-base">Huiskleur</Label>
+        <BrandColorPicker value={form.brand_color} onChange={(c) => set("brand_color", c)} />
       </section>
       <section className="space-y-3 rounded-2xl border border-border p-4">
         <label className="flex min-h-12 items-center justify-between gap-3 text-base">

@@ -10,22 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as StaffRouteImport } from './routes/staff'
+import { Route as WachtwoordInstellenRouteImport } from './routes/wachtwoord-instellen'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardInventoryRouteImport } from './routes/dashboard.inventory'
 import { Route as DashboardMenuRouteImport } from './routes/dashboard.menu'
 import { Route as DashboardPosRouteImport } from './routes/dashboard.pos'
 import { Route as DashboardQrRouteImport } from './routes/dashboard.qr'
+import { Route as DashboardStaffRouteImport } from './routes/dashboard.staff'
 import { Route as DashboardTablesRouteImport } from './routes/dashboard.tables'
 import { Route as TTokenRouteImport } from './routes/t.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -53,6 +61,11 @@ const StaffRoute = StaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WachtwoordInstellenRoute = WachtwoordInstellenRouteImport.update({
+  id: '/wachtwoord-instellen',
+  path: '/wachtwoord-instellen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -78,6 +91,11 @@ const DashboardQrRoute = DashboardQrRouteImport.update({
   path: '/qr',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardStaffRoute = DashboardStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardTablesRoute = DashboardTablesRouteImport.update({
   id: '/tables',
   path: '/tables',
@@ -91,29 +109,35 @@ const TTokenRoute = TTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/wachtwoord-instellen': typeof WachtwoordInstellenRoute
   '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/staff': typeof DashboardStaffRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/wachtwoord-instellen': typeof WachtwoordInstellenRoute
   '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/staff': typeof DashboardStaffRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -121,15 +145,18 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/demo': typeof DemoRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/wachtwoord-instellen': typeof WachtwoordInstellenRoute
   '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/staff': typeof DashboardStaffRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -138,44 +165,53 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/dashboard'
     | '/demo'
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/wachtwoord-instellen'
     | '/dashboard/inventory'
     | '/dashboard/menu'
     | '/dashboard/pos'
     | '/dashboard/qr'
+    | '/dashboard/staff'
     | '/dashboard/tables'
     | '/t/$token'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/demo'
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/wachtwoord-instellen'
     | '/dashboard/inventory'
     | '/dashboard/menu'
     | '/dashboard/pos'
     | '/dashboard/qr'
+    | '/dashboard/staff'
     | '/dashboard/tables'
     | '/t/$token'
     | '/dashboard'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/dashboard'
     | '/demo'
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/wachtwoord-instellen'
     | '/dashboard/inventory'
     | '/dashboard/menu'
     | '/dashboard/pos'
     | '/dashboard/qr'
+    | '/dashboard/staff'
     | '/dashboard/tables'
     | '/t/$token'
     | '/dashboard/'
@@ -183,11 +219,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DemoRoute: typeof DemoRoute
   KitchenRoute: typeof KitchenRoute
   LoginRoute: typeof LoginRoute
   StaffRoute: typeof StaffRoute
+  WachtwoordInstellenRoute: typeof WachtwoordInstellenRoute
   TTokenRoute: typeof TTokenRoute
 }
 
@@ -198,6 +236,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -235,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wachtwoord-instellen': {
+      id: '/wachtwoord-instellen'
+      path: '/wachtwoord-instellen'
+      fullPath: '/wachtwoord-instellen'
+      preLoaderRoute: typeof WachtwoordInstellenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
@@ -270,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardQrRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/staff': {
+      id: '/dashboard/staff'
+      path: '/staff'
+      fullPath: '/dashboard/staff'
+      preLoaderRoute: typeof DashboardStaffRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/tables': {
       id: '/dashboard/tables'
       path: '/tables'
@@ -292,6 +351,7 @@ interface DashboardRouteChildren {
   DashboardMenuRoute: typeof DashboardMenuRoute
   DashboardPosRoute: typeof DashboardPosRoute
   DashboardQrRoute: typeof DashboardQrRoute
+  DashboardStaffRoute: typeof DashboardStaffRoute
   DashboardTablesRoute: typeof DashboardTablesRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
@@ -301,6 +361,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardMenuRoute: DashboardMenuRoute,
   DashboardPosRoute: DashboardPosRoute,
   DashboardQrRoute: DashboardQrRoute,
+  DashboardStaffRoute: DashboardStaffRoute,
   DashboardTablesRoute: DashboardTablesRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
@@ -311,11 +372,13 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DemoRoute: DemoRoute,
   KitchenRoute: KitchenRoute,
   LoginRoute: LoginRoute,
   StaffRoute: StaffRoute,
+  WachtwoordInstellenRoute: WachtwoordInstellenRoute,
   TTokenRoute: TTokenRoute,
 }
 export const routeTree = rootRouteImport

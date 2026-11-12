@@ -9,8 +9,9 @@ const keys = {
 };
 
 // Polling stops automatically while the tab is hidden (refetchIntervalInBackground = false).
+const FINAL_CODES = ["INVALID_TOKEN", "RESTAURANT_SUSPENDED"];
 const noRetryOnToken = (count: number, err: Error) =>
-  !(err instanceof GuestError && err.code === "INVALID_TOKEN") && count < 2;
+  !(err instanceof GuestError && FINAL_CODES.includes(err.code)) && count < 2;
 
 export function useTableContext(token: string) {
   return useQuery({ queryKey: keys.context(token), queryFn: () => fetchTableContext(token), refetchInterval: 10_000, retry: noRetryOnToken });

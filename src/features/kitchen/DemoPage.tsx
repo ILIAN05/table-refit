@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useStaffSession } from "@/features/staff/hooks";
+import { DEMO_TABLE_TOKENS } from "@/lib/demo";
 import { joinDemoRestaurant, KITCHEN_ROLES, type MemberRole } from "./api";
 
 export function DemoPage() {
@@ -30,6 +31,15 @@ export function DemoPage() {
           </Button>
         )}
         {join.isError && <p className="mt-2 text-sm text-destructive">Meedoen lukte niet. Probeer opnieuw.</p>}
+        <p className="mt-6 text-sm text-muted-foreground">Of open een tafel op je eigen gsm, zoals een gast die de QR-code scant:</p>
+        <div className="mx-auto mt-3 grid max-w-md grid-cols-5 gap-2">
+          {DEMO_TABLE_TOKENS.map((token, i) => (
+            <a key={token} href={`/t/${token}`} target="_blank" rel="noreferrer"
+              className="flex h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
+              {i + 1}
+            </a>
+          ))}
+        </div>
       </div>
 
       <div className="mt-8 flex flex-wrap items-start justify-center gap-8">

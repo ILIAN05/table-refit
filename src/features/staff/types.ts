@@ -1,3 +1,4 @@
+import type { RestaurantChoice } from "@/lib/restaurant-choice";
 import type { Database } from "@/integrations/supabase/types";
 import type { PosPushStatus } from "@/features/pos/status";
 
@@ -5,7 +6,7 @@ export type MemberRole = Database["public"]["Enums"]["member_role"];
 export type OrderStatus = Database["public"]["Enums"]["order_status"];
 export type RequestType = "call_waiter" | "request_bill";
 
-export type StaffAccess = { restaurantId: string; role: MemberRole };
+export type StaffAccess = { restaurantId: string; role: MemberRole; choices: RestaurantChoice[] };
 
 export type FloorSession = { id: string; opened_at: string; confirmed: boolean };
 export type FloorRequest = { id: string; type: RequestType; payment_preference: "cash" | "card" | null; created_at: string };

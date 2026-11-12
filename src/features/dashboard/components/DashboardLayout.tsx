@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { LowStockNavBadge } from "@/features/inventory";
 import { DashboardContext } from "../hooks";
 import type { DashboardRestaurant } from "../types";
+import { AccountBanner } from "./AccountBanner";
 
 const STORAGE_KEY = "tablerefit:dashboard:restaurant";
 const NAV = [
@@ -13,6 +14,7 @@ const NAV = [
   { to: "/dashboard/qr", label: "QR-codes" },
   { to: "/dashboard/inventory", label: "Voorraad" },
   { to: "/dashboard/pos", label: "Kassa" },
+  { to: "/dashboard/staff", label: "Personeel" },
 ] as const;
 
 export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaurant[] }) {
@@ -38,6 +40,7 @@ export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaur
     <DashboardContext.Provider value={value}>
       <div className="min-h-screen bg-background text-foreground">
         <Toaster position="top-center" />
+        <AccountBanner restaurantId={value.current.id} />
         <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
           <h1 className="mr-auto text-2xl font-bold">Dashboard</h1>
           {restaurants.length > 1 ? (

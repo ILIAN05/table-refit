@@ -52,6 +52,8 @@ const nl = {
   pausedText: "De keuken neemt tijdelijk geen bestellingen aan. Probeer het straks opnieuw of vraag het personeel.",
   closedTitle: "Het restaurant is gesloten",
   closedText: "Op dit moment kun je niet bestellen. Kom gerust terug tijdens de openingsuren.",
+  suspendedTitle: "Bestellen via QR is tijdelijk niet beschikbaar",
+  suspendedText: "Je kan gewoon bij het personeel bestellen.",
   loading: "Laden…",
   loadError: "Er ging iets mis bij het laden. We proberen het opnieuw.",
   retry: "Opnieuw proberen",
@@ -81,6 +83,7 @@ const fr: Dict = {
   invalidTitle: "Ce code QR ne fonctionne pas", invalidText: "Cette table n'existe pas ou n'est pas active. Demandez de l'aide au personnel.",
   pausedTitle: "Les commandes sont en pause", pausedText: "La cuisine n'accepte temporairement pas de commandes. Réessayez plus tard ou demandez au personnel.",
   closedTitle: "Le restaurant est fermé", closedText: "Vous ne pouvez pas commander pour le moment. Revenez pendant les heures d'ouverture.",
+  suspendedTitle: "La commande par QR est temporairement indisponible", suspendedText: "Vous pouvez commander auprès du personnel.",
   loading: "Chargement…", loadError: "Un problème est survenu lors du chargement. Nouvel essai en cours.", retry: "Réessayer",
 };
 
@@ -106,6 +109,7 @@ const en: Dict = {
   invalidTitle: "This QR code doesn't work", invalidText: "This table doesn't exist or isn't active. Please ask the staff for help.",
   pausedTitle: "Ordering is paused", pausedText: "The kitchen is temporarily not taking orders. Try again later or ask the staff.",
   closedTitle: "The restaurant is closed", closedText: "You can't order right now. Please come back during opening hours.",
+  suspendedTitle: "QR ordering is temporarily unavailable", suspendedText: "Please order with the staff.",
   loading: "Loading…", loadError: "Something went wrong while loading. Retrying.", retry: "Try again",
 };
 

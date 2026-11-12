@@ -15,9 +15,12 @@ export type RestaurantSettings = {
   max_qty_per_line: number;
   max_lines_per_order: number;
   require_first_order_confirmation: boolean;
+  brand_color: string | null;
 };
 
-export type RestaurantRecord = RestaurantSettings & { id: string; is_demo: boolean };
+export type AccountStatus = "trial" | "active" | "suspended";
+
+export type RestaurantRecord = RestaurantSettings & { id: string; is_demo: boolean; account_status: AccountStatus };
 
 export type DashboardTable = {
   id: string;

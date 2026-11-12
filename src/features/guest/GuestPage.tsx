@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { applyBrandColor } from "@/lib/brand-color";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { GuestError } from "./api";
@@ -42,6 +43,9 @@ export function GuestPage({ token }: { token: string }) {
     [menu.data, search, excluded, lang],
   );
 
+  const brandColor = context.data?.restaurant.brand_color;
+  useEffect(() => applyBrandColor(brandColor), [brandColor]);
+
   const ctxValue = useMemo(() => ({ lang, t }), [lang, t]);
   const wrap = (node: ReactNode) => (
     <LangContext.Provider value={ctxValue}>
@@ -52,9 +56,10 @@ export function GuestPage({ token }: { token: string }) {
 
   if (context.isPending) return wrap(<FullScreenMessage icon="⏳" title={t.loading} text="" />);
   if (context.isError) {
-    const invalid = context.error instanceof GuestError && context.error.code === "INVALID_TOKEN";
+    const code = context.error instanceof GuestError ? context.error.code : null;
+    if (code === "RESTAURANT_SUSPENDED") return wrap(<FullScreenMessage icon="🍽️" title={t.suspendedTitle} text={t.suspendedText} />);
     return wrap(
-      invalid ? (
+      code === "INVALID_TOKEN" ? (
         <FullScreenMessage icon="🚫" title={t.invalidTitle} text={t.invalidText} />
       ) : (
         <FullScreenMessage icon="⚠️" title={t.loadError} text="">

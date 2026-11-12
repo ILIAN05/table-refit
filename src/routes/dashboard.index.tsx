@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SettingsForm } from "@/features/dashboard/components/SettingsForm";
+import { SetupChecklist } from "@/features/dashboard/components/SetupChecklist";
 import { useDashboard } from "@/features/dashboard/hooks";
 
 export const Route = createFileRoute("/dashboard/")({
@@ -18,5 +19,10 @@ export const Route = createFileRoute("/dashboard/")({
 
 function SettingsRoute() {
   const { current } = useDashboard();
-  return <SettingsForm restaurantId={current.id} />;
+  return (
+    <div className="space-y-6">
+      <SetupChecklist restaurantId={current.id} />
+      <SettingsForm restaurantId={current.id} />
+    </div>
+  );
 }
