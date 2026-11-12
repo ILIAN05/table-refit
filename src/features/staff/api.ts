@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { PUBLIC_APP_URL } from "@/lib/app-url";
 
 export type Membership = {
   restaurantId: string;
@@ -16,7 +17,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 /** Sends a reset mail. Always resolves the same way, so it never reveals whether an account exists. */
 export async function requestPasswordReset(email: string): Promise<void> {
-  const published = (import.meta.env["VITE_PUBLIC_APP_URL"] as string | undefined)?.trim().replace(/\/+$/, "");
+  const published = PUBLIC_APP_URL;
   await supabase.auth.resetPasswordForEmail(email.trim(), {
     redirectTo: (published || window.location.origin) + SET_PASSWORD_PATH,
   });

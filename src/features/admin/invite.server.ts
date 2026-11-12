@@ -1,5 +1,6 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { PUBLIC_APP_URL } from "@/lib/app-url";
 
 /**
  * Server-only (service role). Finds an existing account by e-mail or sends a Supabase invite.
@@ -11,7 +12,7 @@ export const SET_PASSWORD_PATH = "/wachtwoord-instellen";
 
 /** Published address first (like the QR codes), so invite links never point at a preview. */
 function appOrigin(): string | null {
-  const configured = (import.meta.env["VITE_PUBLIC_APP_URL"] as string | undefined)?.trim();
+  const configured = PUBLIC_APP_URL;
   for (const candidate of [configured, getRequest()?.headers.get("origin")]) {
     if (!candidate) continue;
     try {
