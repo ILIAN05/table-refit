@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { DashboardRestaurant, DashboardTable, OpeningHours, RestaurantRecord, RestaurantSettings } from "./types";
+import type { AccountStatus, DashboardRestaurant, DashboardTable, OpeningHours, RestaurantRecord, RestaurantSettings } from "./types";
 
 export const MEDIA_BUCKET = "restaurant-media";
 const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
@@ -27,11 +27,15 @@ export async function getDashboardAccess(): Promise<DashboardRestaurant[] | "sta
 export async function fetchRestaurant(id: string): Promise<RestaurantRecord> {
   const { data, error } = await supabase
     .from("restaurants")
-    .select("id, name, logo_url, opening_hours, ordering_enabled, kitchen_warn_minutes, kitchen_alert_minutes, max_qty_per_line, max_lines_per_order, require_first_order_confirmation, is_demo")
+    .select("id, name, logo_url, opening_hours, ordering_enabled, kitchen_warn_minutes, kitchen_alert_minutes, max_qty_per_line, max_lines_per_order, require_first_order_confirmation, is_demo, brand_color, account_status")
     .eq("id", id)
     .single();
   check(error);
-  return { ...data!, opening_hours: (data!.opening_hours ?? {}) as OpeningHours };
+  return {
+    ...data!,
+    opening_hours: (data!.opening_hours ?? {}) as OpeningHours,
+    account_status: data!.account_status as AccountStatus,
+  };
 }
 
 export async function saveSettings(restaurantId: string, settings: RestaurantSettings) {

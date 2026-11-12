@@ -3,7 +3,7 @@ export type Lang = "nl" | "fr" | "en";
 export type Translatable = { name: string; name_fr: string | null; name_en: string | null };
 
 export type TableContext = {
-  restaurant: { name: string; logo_url: string | null; is_demo: boolean; max_qty_per_line: number; max_lines_per_order: number };
+  restaurant: { name: string; logo_url: string | null; brand_color: string | null; is_demo: boolean; max_qty_per_line: number; max_lines_per_order: number };
   table: { number: number; area: string | null };
   ordering_enabled: boolean;
   is_open_now: boolean;

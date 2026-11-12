@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { usePosQueueRunner } from "@/features/pos";
-import type { KitchenAccess, OrderStatus, Ticket } from "./api";
+import { KITCHEN_RESTAURANT_KEY, type KitchenAccess, type OrderStatus, type Ticket } from "./api";
 import { useKitchenData, useNow, useSetStatus, useToggleAvailability, useToggleOrdering } from "./hooks";
 import { filterTickets, type StationFilter } from "./logic";
 import { STATUS_LABELS } from "./texts";
@@ -11,6 +11,7 @@ import { SoundBanner } from "./components/SoundBanner";
 import { TicketCard } from "./components/TicketCard";
 import { CancelDialog } from "./components/CancelDialog";
 import { AvailabilityPanel } from "./components/AvailabilityPanel";
+import { RestaurantPicker } from "@/features/staff/components/RestaurantPicker";
 
 const COLUMNS: OrderStatus[] = ["new", "in_preparation", "ready"];
 
@@ -58,6 +59,11 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
         onToggleMute={sound.toggleMute}
         onOpenMenu={() => setMenuOpen(true)}
       />
+      {access.choices.length > 1 && (
+        <div className="flex items-center justify-end gap-2 border-b border-border px-4 py-2 text-muted-foreground">
+          Restaurant: <RestaurantPicker choices={access.choices} currentId={restaurantId} storageKey={KITCHEN_RESTAURANT_KEY} />
+        </div>
+      )}
       <SoundBanner blocked={sound.blocked} muted={sound.muted} onEnable={() => void sound.enable()} />
       {r && !r.ordering_enabled && (
         <div className="bg-destructive px-4 py-2 text-center text-lg font-bold text-destructive-foreground">Bestellen is gepauzeerd – gasten kunnen nu niet bestellen</div>

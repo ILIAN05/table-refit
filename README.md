@@ -8,7 +8,9 @@ The app never handles payments and never shows anything that looks like a receip
 ```text
 src/
   routes/                 pages (TanStack Router file routes)
-    index.tsx             home page (+ demo table links unless VITE_ENABLE_DEMO=false)
+    index.tsx             product page (demo button unless VITE_ENABLE_DEMO=false)
+    admin.tsx             platform management (Table ReFit team only)
+    wachtwoord-instellen.tsx  landing page of invite / password-reset mails
     login.tsx             staff sign-in
   features/
     guest/                guest page /t/:token        (phase B)
@@ -17,6 +19,9 @@ src/
     dashboard/            restaurant dashboard         (phase 5)
     inventory/            stock management UI          (phase 6)
     pos/                  POS connectors               (phase 7)
+    admin/                platform admin: restaurants, account status, owner invites (phase 5c)
+    team/                 staff invites and roles      (phase 5c)
+    home/                 public product page          (phase 5c)
   lib/                    helpers (demo flag, utils)
   components/ui/          shadcn/ui components only
   integrations/supabase/  generated backend client + types (do not edit)
@@ -59,6 +64,16 @@ Every table except `restaurants` has `restaurant_id`.
 Demo restaurant "Bistro Devil's breath" with tables `demo-t01` … `demo-t10`. A private manager
 account `demo@tablerefit.be` exists; its password is stored as the `DEMO_MANAGER_PASSWORD` secret.
 Set `VITE_ENABLE_DEMO=false` to hide demo links.
+
+### Selling to a restaurant (phase 5c)
+
+1. A platform admin (row in `platform_admins`) opens `/admin` → "Nieuw restaurant" → name + owner e-mail.
+   The owner gets an invite mail and lands on `/wachtwoord-instellen`. New restaurants start as `trial`.
+2. The owner follows the "Aan de slag" checklist in the dashboard and invites staff under "Personeel".
+3. `suspended` restaurants refuse all guest calls (`RESTAURANT_SUSPENDED`) and all ordering.
+
+Invites are sent by server functions with the service role, only after the caller's rights are checked;
+the database checks them again. Optional `VITE_CONTACT_EMAIL` shows a contact button on the product page.
 
 ## Inventory (phase 6)
 

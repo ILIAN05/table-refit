@@ -1,8 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
+import { chooseRestaurant, uniqueRestaurants } from "@/lib/restaurant-choice";
 import { StaffError } from "./texts";
 import type { FloorTable, MemberRole, StaffAccess, StaffOrderLine, TableDetail } from "./types";
 
 export const STAFF_ROLES: MemberRole[] = ["waiter", "manager", "owner"];
+export const STAFF_RESTAURANT_KEY = "tablerefit:staff:restaurant";
 
 type RpcError = { message: string; details?: string | null } | null;
 function unwrap<T>(data: unknown, error: RpcError): T {
@@ -14,10 +16,18 @@ function unwrap<T>(data: unknown, error: RpcError): T {
 export async function getStaffAccess(): Promise<StaffAccess | "kitchen" | null> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return null;
-  const { data, error } = await supabase.from("restaurant_members").select("restaurant_id, role").eq("user_id", u.user.id);
+  const { data, error } = await supabase
+    .from("restaurant_members")
+    .select("restaurant_id, role, restaurants(name)")
+    .eq("user_id", u.user.id);
   if (error || !data?.length) return null;
-  const staff = data.find((m) => STAFF_ROLES.includes(m.role));
-  if (staff) return { restaurantId: staff.restaurant_id, role: staff.role };
+  const staffRows = data.filter((m) => STAFF_ROLES.includes(m.role));
+  const choices = uniqueRestaurants(staffRows);
+  const chosen = chooseRestaurant(choices, STAFF_RESTAURANT_KEY);
+  if (chosen) {
+    const row = staffRows.find((m) => m.restaurant_id === chosen.id)!;
+    return { restaurantId: chosen.id, role: row.role, choices };
+  }
   return data.some((m) => m.role === "kitchen") ? "kitchen" : null;
 }
 

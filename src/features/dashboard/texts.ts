@@ -22,6 +22,7 @@ const ERRORS: Record<string, string> = {
   INVALID_DELTA: "Meerprijs moet tussen -100,00 en 100,00 liggen.",
   ITEM_HAS_ORDERS: "Dit gerecht werd al besteld. Archiveer het in plaats van te verwijderen.",
   NOT_FOUND: "Niet gevonden. Herlaad de pagina.",
+  INVALID_COLOR: "Kies een geldige kleur.",
   UPLOAD_FAILED: "Uploaden mislukt. Gebruik een PNG, JPG of WEBP van max. 5 MB.",
 };
 

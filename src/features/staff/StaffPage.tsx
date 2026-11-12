@@ -8,6 +8,8 @@ import { useOrderSound } from "@/features/kitchen/useDeviceFeatures";
 import { alertIds, posProblems, sortFloor } from "./floor-logic";
 import { useFloor, useStaffActions, useStaffPosQueue } from "./floor-hooks";
 import type { StaffAccess } from "./types";
+import { RestaurantPicker } from "./components/RestaurantPicker";
+import { STAFF_RESTAURANT_KEY } from "./staff-api";
 import { TableCard } from "./components/TableCard";
 import { TableDetailSheet } from "./components/TableDetailSheet";
 
@@ -40,7 +42,8 @@ export function StaffPage({ access }: { access: StaffAccess }) {
       <SoundBanner blocked={sound.blocked} muted={sound.muted} onEnable={() => void sound.enable()} />
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h1 className="text-2xl font-bold">Zaaloverzicht</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <RestaurantPicker choices={access.choices} currentId={restaurantId} storageKey={STAFF_RESTAURANT_KEY} />
           <Button type="button" onClick={sound.toggleMute} className="h-12 rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground">
             {sound.muted ? "🔇 Geluid uit" : "🔔 Geluid aan"}
           </Button>
