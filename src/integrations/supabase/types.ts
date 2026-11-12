@@ -321,6 +321,10 @@ export type Database = {
           needs_confirmation: boolean
           placed_by: string | null
           pos_booked_at: string | null
+          pos_last_error: string | null
+          pos_next_attempt_at: string | null
+          pos_push_attempts: number
+          pos_push_status: string | null
           ready_at: string | null
           restaurant_id: string
           round_number: number
@@ -340,6 +344,10 @@ export type Database = {
           needs_confirmation?: boolean
           placed_by?: string | null
           pos_booked_at?: string | null
+          pos_last_error?: string | null
+          pos_next_attempt_at?: string | null
+          pos_push_attempts?: number
+          pos_push_status?: string | null
           ready_at?: string | null
           restaurant_id: string
           round_number: number
@@ -359,6 +367,10 @@ export type Database = {
           needs_confirmation?: boolean
           placed_by?: string | null
           pos_booked_at?: string | null
+          pos_last_error?: string | null
+          pos_next_attempt_at?: string | null
+          pos_push_attempts?: number
+          pos_push_status?: string | null
           ready_at?: string | null
           restaurant_id?: string
           round_number?: number
@@ -920,6 +932,10 @@ export type Database = {
         Args: { p_archived: boolean; p_id: string }
         Returns: undefined
       }
+      claim_pos_orders: {
+        Args: { p_limit?: number; p_restaurant_id: string }
+        Returns: Json
+      }
       close_table_session: {
         Args: { p_confirm_unbooked?: boolean; p_session_id: string }
         Returns: undefined
@@ -1011,6 +1027,15 @@ export type Database = {
       }
       set_ordering_enabled: {
         Args: { p_enabled: boolean; p_restaurant_id: string }
+        Returns: undefined
+      }
+      set_pos_connection: {
+        Args: {
+          p_active: boolean
+          p_config: Json
+          p_provider: string
+          p_restaurant_id: string
+        }
         Returns: undefined
       }
       set_recipe_lines: {
