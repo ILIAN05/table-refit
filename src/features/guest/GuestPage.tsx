@@ -112,7 +112,7 @@ export function GuestPage({ token }: { token: string }) {
   return wrap(
     <div className="min-h-screen bg-background pb-48">
       <GuestHeader context={ctx} onLang={setLang} />
-      <main className="mx-auto max-w-2xl space-y-5 px-4 py-4">
+      <main className="mx-auto max-w-2xl space-y-6 px-5 py-2">
         <RoundsStatus visit={visit.data} onOpenOverview={() => setOverviewOpen(true)} />
         <MenuFilters search={search} onSearch={setSearch} excluded={excluded} onExcluded={setExcluded} />
         {menu.isPending ? <p className="py-10 text-center text-muted-foreground">{t.loading}</p> : <MenuList categories={categories} canOrder onPick={setPicked} />}
@@ -123,7 +123,7 @@ export function GuestPage({ token }: { token: string }) {
           <ServiceButtons token={token} />
           {itemCount > 0 && (
             <button type="button" onClick={() => { setOrderError(null); setCartOpen(true); }}
-              className="flex h-14 w-full items-center justify-between rounded-2xl bg-primary px-5 text-lg font-bold text-primary-foreground">
+              className="flex h-14 w-full items-center justify-between rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground">
               <span>{t.viewCart} ({itemCount})</span>
               <span>{formatPrice(cartTotal(cart.lines, menu.data), lang)}</span>
             </button>

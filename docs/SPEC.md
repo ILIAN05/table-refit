@@ -108,9 +108,10 @@ Lightspeed) must be addable as one new file. Log every push in pos_sync_log, ret
 warn in the staff view when an order did not reach the POS.
 
 ## 9. Design
-Warm, earthy and calm: bordeaux tones, light black background, white accents, rounded corners,
-large touch targets, good contrast. Guest page fast and simple; staff and kitchen readable at a
-glance.
+Minimal and professional, black and white: white and light-grey backgrounds, near-black text,
+black pill buttons, Inter, large bold headings, rounded cards, large touch targets, good contrast.
+The guest page uses the restaurant's own brand colour as its only accent. Guest page fast and
+simple; staff and kitchen readable at a glance (amber/red only for kitchen timers and warnings).
 
 ## 10. Demo data
 Demo restaurant "Bistro Devil's breath" (is_demo = true): ~15 Belgian meat dishes and drinks

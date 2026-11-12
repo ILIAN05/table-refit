@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { MenuCategory, MenuItem } from "../types";
 import { allergenName } from "../i18n-data";
 import { formatPrice, tr, trName, useLang } from "../useGuestLang";
@@ -18,8 +19,8 @@ function CategorySection({ category, canOrder, onPick }: { category: MenuCategor
   const { lang } = useLang();
   return (
     <section>
-      <h2 className="mb-3 text-xl font-bold text-foreground">{trName(category, lang)}</h2>
-      <ul className="space-y-3">
+      <h2 className="mb-1 text-[22px] font-bold text-foreground">{trName(category, lang)}</h2>
+      <ul className="divide-y divide-border">
         {category.items.map((i) => (
           <li key={i.id}>
             <MenuItemCard item={i} canOrder={canOrder} onPick={onPick} />
@@ -39,20 +40,20 @@ function MenuItemCard({ item, canOrder, onPick }: { item: MenuItem; canOrder: bo
       type="button"
       disabled={disabled}
       onClick={() => onPick(item)}
-      className={`flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-colors ${
-        item.orderable ? "active:bg-accent" : "opacity-45"
+      className={`flex w-full items-start gap-4 py-4 text-left transition-colors ${
+        item.orderable ? "active:bg-muted" : "opacity-45"
       } disabled:cursor-not-allowed`}
     >
       {item.image_url && <img src={item.image_url} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-base font-semibold text-card-foreground">{trName(item, lang)}</p>
-          <p className="shrink-0 font-semibold text-card-foreground">{formatPrice(Number(item.price), lang)}</p>
+          <p className="text-base font-semibold text-foreground">{trName(item, lang)}</p>
         </div>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        {description && <p className="mt-1 text-sm leading-snug text-muted-foreground">{description}</p>}
+        <p className="mt-1.5 text-[15px] font-semibold text-foreground">{formatPrice(Number(item.price), lang)}</p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {!item.orderable && (
-            <span className="rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-destructive-foreground">{t.soldOut}</span>
+            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-foreground">{t.soldOut}</span>
           )}
           {item.allergens.map((a) => (
             <span key={a} className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -62,8 +63,8 @@ function MenuItemCard({ item, canOrder, onPick }: { item: MenuItem; canOrder: bo
         </div>
       </div>
       {!disabled && (
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full bg-primary text-2xl text-primary-foreground" aria-label={t.add}>
-          +
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full bg-secondary text-foreground" aria-label={t.add}>
+          <Plus className="h-5 w-5" aria-hidden />
         </span>
       )}
     </button>

@@ -1,3 +1,4 @@
+import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { MemberRole, OrderStatus, Ticket } from "../api";
 import { NEXT_STATUS, PREVIOUS_STATUS, ticketUrgency } from "../logic";
@@ -15,13 +16,13 @@ type Props = {
 };
 
 const URGENCY_STYLE = {
-  normal: "border-border",
-  warn: "border-warning ring-2 ring-warning",
-  alert: "border-destructive ring-4 ring-destructive",
+  normal: "",
+  warn: "ring-2 ring-warning",
+  alert: "ring-[3px] ring-destructive",
 };
 const TIMER_STYLE = {
-  normal: "bg-muted text-muted-foreground",
-  warn: "bg-warning text-warning-foreground",
+  normal: "bg-secondary text-foreground",
+  warn: "bg-warning/15 text-warning",
   alert: "bg-destructive text-destructive-foreground",
 };
 
@@ -34,23 +35,23 @@ export function TicketCard({ ticket, now, warn, alert, role, busy, onStatus, onC
   const time = new Date(ticket.created_at).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <article className={`rounded-2xl border-2 bg-card p-4 ${URGENCY_STYLE[urgency]}`}>
+    <article className={`rounded-3xl bg-card p-5 ${URGENCY_STYLE[urgency]}`}>
       <header className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <p className="text-2xl font-extrabold text-card-foreground">Tafel {ticket.table_number}</p>
+          <p className="text-2xl font-bold tracking-tight text-card-foreground">Tafel {ticket.table_number}</p>
           <p className="text-sm text-muted-foreground">
             {time} · ronde {ticket.round_number}
           </p>
         </div>
-        <span className={`rounded-xl px-3 py-1.5 text-lg font-bold tabular-nums ${TIMER_STYLE[urgency]}`}>{minutes} min</span>
+        <span className={`rounded-full px-3.5 py-1.5 text-base font-bold tabular-nums ${TIMER_STYLE[urgency]}`}>{minutes} min</span>
       </header>
 
       <ul className="space-y-2">
         {ticket.items.map((i) => (
           <li key={i.id} className="text-xl leading-snug text-card-foreground">
-            <span className="font-extrabold">{i.quantity}×</span> <span className="font-semibold">{i.name}</span>
+            <span className="font-bold">{i.quantity}×</span> <span className="font-semibold">{i.name}</span>
             {i.options.length > 0 && <p className="pl-8 text-lg text-muted-foreground">{i.options.join(", ")}</p>}
-            {i.note && <p className="pl-8 text-lg font-semibold text-warning">⚠ {i.note}</p>}
+            {i.note && <p className="mt-1.5 rounded-xl bg-secondary px-3 py-2 text-base font-semibold">{i.note}</p>}
           </li>
         ))}
       </ul>
@@ -58,11 +59,11 @@ export function TicketCard({ ticket, now, warn, alert, role, busy, onStatus, onC
       <div className="mt-4 flex gap-2">
         {prev && (
           <Button variant="outline" className="h-14 px-4 text-base" disabled={busy} onClick={() => onStatus(prev)} aria-label="Eén stap terug">
-            ↶ Terug
+            <Undo2 aria-hidden /> Terug
           </Button>
         )}
         {canNext && (
-          <Button className="h-14 flex-1 text-lg font-bold" disabled={busy} onClick={() => onStatus(next)}>
+          <Button className="h-14 flex-1 text-base" disabled={busy} onClick={() => onStatus(next)}>
             {NEXT_LABELS[ticket.status as keyof typeof NEXT_LABELS]}
           </Button>
         )}

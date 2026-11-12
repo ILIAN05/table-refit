@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, BellOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
@@ -37,30 +38,31 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   const posProblemCount = useMemo(() => (floor.data ?? []).reduce((n, t) => n + posProblems(t.orders), 0), [floor.data]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-muted text-foreground">
       <Toaster position="top-center" />
       <SoundBanner blocked={sound.blocked} muted={sound.muted} onEnable={() => void sound.enable()} />
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <h1 className="text-2xl font-bold">Zaaloverzicht</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
+        <h1 className="text-[26px] font-bold tracking-[-0.03em]">Zaal</h1>
         <div className="flex flex-wrap gap-2">
           <RestaurantPicker choices={access.choices} currentId={restaurantId} storageKey={STAFF_RESTAURANT_KEY} />
-          <Button type="button" onClick={sound.toggleMute} className="h-12 rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground">
-            {sound.muted ? "🔇 Geluid uit" : "🔔 Geluid aan"}
+          <Button type="button" onClick={sound.toggleMute} aria-pressed={!sound.muted} className="h-11 bg-secondary px-4 text-[15px] text-secondary-foreground hover:bg-secondary/70">
+            {sound.muted ? <BellOff aria-hidden /> : <Bell aria-hidden />}
+            {sound.muted ? "Geluid uit" : "Geluid aan"}
           </Button>
-          <Link to="/login" className="flex h-12 items-center rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground">
+          <Link to="/login" className="flex h-11 items-center rounded-full bg-secondary px-4 text-[15px] font-semibold text-secondary-foreground">
             Account
           </Link>
         </div>
       </header>
-      <main className="p-4">
+      <main className="p-4 sm:p-6">
         {floor.isLoading && <p className="text-muted-foreground">Laden…</p>}
         {floor.isError && <p className="text-destructive">De tafels konden niet geladen worden. Probeer opnieuw.</p>}
         {posProblemCount > 0 && (
-          <p role="alert" className="mb-3 rounded-2xl border border-warning bg-warning/10 p-4 font-semibold text-warning">
+          <p role="alert" className="mb-4 rounded-2xl bg-warning/10 p-4 font-semibold text-warning">
             {posProblemCount === 1 ? "1 bestelling is" : `${posProblemCount} bestellingen zijn`} niet in de kassa geraakt. Open de tafel om opnieuw te proberen.
           </p>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {sorted.map(({ table, status }) => (
             <TableCard key={table.table_id} table={table} status={status} now={now} onOpen={() => setOpenTable(table.table_id)} />
           ))}

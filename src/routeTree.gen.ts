@@ -22,6 +22,7 @@ import { Route as DashboardInventoryRouteImport } from './routes/dashboard.inven
 import { Route as DashboardMenuRouteImport } from './routes/dashboard.menu'
 import { Route as DashboardPosRouteImport } from './routes/dashboard.pos'
 import { Route as DashboardQrRouteImport } from './routes/dashboard.qr'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as DashboardStaffRouteImport } from './routes/dashboard.staff'
 import { Route as DashboardTablesRouteImport } from './routes/dashboard.tables'
 import { Route as TTokenRouteImport } from './routes/t.$token'
@@ -91,6 +92,11 @@ const DashboardQrRoute = DashboardQrRouteImport.update({
   path: '/qr',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardStaffRoute = DashboardStaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/staff': typeof DashboardStaffRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/staff': typeof DashboardStaffRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/dashboard/menu': typeof DashboardMenuRoute
   '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/staff': typeof DashboardStaffRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/dashboard/menu'
     | '/dashboard/pos'
     | '/dashboard/qr'
+    | '/dashboard/settings'
     | '/dashboard/staff'
     | '/dashboard/tables'
     | '/t/$token'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/dashboard/menu'
     | '/dashboard/pos'
     | '/dashboard/qr'
+    | '/dashboard/settings'
     | '/dashboard/staff'
     | '/dashboard/tables'
     | '/t/$token'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/dashboard/menu'
     | '/dashboard/pos'
     | '/dashboard/qr'
+    | '/dashboard/settings'
     | '/dashboard/staff'
     | '/dashboard/tables'
     | '/t/$token'
@@ -322,6 +334,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardQrRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/staff': {
       id: '/dashboard/staff'
       path: '/staff'
@@ -351,6 +370,7 @@ interface DashboardRouteChildren {
   DashboardMenuRoute: typeof DashboardMenuRoute
   DashboardPosRoute: typeof DashboardPosRoute
   DashboardQrRoute: typeof DashboardQrRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardStaffRoute: typeof DashboardStaffRoute
   DashboardTablesRoute: typeof DashboardTablesRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
@@ -361,6 +381,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardMenuRoute: DashboardMenuRoute,
   DashboardPosRoute: DashboardPosRoute,
   DashboardQrRoute: DashboardQrRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardStaffRoute: DashboardStaffRoute,
   DashboardTablesRoute: DashboardTablesRoute,
   DashboardIndexRoute: DashboardIndexRoute,
