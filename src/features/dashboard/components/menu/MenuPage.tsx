@@ -46,7 +46,8 @@ export function MenuPage() {
       {sorted.length === 0 && <p className="text-muted-foreground">Nog geen categorieën. Begin met "+ Categorie".</p>}
       <SortableList ids={sorted.map((c) => c.id)} onReorder={(ids) => actions.reorderCategories.mutate(ids)}>
         {(id, handle) => {
-          const c = sorted.find((x) => x.id === id)!;
+          const c = sorted.find((x) => x.id === id);
+          if (!c) return null;
           return (
             <CategorySection
               category={c}
@@ -75,7 +76,7 @@ export function MenuPage() {
         categories={sorted}
         pending={actions.saveItem.isPending}
         onClose={() => setEditItem(null)}
-        onSave={(iid, data, options) => actions.saveItem.mutate({ id: iid, data, options }, { onSuccess: () => setEditItem(null) })}
+        onSave={(iid, data, options) => actions.saveItem.mutate({ id: iid, data, options, previousImageUrl: editItem && "item" in editItem ? editItem.item.image_url : null }, { onSuccess: () => setEditItem(null) })}
       />
       <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     </div>

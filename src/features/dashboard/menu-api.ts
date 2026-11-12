@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import { MAX_IMAGE_BYTES, MEDIA_BUCKET } from "./api";
+import { MAX_IMAGE_BYTES, MEDIA_BUCKET, removeMedia } from "./api";
 import type { CategoryDraft, ItemDraft, MenuCategory, MenuItem, MenuOption } from "./menu-types";
 
 const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
@@ -49,10 +49,16 @@ export async function deleteCategory(id: string) {
 }
 
 export async function saveMenuItem(id: string | null, data: ItemDraft, options: MenuOption[]) {
-  const { data: itemId, error } = await supabase.rpc("save_menu_item", { p_id: id as string, p_data: data as unknown as Json });
+  const { error } = await supabase.rpc("save_menu_item", {
+    p_id: id as string, p_data: { ...data, options } as unknown as Json,
+  });
   check(error);
-  const { error: e2 } = await supabase.rpc("save_item_options", { p_menu_item_id: itemId as string, p_options: options as unknown as Json });
-  check(e2);
+}
+
+/** Delete the old image only after the atomic save succeeds. */
+export async function saveMenuItemWithMediaCleanup(id: string | null, data: ItemDraft, options: MenuOption[], previousImageUrl: string | null) {
+  await saveMenuItem(id, data, options);
+  if (previousImageUrl && previousImageUrl !== data.image_url) await removeMedia(previousImageUrl);
 }
 
 export async function reorderItems(categoryId: string, ids: string[]) {

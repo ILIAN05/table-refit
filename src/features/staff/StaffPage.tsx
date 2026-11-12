@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { SoundBanner } from "@/features/kitchen/components/SoundBanner";
@@ -14,7 +15,7 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   const { restaurantId } = access;
   const floor = useFloor(restaurantId);
   const actions = useStaffActions(restaurantId);
-  const sound = useOrderSound();
+  const sound = useOrderSound("staff");
   const now = useNow();
   const [openTable, setOpenTable] = useState<string | null>(null);
   useStaffPosQueue(restaurantId);
@@ -25,7 +26,8 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   useEffect(() => {
     if (!floor.data) return;
     const ids = alertIds(floor.data);
-    if (seen.current && ids.some((id) => !seen.current!.has(id))) play();
+    const previous = seen.current;
+    if (previous && ids.some((id) => !previous.has(id))) play();
     seen.current = new Set([...(seen.current ?? []), ...ids]);
   }, [floor.data, play]);
 
@@ -39,9 +41,9 @@ export function StaffPage({ access }: { access: StaffAccess }) {
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h1 className="text-2xl font-bold">Zaaloverzicht</h1>
         <div className="flex gap-2">
-          <button type="button" onClick={sound.toggleMute} className="h-12 rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground">
-            {sound.muted ? "Geluid aan" : "Geluid uit"}
-          </button>
+          <Button type="button" onClick={sound.toggleMute} className="h-12 rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground">
+            {sound.muted ? "🔇 Geluid uit" : "🔔 Geluid aan"}
+          </Button>
           <Link to="/login" className="flex h-12 items-center rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground">
             Account
           </Link>

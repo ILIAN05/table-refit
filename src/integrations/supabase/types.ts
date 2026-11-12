@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       inventory_items: {
         Row: {
+          archived_at: string | null
           created_at: string
           current_stock: number
           id: string
@@ -27,6 +28,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           current_stock?: number
           id?: string
@@ -38,6 +40,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           current_stock?: number
           id?: string
@@ -318,6 +321,10 @@ export type Database = {
           needs_confirmation: boolean
           placed_by: string | null
           pos_booked_at: string | null
+          pos_last_error: string | null
+          pos_next_attempt_at: string | null
+          pos_push_attempts: number
+          pos_push_status: string | null
           ready_at: string | null
           restaurant_id: string
           round_number: number
@@ -337,6 +344,10 @@ export type Database = {
           needs_confirmation?: boolean
           placed_by?: string | null
           pos_booked_at?: string | null
+          pos_last_error?: string | null
+          pos_next_attempt_at?: string | null
+          pos_push_attempts?: number
+          pos_push_status?: string | null
           ready_at?: string | null
           restaurant_id: string
           round_number: number
@@ -356,6 +367,10 @@ export type Database = {
           needs_confirmation?: boolean
           placed_by?: string | null
           pos_booked_at?: string | null
+          pos_last_error?: string | null
+          pos_next_attempt_at?: string | null
+          pos_push_attempts?: number
+          pos_push_status?: string | null
           ready_at?: string | null
           restaurant_id?: string
           round_number?: number
@@ -909,9 +924,17 @@ export type Database = {
         Returns: undefined
       }
       _valid_opening_hours: { Args: { _h: Json }; Returns: boolean }
+      archive_inventory_item: {
+        Args: { p_archived: boolean; p_id: string }
+        Returns: undefined
+      }
       archive_menu_item: {
         Args: { p_archived: boolean; p_id: string }
         Returns: undefined
+      }
+      claim_pos_orders: {
+        Args: { p_limit?: number; p_restaurant_id: string }
+        Returns: Json
       }
       close_table_session: {
         Args: { p_confirm_unbooked?: boolean; p_session_id: string }
@@ -981,6 +1004,10 @@ export type Database = {
         Args: { p_data: Json; p_id: string; p_restaurant_id: string }
         Returns: string
       }
+      save_inventory_item: {
+        Args: { p_data: Json; p_id: string; p_restaurant_id: string }
+        Returns: string
+      }
       save_item_options: {
         Args: { p_menu_item_id: string; p_options: Json }
         Returns: undefined
@@ -1000,6 +1027,19 @@ export type Database = {
       }
       set_ordering_enabled: {
         Args: { p_enabled: boolean; p_restaurant_id: string }
+        Returns: undefined
+      }
+      set_pos_connection: {
+        Args: {
+          p_active: boolean
+          p_config: Json
+          p_provider: string
+          p_restaurant_id: string
+        }
+        Returns: undefined
+      }
+      set_recipe_lines: {
+        Args: { p_lines: Json; p_menu_item_id: string }
         Returns: undefined
       }
       set_table_active: {
