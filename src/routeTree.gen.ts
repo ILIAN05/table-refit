@@ -16,7 +16,9 @@ import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardInventoryRouteImport } from './routes/dashboard.inventory'
 import { Route as DashboardMenuRouteImport } from './routes/dashboard.menu'
+import { Route as DashboardPosRouteImport } from './routes/dashboard.pos'
 import { Route as DashboardQrRouteImport } from './routes/dashboard.qr'
 import { Route as DashboardTablesRouteImport } from './routes/dashboard.tables'
 import { Route as TTokenRouteImport } from './routes/t.$token'
@@ -56,9 +58,19 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardInventoryRoute = DashboardInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardMenuRoute = DashboardMenuRouteImport.update({
   id: '/menu',
   path: '/menu',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPosRoute = DashboardPosRouteImport.update({
+  id: '/pos',
+  path: '/pos',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardQrRoute = DashboardQrRouteImport.update({
@@ -84,7 +96,9 @@ export interface FileRoutesByFullPath {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
+  '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
@@ -96,7 +110,9 @@ export interface FileRoutesByTo {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
+  '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
@@ -110,7 +126,9 @@ export interface FileRoutesById {
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
   '/staff': typeof StaffRoute
+  '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
+  '/dashboard/pos': typeof DashboardPosRoute
   '/dashboard/qr': typeof DashboardQrRoute
   '/dashboard/tables': typeof DashboardTablesRoute
   '/t/$token': typeof TTokenRoute
@@ -125,7 +143,9 @@ export interface FileRouteTypes {
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/dashboard/inventory'
     | '/dashboard/menu'
+    | '/dashboard/pos'
     | '/dashboard/qr'
     | '/dashboard/tables'
     | '/t/$token'
@@ -137,7 +157,9 @@ export interface FileRouteTypes {
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/dashboard/inventory'
     | '/dashboard/menu'
+    | '/dashboard/pos'
     | '/dashboard/qr'
     | '/dashboard/tables'
     | '/t/$token'
@@ -150,7 +172,9 @@ export interface FileRouteTypes {
     | '/kitchen'
     | '/login'
     | '/staff'
+    | '/dashboard/inventory'
     | '/dashboard/menu'
+    | '/dashboard/pos'
     | '/dashboard/qr'
     | '/dashboard/tables'
     | '/t/$token'
@@ -218,11 +242,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/inventory': {
+      id: '/dashboard/inventory'
+      path: '/inventory'
+      fullPath: '/dashboard/inventory'
+      preLoaderRoute: typeof DashboardInventoryRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/menu': {
       id: '/dashboard/menu'
       path: '/menu'
       fullPath: '/dashboard/menu'
       preLoaderRoute: typeof DashboardMenuRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/pos': {
+      id: '/dashboard/pos'
+      path: '/pos'
+      fullPath: '/dashboard/pos'
+      preLoaderRoute: typeof DashboardPosRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/qr': {
@@ -250,14 +288,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardRouteChildren {
+  DashboardInventoryRoute: typeof DashboardInventoryRoute
   DashboardMenuRoute: typeof DashboardMenuRoute
+  DashboardPosRoute: typeof DashboardPosRoute
   DashboardQrRoute: typeof DashboardQrRoute
   DashboardTablesRoute: typeof DashboardTablesRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardInventoryRoute: DashboardInventoryRoute,
   DashboardMenuRoute: DashboardMenuRoute,
+  DashboardPosRoute: DashboardPosRoute,
   DashboardQrRoute: DashboardQrRoute,
   DashboardTablesRoute: DashboardTablesRoute,
   DashboardIndexRoute: DashboardIndexRoute,

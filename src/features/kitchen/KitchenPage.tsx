@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { usePosQueueRunner } from "@/features/pos";
 import type { KitchenAccess, OrderStatus, Ticket } from "./api";
 import { useKitchenData, useNow, useSetStatus, useToggleAvailability, useToggleOrdering } from "./hooks";
 import { filterTickets, type StationFilter } from "./logic";
@@ -22,6 +23,7 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
   const sound = useOrderSound();
   const now = useNow();
   useWakeLock();
+  usePosQueueRunner(restaurantId);
 
   const [station, setStation] = useState<StationFilter>("all");
   const [menuOpen, setMenuOpen] = useState(false);

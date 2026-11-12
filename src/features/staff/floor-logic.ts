@@ -1,3 +1,4 @@
+import { needsPosAttention, posState } from "@/features/pos/status";
 import type { FloorOrder, FloorTable } from "./types";
 
 export const POS_WARNING_MINUTES = 10;
@@ -10,6 +11,8 @@ export type TableStatus = {
   awaitingConfirmation: boolean;
   unbookedCount: number;
   unbookedOverdue: boolean;
+  /** Orders that did not reach the POS automatically (failed or retrying). */
+  posProblemCount: number;
   group: number; // 0 = most urgent
   sortTime: number;
 };
@@ -19,6 +22,10 @@ const oldest = (values: number[]) => (values.length ? Math.min(...values) : Infi
 
 export function isUnbooked(o: Pick<FloorOrder, "status" | "pos_booked_at">) {
   return o.status !== "cancelled" && o.pos_booked_at === null;
+}
+
+export function posProblems(orders: FloorOrder[]) {
+  return orders.filter((o) => needsPosAttention(posState(o))).length;
 }
 
 export function tableStatus(table: FloorTable, now: number): TableStatus {
@@ -44,6 +51,7 @@ export function tableStatus(table: FloorTable, now: number): TableStatus {
     awaitingConfirmation: waiting.length > 0,
     unbookedCount: unbooked.length,
     unbookedOverdue: overdue,
+    posProblemCount: posProblems(table.orders),
     group,
     sortTime,
   };

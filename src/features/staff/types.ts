@@ -1,4 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
+import type { PosPushStatus } from "@/features/pos/status";
 
 export type MemberRole = Database["public"]["Enums"]["member_role"];
 export type OrderStatus = Database["public"]["Enums"]["order_status"];
@@ -15,6 +16,9 @@ export type FloorOrder = {
   created_at: string;
   ready_at: string | null;
   pos_booked_at: string | null;
+  /** Automatic POS link (phase 7); null/absent with the manual POS. */
+  pos_push_status?: PosPushStatus | null;
+  pos_last_error?: string | null;
 };
 export type FloorTable = {
   table_id: string;
