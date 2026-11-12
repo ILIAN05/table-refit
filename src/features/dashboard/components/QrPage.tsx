@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDashboard, useRestaurant, useTables } from "../hooks";
+import { PUBLIC_APP_URL } from "@/lib/app-url";
 import { CARD_SIZES, cardSvg, cardsPerPage, guestUrl, type CardData, type CardSize } from "../qr";
 
-const BASE_URL = import.meta.env["VITE_PUBLIC_APP_URL"] as string | undefined;
+const BASE_URL = PUBLIC_APP_URL;
 
 async function run(fn: () => Promise<void>) {
   try { await fn(); } catch { toast.error("Downloaden mislukt. Probeer opnieuw."); }
