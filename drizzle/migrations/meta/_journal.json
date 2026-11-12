@@ -85,6 +85,13 @@
       "when": 1794487535879,
       "tag": "0011_pos_staff_detail_field_correction",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794489092603,
+      "tag": "0012_platform_admins_and_restaurant_accounts",
+      "breakpoints": true
     }
   ]
 }
