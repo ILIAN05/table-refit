@@ -50,16 +50,26 @@ export function HomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto max-w-6xl px-6 pb-16 pt-10 sm:px-8 sm:pt-16">
-          <h1 className="text-5xl font-bold leading-none tracking-[-0.045em] sm:text-7xl">
-            Bestellen aan tafel.
-            <br />
-            Zonder app.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-            Eén tafelcaddy met zout, peper en een QR-code. Gasten bestellen zelf, de keuken ziet het
-            meteen. Afrekenen blijft via uw eigen kassa.
-          </p>
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-16 pt-10 sm:px-8 sm:pt-16 md:grid-cols-[1fr_auto]">
+          <div>
+            <h1 className="text-5xl font-bold leading-none tracking-[-0.045em] sm:text-7xl">
+              Bestellen aan tafel.
+              <br />
+              Zonder app.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              Eén tafelcaddy met zout, peper en een QR-code. Gasten bestellen zelf, de keuken ziet
+              het meteen. Afrekenen blijft via uw eigen kassa.
+            </p>
+          </div>
+          {/* Temporary picture until we have a photo of the table caddy: replace public/home-hero.png. */}
+          <img
+            src="/home-hero.png"
+            alt="Mueez, medeoprichter van Table ReFit"
+            width={290}
+            height={290}
+            className="mx-auto h-56 w-56 rounded-full object-cover sm:h-72 sm:w-72"
+          />
         </section>
 
         <section className="bg-muted">
