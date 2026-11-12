@@ -78,6 +78,13 @@
       "when": 1794487506052,
       "tag": "0010_pos_order_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794487535879,
+      "tag": "0011_pos_staff_detail_field_correction",
+      "breakpoints": true
     }
   ]
 }
