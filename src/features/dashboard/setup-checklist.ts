@@ -19,10 +19,10 @@ export function setupSteps(i: SetupInput): SetupStep[] {
     {
       id: "brand",
       label: "Logo of huiskleur instellen",
-      to: "/dashboard",
+      to: "/dashboard/settings",
       done: !!i.logoUrl || !!i.brandColor,
     },
-    { id: "hours", label: "Openingsuren invullen", to: "/dashboard", done: hasHours },
+    { id: "hours", label: "Openingsuren invullen", to: "/dashboard/settings", done: hasHours },
     { id: "tables", label: "Tafels aanmaken", to: "/dashboard/tables", done: i.activeTables > 0 },
     { id: "menu", label: "Menu ingeven", to: "/dashboard/menu", done: i.menuItems > 0 },
     { id: "staff", label: "Personeel uitnodigen", to: "/dashboard/staff", done: i.members > 1 },

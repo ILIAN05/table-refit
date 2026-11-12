@@ -48,7 +48,7 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
 
   const r = restaurant.data;
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-screen flex-col bg-muted">
       <KitchenTopBar
         name={r?.name ?? ""}
         orderingEnabled={r?.ordering_enabled ?? true}
@@ -69,16 +69,16 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
         <div className="bg-destructive px-4 py-2 text-center text-lg font-bold text-destructive-foreground">Bestellen is gepauzeerd – gasten kunnen nu niet bestellen</div>
       )}
 
-      <main className="grid flex-1 grid-cols-3 gap-4 overflow-hidden p-4">
+      <main className="grid flex-1 grid-cols-3 gap-4 overflow-hidden p-4 sm:px-6">
         {COLUMNS.map((status) => {
           const list = visible.filter((t) => t.status === status);
           return (
-            <section key={status} className="flex min-h-0 flex-col rounded-2xl bg-muted/40">
-              <h2 className="flex items-center justify-between px-4 py-3 text-xl font-bold text-foreground">
+            <section key={status} className="flex min-h-0 flex-col">
+              <h2 className="flex items-center justify-between px-1 py-3 text-lg font-bold text-foreground">
                 {STATUS_LABELS[status]}
-                <span className="rounded-full bg-secondary px-3 py-0.5 text-base text-secondary-foreground">{list.length}</span>
+                <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-card px-2 text-[15px]">{list.length}</span>
               </h2>
-              <div className="flex-1 space-y-3 overflow-y-auto px-3 pb-3">
+              <div className="flex-1 space-y-3 overflow-y-auto pb-3">
                 {list.map((t) => (
                   <TicketCard key={t.id} ticket={t} now={now} role={role}
                     warn={r?.kitchen_warn_minutes ?? 10} alert={r?.kitchen_alert_minutes ?? 20}

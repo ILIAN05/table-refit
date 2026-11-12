@@ -42,10 +42,10 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-12"
+          className="h-13 text-base"
         />
       </div>
-      <Button type="submit" className="h-12 w-full text-base" disabled={reset.isPending}>
+      <Button type="submit" className="h-14 w-full text-base" disabled={reset.isPending}>
         {reset.isPending ? "Bezig…" : "Link versturen"}
       </Button>
       <Button type="button" variant="ghost" className="h-12 w-full" onClick={onBack}>

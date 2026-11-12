@@ -1,28 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SettingsForm } from "@/features/dashboard/components/SettingsForm";
-import { SetupChecklist } from "@/features/dashboard/components/SetupChecklist";
-import { useDashboard } from "@/features/dashboard/hooks";
+import { OverviewPage } from "@/features/dashboard/components/OverviewPage";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
     meta: [
-      { title: "Instellingen – Table ReFit" },
-      { name: "description", content: "Naam, logo, openingsuren en bestelinstellingen van je restaurant." },
-      { property: "og:title", content: "Instellingen – Table ReFit" },
-      { property: "og:description", content: "Naam, logo, openingsuren en bestelinstellingen van je restaurant." },
+      { title: "Vandaag – Table ReFit" },
+      {
+        name: "description",
+        content: "Overzicht van vandaag: bestellingen, tafels en wat aandacht vraagt.",
+      },
+      { property: "og:title", content: "Vandaag – Table ReFit" },
+      {
+        property: "og:description",
+        content: "Overzicht van vandaag: bestellingen, tafels en wat aandacht vraagt.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: SettingsRoute,
+  component: OverviewPage,
 });
-
-function SettingsRoute() {
-  const { current } = useDashboard();
-  return (
-    <div className="space-y-6">
-      <SetupChecklist restaurantId={current.id} />
-      <SettingsForm restaurantId={current.id} />
-    </div>
-  );
-}

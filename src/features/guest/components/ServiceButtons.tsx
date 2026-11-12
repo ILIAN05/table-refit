@@ -52,7 +52,7 @@ function ServiceButton({ label, seconds, onClick }: { label: string; seconds: nu
   const { t } = useLang();
   return (
     <button type="button" onClick={onClick} disabled={seconds > 0}
-      className="flex h-16 flex-col items-center justify-center rounded-2xl border-2 border-primary bg-card px-2 text-base font-bold text-card-foreground disabled:opacity-50">
+      className="flex min-h-12 flex-col items-center justify-center rounded-full bg-secondary px-2 py-1 text-[15px] font-semibold text-secondary-foreground disabled:opacity-50">
       {label}
       {seconds > 0 && <span className="text-xs font-normal text-muted-foreground">{t.waitSeconds.replace("{s}", String(seconds))}</span>}
     </button>
@@ -94,7 +94,7 @@ function ServiceDialog({ token, type, onClose, onSent }: { token: string; type: 
             <div className="grid grid-cols-2 gap-2">
               {(["cash", "card"] as const).map((p) => (
                 <button key={p} type="button" aria-pressed={payment === p} onClick={() => setPayment(payment === p ? null : p)}
-                  className={`h-12 rounded-xl font-semibold ${payment === p ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
+                  className={`h-12 rounded-full font-semibold ${payment === p ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
                   {t[p]}
                 </button>
               ))}

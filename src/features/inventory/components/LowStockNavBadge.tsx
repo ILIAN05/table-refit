@@ -6,7 +6,7 @@ export function LowStockNavBadge({ restaurantId }: { restaurantId: string }) {
   if (!count) return null;
   return (
     <span
-      className="ml-2 rounded-full bg-warning px-2 py-0.5 text-sm font-bold text-warning-foreground"
+      className="ml-auto rounded-full bg-warning px-2 py-0.5 text-xs font-bold text-warning-foreground"
       aria-label={`${count} items met lage voorraad`}
     >
       {count}

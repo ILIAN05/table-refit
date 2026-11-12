@@ -21,21 +21,21 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="email">E-mail</Label>
+        <Label htmlFor="email" className="font-semibold">E-mail</Label>
         <Input id="email" type="email" autoComplete="email" required value={email}
-          onChange={(e) => setEmail(e.target.value)} className="h-12" />
+          onChange={(e) => setEmail(e.target.value)} className="h-13 text-base" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">Wachtwoord</Label>
+        <Label htmlFor="password" className="font-semibold">Wachtwoord</Label>
         <Input id="password" type="password" autoComplete="current-password" required value={password}
-          onChange={(e) => setPassword(e.target.value)} className="h-12" />
+          onChange={(e) => setPassword(e.target.value)} className="h-13 text-base" />
       </div>
       {signIn.error && <p className="text-sm text-destructive">{signIn.error.message}</p>}
-      <Button type="submit" className="h-12 w-full text-base" disabled={signIn.isPending}>
+      <Button type="submit" className="h-14 w-full text-base" disabled={signIn.isPending}>
         {signIn.isPending ? "Bezig…" : "Aanmelden"}
       </Button>
       <button type="button" onClick={() => setForgot(true)}
-        className="h-12 w-full text-sm text-muted-foreground underline underline-offset-4">
+        className="h-12 w-full text-[15px] font-semibold text-muted-foreground">
         Wachtwoord vergeten?
       </button>
     </form>

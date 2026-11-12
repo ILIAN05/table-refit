@@ -1,111 +1,117 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { QrCode, Store, UserRound } from "lucide-react";
 import { isDemoEnabled } from "@/lib/demo";
 
 const CONTACT_EMAIL = (import.meta.env["VITE_CONTACT_EMAIL"] as string | undefined)?.trim() || null;
+const PILL = "flex h-12 items-center rounded-full px-5 text-[15px] font-semibold";
 
-const FEATURES = [
-  {
-    icon: "📱",
-    title: "Bestellen zonder app",
-    text: "Gasten scannen de QR-code op de tafelcaddy, kiezen in het Nederlands, Frans of Engels en bestellen meteen. Ober roepen en de rekening vragen kan ook.",
-  },
-  {
-    icon: "👨‍🍳",
-    title: "Keuken en zaal live",
-    text: "Bestellingen verschijnen meteen op het keukenscherm. Obers zien in één oogopslag welke tafel wacht, wat klaar is en wie de rekening vraagt.",
-  },
-  {
-    icon: "📦",
-    title: "Menu en voorraad in één dashboard",
-    text: "Menu met allergenen en foto's, tafels, QR-codes, personeel en voorraad: alles beheert u zelf. Uitverkochte gerechten verdwijnen automatisch.",
-  },
-  {
-    icon: "🧾",
-    title: "Afrekenen via uw eigen kassa",
-    text: "De app neemt geen betalingen aan. Elke bestelling gaat naar uw geregistreerde kassa (GKS), dus u blijft volledig in regel.",
-  },
-];
-
-const STEPS = [
-  "Wij maken uw restaurant aan en u krijgt een uitnodiging per mail.",
-  "U vult uw menu, tafels en openingsuren in en nodigt uw personeel uit.",
-  "U zet de QR-codes op de tafelcaddy's – en uw gasten kunnen bestellen.",
-];
+function Choice({
+  icon,
+  title,
+  text,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  text: string;
+  children?: ReactNode;
+}) {
+  return (
+    <article className="flex flex-col gap-3 rounded-3xl bg-card p-8">
+      <span aria-hidden className="[&_svg]:h-7 [&_svg]:w-7">
+        {icon}
+      </span>
+      <h3 className="mt-2 text-[22px] font-bold">{title}</h3>
+      <p className="text-base leading-relaxed text-muted-foreground">{text}</p>
+      {children && <div className="mt-auto flex flex-wrap gap-2 pt-2">{children}</div>}
+    </article>
+  );
+}
 
 export function HomePage() {
   const demo = isDemoEnabled();
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-        <span className="text-xl font-bold">Table ReFit</span>
-        <Link
-          to="/login"
-          className="flex h-12 items-center rounded-xl bg-secondary px-4 font-semibold text-secondary-foreground"
-        >
-          Aanmelden
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6 sm:px-8">
+        <Link to="/" className="text-xl font-bold tracking-tight">
+          Table ReFit
         </Link>
-      </header>
-
-      <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
-          Bestellen aan tafel, zonder app.
-        </h1>
-        <p className="mt-5 text-lg text-muted-foreground">
-          Eén tafelcaddy met zout, peper en een QR-code. Uw gasten bestellen zelf, uw keuken ziet
-          het meteen en u houdt meer plaats op tafel.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <nav className="flex items-center gap-2">
+          <Link to="/login" className={PILL}>
+            Aanmelden
+          </Link>
           {demo && (
-            <Link
-              to="/demo"
-              className="flex h-14 items-center rounded-2xl bg-primary px-6 text-lg font-semibold text-primary-foreground"
-            >
-              Bekijk de demo
+            <Link to="/demo" className={`${PILL} bg-primary text-primary-foreground`}>
+              Demo bekijken
             </Link>
           )}
-          {CONTACT_EMAIL && (
-            <a
-              href={`mailto:${CONTACT_EMAIL}?subject=Interesse in Table ReFit`}
-              className="flex h-14 items-center rounded-2xl bg-secondary px-6 text-lg font-semibold text-secondary-foreground"
-            >
-              Contact opnemen
-            </a>
-          )}
+        </nav>
+      </header>
+
+      <main className="flex-1">
+        <section className="mx-auto max-w-6xl px-6 pb-16 pt-10 sm:px-8 sm:pt-16">
+          <h1 className="text-5xl font-bold leading-none tracking-[-0.045em] sm:text-7xl">
+            Bestellen aan tafel.
+            <br />
+            Zonder app.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            Eén tafelcaddy met zout, peper en een QR-code. Gasten bestellen zelf, de keuken ziet het
+            meteen. Afrekenen blijft via uw eigen kassa.
+          </p>
+        </section>
+
+        <section className="bg-muted">
+          <div className="mx-auto max-w-6xl px-6 py-16 sm:px-8">
+            <h2 className="text-3xl font-bold sm:text-4xl">Waar wil je naartoe?</h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              <Choice
+                icon={<QrCode />}
+                title="Ik zit aan tafel"
+                text="Scan de QR-code op de caddy op je tafel. Niets installeren, niet aanmelden."
+              />
+              <Choice
+                icon={<UserRound />}
+                title="Ik werk in een restaurant"
+                text="Zaaloverzicht, keukenscherm of dashboard."
+              >
+                <Link to="/login" className={`${PILL} bg-primary text-primary-foreground`}>
+                  Aanmelden
+                </Link>
+              </Choice>
+              <Choice
+                icon={<Store />}
+                title="Ik heb een zaak"
+                text="Probeer de demo of neem contact op voor een proefperiode."
+              >
+                {demo && (
+                  <Link to="/demo" className={`${PILL} bg-primary text-primary-foreground`}>
+                    Demo
+                  </Link>
+                )}
+                {CONTACT_EMAIL && (
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=Interesse in Table ReFit`}
+                    className={`${PILL} bg-secondary`}
+                  >
+                    Contact
+                  </a>
+                )}
+              </Choice>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 py-7 text-sm text-muted-foreground sm:px-8">
+          <span>© {new Date().getFullYear()} Table ReFit</span>
+          <Link to="/login" className="hover:text-foreground">
+            Personeel aanmelden
+          </Link>
         </div>
-      </section>
-
-      <section className="mx-auto grid max-w-5xl gap-4 px-6 sm:grid-cols-2">
-        {FEATURES.map((f) => (
-          <article key={f.title} className="rounded-2xl border border-border bg-card p-6">
-            <p className="text-3xl" aria-hidden>
-              {f.icon}
-            </p>
-            <h2 className="mt-3 text-xl font-semibold">{f.title}</h2>
-            <p className="mt-2 text-muted-foreground">{f.text}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="mx-auto max-w-3xl px-6 py-16">
-        <h2 className="text-center text-3xl font-bold">Zo start u</h2>
-        <ol className="mt-8 space-y-3">
-          {STEPS.map((s, i) => (
-            <li key={s} className="flex items-center gap-4 rounded-2xl bg-card p-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
-                {i + 1}
-              </span>
-              <span>{s}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <footer className="border-t border-border px-6 py-6 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} Table ReFit ·{" "}
-        <Link to="/login" className="underline underline-offset-4">
-          Personeel aanmelden
-        </Link>
       </footer>
-    </main>
+    </div>
   );
 }

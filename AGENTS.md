@@ -11,7 +11,9 @@ Table ReFit – permanent rules. The full spec is in docs/SPEC.md; read it befor
    with api.ts + React Query hooks. No database calls inside UI components.
 7. Components under 200 lines. TypeScript strict, clear names.
 8. UI text in Dutch by default; guest page also French and English.
-9. Design: bordeaux tones, light black background, white accents, rounded corners, large touch targets.
+9. Design: minimal black-and-white (white/#f7f7f7 backgrounds, near-black text and pill buttons, Inter),
+   generous whitespace, large bold headings, rounded cards, large touch targets. The only colour on the
+   guest page is the restaurant's own brand_color; amber/red only for kitchen timers and warnings.
 10. After each task: list what you changed and what I should test. If something in my request
     conflicts with these rules or the spec, ask me before building.
 <!-- LOVABLE:BEGIN -->

@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 import { useMembers } from "@/features/team/hooks";
 import { useRestaurant, useTables } from "../hooks";
 import { useMenu } from "../menu-hooks";
 import { isSetupComplete, setupSteps } from "../setup-checklist";
 
-/** Shown on the settings page until a new restaurant has the basics in place. */
+/** Shown on "Vandaag" until a new restaurant has the basics in place. */
 export function SetupChecklist({ restaurantId }: { restaurantId: string }) {
   const restaurant = useRestaurant(restaurantId);
   const tables = useTables(restaurantId);
@@ -23,21 +24,34 @@ export function SetupChecklist({ restaurantId }: { restaurantId: string }) {
   });
   if (isSetupComplete(steps)) return null;
   const done = steps.filter((s) => s.done).length;
+  const all = [
+    ...steps,
+    { id: "qr", label: "QR-codes downloaden", to: "/dashboard/qr", done: false },
+  ];
 
   return (
-    <section className="space-y-3 rounded-2xl border border-primary bg-card p-4">
-      <h2 className="text-xl font-bold">
-        Aan de slag ({done}/{steps.length})
-      </h2>
-      <ol className="space-y-2">
-        {steps.map((s, i) => (
+    <section className="rounded-3xl bg-card p-6">
+      <h2 className="text-xl font-bold">Aan de slag</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {done} van {all.length} klaar
+      </p>
+      <div className="mt-4 h-1.5 rounded-full bg-secondary" aria-hidden>
+        <div
+          className="h-1.5 rounded-full bg-primary"
+          style={{ width: `${(done / all.length) * 100}%` }}
+        />
+      </div>
+      <ol className="mt-4 space-y-1">
+        {all.map((s, i) => (
           <li key={s.id}>
             <Link
               to={s.to}
-              className="flex min-h-12 items-center gap-3 rounded-xl bg-secondary px-4 text-secondary-foreground"
+              className="flex min-h-11 items-center gap-3 rounded-xl text-[15px] hover:bg-muted"
             >
-              <span aria-hidden className="text-lg">
-                {s.done ? "✅" : `${i + 1}.`}
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${s.done ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
+              >
+                {s.done ? <Check className="h-4 w-4" aria-label="klaar" /> : i + 1}
               </span>
               <span className={s.done ? "text-muted-foreground line-through" : "font-semibold"}>
                 {s.label}
@@ -45,17 +59,6 @@ export function SetupChecklist({ restaurantId }: { restaurantId: string }) {
             </Link>
           </li>
         ))}
-        <li>
-          <Link
-            to="/dashboard/qr"
-            className="flex min-h-12 items-center gap-3 rounded-xl bg-secondary px-4 text-secondary-foreground"
-          >
-            <span aria-hidden className="text-lg">
-              {steps.length + 1}.
-            </span>
-            <span className="font-semibold">QR-codes downloaden voor de tafelcaddy's</span>
-          </Link>
-        </li>
       </ol>
     </section>
   );

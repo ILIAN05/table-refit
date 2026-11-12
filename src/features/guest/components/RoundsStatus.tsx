@@ -8,7 +8,7 @@ export function RoundsStatus({ visit, onOpenOverview }: { visit: Visit | undefin
   const rounds = visit?.rounds ?? [];
   if (rounds.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-border bg-card p-4" aria-live="polite">
+    <section className="rounded-3xl bg-muted p-4" aria-live="polite">
       <ul className="space-y-2">
         {rounds.map((r) => (
           <li key={r.order_id} className="flex items-center justify-between gap-2">
@@ -19,7 +19,7 @@ export function RoundsStatus({ visit, onOpenOverview }: { visit: Visit | undefin
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onOpenOverview} className="mt-3 h-12 w-full rounded-xl bg-secondary font-semibold text-secondary-foreground">
+      <button type="button" onClick={onOpenOverview} className="mt-3 h-12 w-full rounded-full bg-background font-semibold text-foreground">
         {t.overviewButton}
       </button>
     </section>

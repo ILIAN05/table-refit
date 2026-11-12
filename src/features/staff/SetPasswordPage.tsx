@@ -43,8 +43,8 @@ export function SetPasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
-        <h1 className="mb-6 text-2xl font-bold text-card-foreground">Wachtwoord kiezen</h1>
+      <div className="w-full max-w-sm">
+        <h1 className="mb-8 text-4xl font-bold tracking-[-0.035em]">Wachtwoord kiezen</h1>
         {link.status === "checking" && <p className="text-muted-foreground">Link controleren…</p>}
         {link.status === "invalid" && (
           <div className="space-y-4">
@@ -72,7 +72,7 @@ export function SetPasswordPage() {
                 minLength={MIN_PASSWORD_LENGTH}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-12"
+                className="h-13 text-base"
               />
             </div>
             <div className="space-y-2">
@@ -84,7 +84,7 @@ export function SetPasswordPage() {
                 required
                 value={repeat}
                 onChange={(e) => setRepeat(e.target.value)}
-                className="h-12"
+                className="h-13 text-base"
               />
             </div>
             {mismatch && (
@@ -93,7 +93,7 @@ export function SetPasswordPage() {
             {save.error && <p className="text-sm text-destructive">{save.error.message}</p>}
             <Button
               type="submit"
-              className="h-12 w-full text-base"
+              className="h-14 w-full text-base"
               disabled={save.isPending || mismatch}
             >
               {save.isPending ? "Opslaan…" : "Opslaan en verder"}

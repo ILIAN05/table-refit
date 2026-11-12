@@ -25,14 +25,14 @@ export function MenuFilters({ search, onSearch, excluded, onExcluded }: Props) {
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder={t.search}
-          className="h-12 flex-1 rounded-xl text-base"
+          className="h-12 flex-1 rounded-full border-0 bg-secondary px-5 text-base"
         />
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className={`h-12 shrink-0 rounded-xl border px-4 text-sm font-semibold ${
-            excluded.length ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-card-foreground"
+          className={`h-12 shrink-0 rounded-full px-4 text-sm font-semibold ${
+            excluded.length ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
           }`}
         >
           {t.allergens}
@@ -41,7 +41,7 @@ export function MenuFilters({ search, onSearch, excluded, onExcluded }: Props) {
       </div>
 
       {open && (
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <div className="rounded-3xl bg-muted p-4">
           <p className="mb-3 text-sm text-muted-foreground">{t.allergenHint}</p>
           <div className="flex flex-wrap gap-2">
             {ALLERGENS.map((a) => {
@@ -53,7 +53,7 @@ export function MenuFilters({ search, onSearch, excluded, onExcluded }: Props) {
                   onClick={() => toggle(a)}
                   aria-pressed={active}
                   className={`h-11 rounded-full px-4 text-sm font-medium ${
-                    active ? "bg-primary text-primary-foreground line-through" : "bg-secondary text-secondary-foreground"
+                    active ? "bg-primary text-primary-foreground line-through" : "bg-background text-foreground"
                   }`}
                 >
                   {allergenName(a, lang)}

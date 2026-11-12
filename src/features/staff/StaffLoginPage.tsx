@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GuestHint } from "./GuestHint";
 import { LoginForm } from "./LoginForm";
 import { useSignOut, useStaffSession } from "./hooks";
 
@@ -43,20 +45,27 @@ export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | un
   }, [session.data?.email, redirectTo, canKitchen, canStaff, canDashboard, isAdmin, navigate]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
-        <h1 className="mb-6 text-2xl font-bold text-card-foreground">Personeel aanmelden</h1>
+    <main className="flex min-h-screen justify-center bg-background px-6 py-6 sm:items-center">
+      <div className="flex w-full max-w-sm flex-col">
+        <Link to="/" aria-label="Terug naar de startpagina"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary sm:hidden">
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+        </Link>
+        <h1 className="mt-10 text-4xl font-bold leading-tight tracking-[-0.035em] sm:mt-0">Aanmelden</h1>
+        <p className="mb-8 mt-2 text-base leading-relaxed text-muted-foreground">
+          Voor eigenaars en personeel. Daarna kies je: dashboard, zaaloverzicht of keuken.
+        </p>
         {session.isLoading ? (
           <p className="text-muted-foreground">Laden…</p>
         ) : session.data?.email ? (
           <div className="space-y-4">
-            <p className="text-card-foreground">Aangemeld als {session.data.email}</p>
+            <p className="text-muted-foreground">Aangemeld als <span className="font-semibold text-foreground">{session.data.email}</span></p>
             {session.data.memberships.length === 0 && !isAdmin ? (
               <p className="text-sm text-muted-foreground">Je bent nog niet gekoppeld aan een restaurant.</p>
             ) : (
               <ul className="space-y-2">
                 {session.data.memberships.map((m) => (
-                  <li key={m.restaurantId} className="rounded-xl bg-secondary p-3 text-secondary-foreground">
+                  <li key={m.restaurantId} className="rounded-2xl bg-secondary p-4 font-semibold text-secondary-foreground">
                     {m.restaurantName} – {ROLE_LABELS[m.role] ?? m.role}
                   </li>
                 ))}
@@ -66,31 +75,34 @@ export function StaffLoginPage({ redirectTo }: { redirectTo?: LoginRedirect | un
               <p className="text-sm text-destructive">Voor het keukenscherm heb je de rol keuken, manager of eigenaar nodig.</p>
             )}
             {isAdmin && (
-              <Button asChild className="h-12 w-full">
+              <Button asChild className="h-14 w-full text-base">
                 <Link to="/admin">Naar platformbeheer</Link>
               </Button>
             )}
             {canDashboard && (
-              <Button asChild className="h-12 w-full">
+              <Button asChild className="h-14 w-full text-base">
                 <Link to="/dashboard">Naar dashboard</Link>
               </Button>
             )}
             {canStaff && (
-              <Button asChild className="h-12 w-full">
+              <Button asChild className="h-14 w-full text-base">
                 <Link to="/staff">Naar zaaloverzicht</Link>
               </Button>
             )}
             {canKitchen && (
-              <Button asChild className="h-12 w-full">
+              <Button asChild className="h-14 w-full text-base">
                 <Link to="/kitchen">Naar keukenscherm</Link>
               </Button>
             )}
-            <Button variant="outline" className="h-12 w-full" onClick={() => signOut.mutate()}>
+            <Button variant="outline" className="h-14 w-full text-base" onClick={() => signOut.mutate()}>
               Afmelden
             </Button>
           </div>
         ) : (
-          <LoginForm />
+          <>
+            <LoginForm />
+            <GuestHint />
+          </>
         )}
       </div>
     </main>
