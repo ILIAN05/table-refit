@@ -71,6 +71,13 @@
       "when": 1794437206031,
       "tag": "0009_existing_features_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794487506052,
+      "tag": "0010_pos_order_queue",
+      "breakpoints": true
     }
   ]
 }
