@@ -404,6 +404,21 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          created_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       pos_connections: {
         Row: {
           config: Json
@@ -582,6 +597,8 @@ export type Database = {
       }
       restaurants: {
         Row: {
+          account_status: string
+          brand_color: string | null
           created_at: string
           id: string
           is_demo: boolean
@@ -599,6 +616,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          account_status?: string
+          brand_color?: string | null
           created_at?: string
           id?: string
           is_demo?: boolean
@@ -616,6 +635,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          account_status?: string
+          brand_color?: string | null
           created_at?: string
           id?: string
           is_demo?: boolean
@@ -924,6 +945,24 @@ export type Database = {
         Returns: undefined
       }
       _valid_opening_hours: { Args: { _h: Json }; Returns: boolean }
+      add_restaurant_member: {
+        Args: {
+          p_restaurant_id: string
+          p_role: Database["public"]["Enums"]["member_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_create_restaurant: {
+        Args: { p_name: string; p_owner_user_id: string }
+        Returns: string
+      }
+      admin_find_user_id: { Args: { p_email: string }; Returns: string }
+      admin_list_restaurants: { Args: never; Returns: Json }
+      admin_set_account_status: {
+        Args: { p_restaurant_id: string; p_status: string }
+        Returns: undefined
+      }
       archive_inventory_item: {
         Args: { p_archived: boolean; p_id: string }
         Returns: undefined
@@ -960,6 +999,10 @@ export type Database = {
       get_menu: { Args: { p_token: string }; Returns: Json }
       get_my_dashboard_restaurants: { Args: never; Returns: Json }
       get_my_visit: { Args: { p_token: string }; Returns: Json }
+      get_restaurant_members: {
+        Args: { p_restaurant_id: string }
+        Returns: Json
+      }
       get_staff_floor: { Args: { p_restaurant_id: string }; Returns: Json }
       get_staff_table_detail: { Args: { p_table_id: string }; Returns: Json }
       get_table_context: { Args: { p_token: string }; Returns: Json }
@@ -975,6 +1018,7 @@ export type Database = {
         Returns: boolean
       }
       is_member: { Args: { _restaurant_id: string }; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
       join_demo_restaurant: { Args: never; Returns: string }
       mark_pos_booked: { Args: { p_order_id: string }; Returns: undefined }
       place_order: {
@@ -991,6 +1035,10 @@ export type Database = {
         Returns: undefined
       }
       regenerate_table_token: { Args: { p_table_id: string }; Returns: string }
+      remove_restaurant_member: {
+        Args: { p_member_id: string }
+        Returns: undefined
+      }
       reorder_categories: {
         Args: { p_ids: string[]; p_restaurant_id: string }
         Returns: undefined
@@ -1015,6 +1063,13 @@ export type Database = {
       save_menu_item: { Args: { p_data: Json; p_id: string }; Returns: string }
       set_item_availability: {
         Args: { p_available: boolean; p_menu_item_id: string }
+        Returns: undefined
+      }
+      set_member_role: {
+        Args: {
+          p_member_id: string
+          p_role: Database["public"]["Enums"]["member_role"]
+        }
         Returns: undefined
       }
       set_order_status: {
