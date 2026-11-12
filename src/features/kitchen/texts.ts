@@ -23,3 +23,9 @@ export const NEXT_LABELS = {
   in_preparation: "Klaar",
   ready: "Geserveerd",
 } as const;
+
+export const STEP_HINTS = {
+  new: "Nog niet gestart",
+  in_preparation: "Wordt klaargemaakt",
+  ready: "Klaar om te serveren",
+} as const;

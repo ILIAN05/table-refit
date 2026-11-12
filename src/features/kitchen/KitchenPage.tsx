@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { usePosQueueRunner } from "@/features/pos";
 import { KITCHEN_RESTAURANT_KEY, type KitchenAccess, type OrderStatus, type Ticket } from "./api";
 import { useKitchenData, useNow, useSetStatus, useToggleAvailability, useToggleOrdering } from "./hooks";
 import { filterTickets, type StationFilter } from "./logic";
-import { STATUS_LABELS } from "./texts";
+import { ChevronRight } from "lucide-react";
 import { useOrderSound, useWakeLock } from "./useDeviceFeatures";
 import { KitchenTopBar } from "./components/KitchenTopBar";
 import { SoundBanner } from "./components/SoundBanner";
 import { TicketCard } from "./components/TicketCard";
+import { StepHeader } from "./components/StepHeader";
 import { CancelDialog } from "./components/CancelDialog";
 import { AvailabilityPanel } from "./components/AvailabilityPanel";
 import { RestaurantPicker } from "@/features/staff/components/RestaurantPicker";
 
-const COLUMNS: OrderStatus[] = ["new", "in_preparation", "ready"];
+const COLUMNS = ["new", "in_preparation", "ready"] as const satisfies readonly OrderStatus[];
 
 export function KitchenPage({ access }: { access: KitchenAccess }) {
   const { restaurantId, role } = access;
@@ -69,26 +70,32 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
         <div className="bg-destructive px-4 py-2 text-center text-lg font-bold text-destructive-foreground">Bestellen is gepauzeerd – gasten kunnen nu niet bestellen</div>
       )}
 
-      <main className="grid flex-1 grid-cols-3 gap-4 overflow-hidden p-4 sm:px-6">
-        {COLUMNS.map((status) => {
+      <main className="grid flex-1 grid-cols-[1fr_1.75rem_1fr_1.75rem_1fr] gap-1 overflow-hidden p-4 sm:px-6">
+        {COLUMNS.map((status, i) => {
           const list = visible.filter((t) => t.status === status);
           return (
-            <section key={status} className="flex min-h-0 flex-col">
-              <h2 className="flex items-center justify-between px-1 py-3 text-lg font-bold text-foreground">
-                {STATUS_LABELS[status]}
-                <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-card px-2 text-[15px]">{list.length}</span>
-              </h2>
-              <div className="flex-1 space-y-3 overflow-y-auto pb-3">
-                {list.map((t) => (
-                  <TicketCard key={t.id} ticket={t} now={now} role={role}
-                    warn={r?.kitchen_warn_minutes ?? 10} alert={r?.kitchen_alert_minutes ?? 20}
-                    busy={setStatus.isPending}
-                    onStatus={(s) => setStatus.mutate({ orderId: t.id, status: s })}
-                    onCancel={() => setCancelling(t)} />
-                ))}
-                {list.length === 0 && <p className="py-8 text-center text-muted-foreground">Geen bestellingen</p>}
-              </div>
-            </section>
+            <Fragment key={status}>
+              {i > 0 && (
+                <div aria-hidden className="flex h-[79px] items-center justify-center pt-3 text-muted-foreground">
+                  <ChevronRight className="h-7 w-7" strokeWidth={2.5} />
+                </div>
+              )}
+              <section className="flex min-h-0 flex-col">
+                <div className="pb-3 pt-3">
+                  <StepHeader status={status} step={i + 1} count={list.length} />
+                </div>
+                <div className="flex-1 space-y-3 overflow-y-auto pb-3">
+                  {list.map((t) => (
+                    <TicketCard key={t.id} ticket={t} now={now} role={role}
+                      warn={r?.kitchen_warn_minutes ?? 10} alert={r?.kitchen_alert_minutes ?? 20}
+                      busy={setStatus.isPending}
+                      onStatus={(s) => setStatus.mutate({ orderId: t.id, status: s })}
+                      onCancel={() => setCancelling(t)} />
+                  ))}
+                  {list.length === 0 && <p className="py-8 text-center text-muted-foreground">Geen bestellingen</p>}
+                </div>
+              </section>
+            </Fragment>
           );
         })}
       </main>
