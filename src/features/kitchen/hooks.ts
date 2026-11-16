@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useConnectionStatus } from "@/lib/useConnectionStatus";
 import {
   fetchActiveTickets, fetchMenuItems, fetchRestaurant, setItemAvailability, setOrderStatus,
   setOrderingEnabled, subscribeToKitchen, type OrderStatus,
@@ -20,15 +21,17 @@ export function useKitchenData(restaurantId: string) {
   const menu = useQuery({ queryKey: keys.menu(restaurantId), queryFn: () => fetchMenuItems(restaurantId) });
   const restaurant = useQuery({ queryKey: keys.restaurant(restaurantId), queryFn: () => fetchRestaurant(restaurantId) });
 
+  const conn = useConnectionStatus();
   useEffect(() => {
+    conn.reportSubscribed(false);
     return subscribeToKitchen(restaurantId, (what) => {
       if (what === "orders") qc.invalidateQueries({ queryKey: keys.tickets(restaurantId) });
       if (what === "menu") qc.invalidateQueries({ queryKey: keys.menu(restaurantId) });
       if (what === "restaurant") qc.invalidateQueries({ queryKey: keys.restaurant(restaurantId) });
-    });
-  }, [restaurantId, qc]);
+    }, conn.reportSubscribed);
+  }, [restaurantId, qc, conn.reportSubscribed]);
 
-  return { tickets, menu, restaurant };
+  return { tickets, menu, restaurant, connected: conn.connected };
 }
 
 function useKitchenMutation<V>(restaurantId: string, fn: (v: V) => Promise<void>, key: "tickets" | "menu" | "restaurant") {
