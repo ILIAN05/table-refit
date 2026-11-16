@@ -13,6 +13,7 @@ import { RestaurantPicker } from "./components/RestaurantPicker";
 import { STAFF_RESTAURANT_KEY } from "./staff-api";
 import { TableCard } from "./components/TableCard";
 import { TableDetailSheet } from "./components/TableDetailSheet";
+import { ConnectionBanner } from "@/components/ConnectionBanner";
 
 export function StaffPage({ access }: { access: StaffAccess }) {
   const { restaurantId } = access;
@@ -40,6 +41,7 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   return (
     <div className="min-h-screen bg-muted text-foreground">
       <Toaster position="top-center" />
+      <ConnectionBanner show={!floor.connected} />
       <SoundBanner blocked={sound.blocked} muted={sound.muted} onEnable={() => void sound.enable()} />
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
         <h1 className="text-[26px] font-bold tracking-[-0.03em]">Zaal</h1>

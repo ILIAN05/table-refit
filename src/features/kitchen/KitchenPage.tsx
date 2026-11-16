@@ -13,12 +13,13 @@ import { StepHeader } from "./components/StepHeader";
 import { CancelDialog } from "./components/CancelDialog";
 import { AvailabilityPanel } from "./components/AvailabilityPanel";
 import { RestaurantPicker } from "@/features/staff/components/RestaurantPicker";
+import { ConnectionBanner } from "@/components/ConnectionBanner";
 
 const COLUMNS = ["new", "in_preparation", "ready"] as const satisfies readonly OrderStatus[];
 
 export function KitchenPage({ access }: { access: KitchenAccess }) {
   const { restaurantId, role } = access;
-  const { tickets, menu, restaurant } = useKitchenData(restaurantId);
+  const { tickets, menu, restaurant, connected } = useKitchenData(restaurantId);
   const setStatus = useSetStatus(restaurantId);
   const toggleOrdering = useToggleOrdering(restaurantId);
   const toggleAvailability = useToggleAvailability(restaurantId);
@@ -50,6 +51,7 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
   const r = restaurant.data;
   return (
     <div className="flex h-screen flex-col bg-muted">
+      <ConnectionBanner show={!connected} />
       <KitchenTopBar
         name={r?.name ?? ""}
         orderingEnabled={r?.ordering_enabled ?? true}
