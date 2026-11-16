@@ -8,6 +8,8 @@ import {
   closeTable, confirmSession, fetchFloor, fetchTableDetail, handleRequest, markServed,
   rejectOrder, setPosBooked, staffPlaceOrder, subscribeToFloor,
 } from "./staff-api";
+import { fetchBookingQueue } from "./booking-api";
+import { groupBookings } from "./booking-logic";
 import { staffErrorText } from "./texts";
 import type { StaffOrderLine } from "./types";
 
@@ -15,6 +17,7 @@ const keys = {
   all: (r: string) => ["staff", r] as const,
   floor: (r: string) => ["staff", r, "floor"] as const,
   detail: (r: string, t: string) => ["staff", r, "detail", t] as const,
+  bookings: (r: string) => ["staff", r, "bookings"] as const,
 };
 
 export function useFloor(restaurantId: string) {
@@ -33,6 +36,15 @@ export function useTableDetail(restaurantId: string, tableId: string | null) {
     queryKey: keys.detail(restaurantId, tableId ?? ""),
     queryFn: () => fetchTableDetail(tableId!),
     enabled: !!tableId,
+  });
+}
+
+/** Everything still to be entered in the till, grouped per table. Refreshed by the same realtime subscription as the floor. */
+export function useBookings(restaurantId: string) {
+  return useQuery({
+    queryKey: keys.bookings(restaurantId),
+    queryFn: async () => groupBookings(await fetchBookingQueue(restaurantId)),
+    refetchInterval: 30_000,
   });
 }
 
@@ -61,6 +73,13 @@ export function useStaffActions(restaurantId: string) {
     handle: useStaffMutation(restaurantId, (id: string) => handleRequest(id)),
     confirm: useStaffMutation(restaurantId, (sessionId: string) => confirmSession(sessionId), "Bestelling bevestigd"),
     pos: useStaffMutation(restaurantId, (v: { orderId: string; booked: boolean }) => setPosBooked(v.orderId, v.booked)),
+    bookMany: useStaffMutation(
+      restaurantId,
+      async (orderIds: string[]) => {
+        for (const id of orderIds) await setPosBooked(id, true);
+      },
+      "Ingeboekt in kassa",
+    ),
     close: useStaffMutation(restaurantId, (v: { sessionId: string; confirmUnbooked: boolean }) => closeTable(v.sessionId, v.confirmUnbooked), "Tafel afgesloten"),
     order: useStaffMutation(
       restaurantId,
