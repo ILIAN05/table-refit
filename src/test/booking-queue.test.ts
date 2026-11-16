@@ -6,6 +6,7 @@ const NOW = new Date("2026-11-17T18:00:00Z").getTime();
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
 const round = (p: Partial<BookingRound>): BookingRound => ({
   order_id: Math.random().toString(),
+  session_id: "s1",
   table_id: "t1",
   table_number: 1,
   round_number: 1,

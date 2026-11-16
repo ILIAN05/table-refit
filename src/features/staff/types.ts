@@ -52,6 +52,7 @@ export type BookingItem = { id: string; name: string; quantity: number; note: st
 /** One round still waiting to be typed into the till. */
 export type BookingRound = {
   order_id: string;
+  session_id: string;
   table_id: string;
   table_number: number;
   round_number: number;
