@@ -99,6 +99,13 @@
       "when": 1794816133196,
       "tag": "0013_raise_guest_order_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794818107618,
+      "tag": "0014_restore_place_order_core_checks",
+      "breakpoints": true
     }
   ]
 }
