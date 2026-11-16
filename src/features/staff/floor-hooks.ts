@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { fetchMenu } from "@/features/guest/api";
+import { useConnectionStatus } from "@/lib/useConnectionStatus";
 import { usePosQueueRunner, useRetryPosOrder } from "@/features/pos";
 import {
   closeTable, confirmSession, fetchFloor, fetchTableDetail, handleRequest, markServed,
@@ -19,11 +20,12 @@ const keys = {
 export function useFloor(restaurantId: string) {
   const qc = useQueryClient();
   const floor = useQuery({ queryKey: keys.floor(restaurantId), queryFn: () => fetchFloor(restaurantId), refetchInterval: 30_000 });
-  useEffect(
-    () => subscribeToFloor(restaurantId, () => void qc.invalidateQueries({ queryKey: keys.all(restaurantId) })),
-    [restaurantId, qc],
-  );
-  return floor;
+  const conn = useConnectionStatus();
+  useEffect(() => {
+    conn.reportSubscribed(false);
+    return subscribeToFloor(restaurantId, () => void qc.invalidateQueries({ queryKey: keys.all(restaurantId) }), conn.reportSubscribed);
+  }, [restaurantId, qc, conn.reportSubscribed]);
+  return { ...floor, connected: conn.connected };
 }
 
 export function useTableDetail(restaurantId: string, tableId: string | null) {
