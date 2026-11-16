@@ -132,7 +132,7 @@ export async function joinDemoRestaurant() {
 }
 
 /** Subscribe to changes for this restaurant; returns an unsubscribe function. */
-export function subscribeToKitchen(restaurantId: string, onChange: (table: string) => void) {
+export function subscribeToKitchen(restaurantId: string, onChange: (table: string) => void, onStatus?: (subscribed: boolean) => void) {
   const filter = `restaurant_id=eq.${restaurantId}`;
   const channel = supabase
     .channel(`kitchen-${restaurantId}-${Math.random().toString(36).slice(2)}`)
@@ -140,7 +140,7 @@ export function subscribeToKitchen(restaurantId: string, onChange: (table: strin
     .on("postgres_changes", { event: "*", schema: "public", table: "order_items", filter }, () => onChange("orders"))
     .on("postgres_changes", { event: "*", schema: "public", table: "menu_items", filter }, () => onChange("menu"))
     .on("postgres_changes", { event: "*", schema: "public", table: "restaurants", filter: `id=eq.${restaurantId}` }, () => onChange("restaurant"))
-    .subscribe();
+    .subscribe((status) => onStatus?.(status === "SUBSCRIBED"));
   return () => {
     void supabase.removeChannel(channel);
   };
