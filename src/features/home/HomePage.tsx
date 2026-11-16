@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { QrCode, Store, UserRound } from "lucide-react";
 import { isDemoEnabled } from "@/lib/demo";
 
-const CONTACT_EMAIL = "[JULLIE E-MAILADRES]";
+const CONTACT_EMAIL = "ilianbuscemi2@gmail.com";
 const PILL = "flex h-12 items-center rounded-full px-5 text-[15px] font-semibold";
 
 function Choice({
