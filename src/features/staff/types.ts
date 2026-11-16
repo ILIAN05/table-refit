@@ -48,4 +48,18 @@ export type TableDetail = {
   rounds: DetailRound[];
 };
 
+export type BookingItem = { id: string; name: string; quantity: number; note: string | null; options: string[] };
+/** One round still waiting to be typed into the till. */
+export type BookingRound = {
+  order_id: string;
+  table_id: string;
+  table_number: number;
+  round_number: number;
+  created_at: string;
+  status: OrderStatus;
+  pos_push_status?: PosPushStatus | null;
+  items: BookingItem[];
+};
+export type BookingTable = { table_id: string; number: number; rounds: BookingRound[] };
+
 export type StaffOrderLine = { key: string; menuItemId: string; name: string; quantity: number; note: string; optionIds: string[] };

@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import type { MenuItem, MenuOption } from "../types";
 import { linePrice } from "../cart";
+import { allergenName } from "../i18n-data";
 import { formatPrice, tr, trName, useLang } from "../useGuestLang";
 import { QuantityStepper } from "./QuantityStepper";
 
@@ -51,6 +52,14 @@ export function ItemSheet({ item, maxQty, onClose, onAdd }: Props) {
         <SheetHeader className="text-left">
           <SheetTitle className="text-2xl">{trName(item, lang)}</SheetTitle>
           <SheetDescription>{tr(item, "description", lang)}</SheetDescription>
+          {item.allergens.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-foreground">{t.allergens}:</span>
+              {item.allergens.map((a) => (
+                <span key={a} className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{allergenName(a, lang)}</span>
+              ))}
+            </div>
+          )}
           <p className="text-xs italic text-muted-foreground">{t.allergyNote}</p>
         </SheetHeader>
 

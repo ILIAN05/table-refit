@@ -40,7 +40,12 @@ export function useCart(token: string) {
 
   const clear = useCallback(() => setLines([]), []);
 
-  return { lines, add, setQuantity, clear };
+  /** Drop lines whose dish is no longer on the menu (they cannot be shown, so the guest could never remove them). */
+  const prune = useCallback((isOnMenu: (menuItemId: string) => boolean) => {
+    setLines((prev) => (prev.every((l) => isOnMenu(l.menuItemId)) ? prev : prev.filter((l) => isOnMenu(l.menuItemId))));
+  }, []);
+
+  return { lines, add, setQuantity, clear, prune };
 }
 
 export function findItem(menu: Menu | undefined, id: string): MenuItem | undefined {
