@@ -61,6 +61,7 @@ function MenuItemCard({ item, canOrder, onPick }: { item: MenuItem; canOrder: bo
             </span>
           ))}
         </div>
+        <p className="mt-1.5 text-xs italic text-muted-foreground">{t.allergyNote}</p>
       </div>
       {!disabled && (
         <span className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full bg-secondary text-foreground" aria-label={t.add}>

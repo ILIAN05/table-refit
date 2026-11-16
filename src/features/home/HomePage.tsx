@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { QrCode, Store, UserRound } from "lucide-react";
 import { isDemoEnabled } from "@/lib/demo";
 
-const CONTACT_EMAIL = (import.meta.env["VITE_CONTACT_EMAIL"] as string | undefined)?.trim() || null;
+const CONTACT_EMAIL = "[JULLIE E-MAILADRES]";
 const PILL = "flex h-12 items-center rounded-full px-5 text-[15px] font-semibold";
 
 function Choice({
@@ -100,14 +100,12 @@ export function HomePage() {
                     Demo
                   </Link>
                 )}
-                {CONTACT_EMAIL && (
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}?subject=Interesse in Table ReFit`}
-                    className={`${PILL} bg-secondary`}
-                  >
-                    Contact
-                  </a>
-                )}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=Interesse in Table ReFit`}
+                  className={`${PILL} bg-secondary`}
+                >
+                  Contact
+                </a>
               </Choice>
             </div>
           </div>
