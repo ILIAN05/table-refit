@@ -5,6 +5,7 @@ const nl = {
   search: "Zoek op het menu…",
   allergens: "Allergenen",
   allergenHint: "Gerechten met de gekozen allergenen worden verborgen.",
+  allergyNote: "Allergieën? Vraag het altijd aan het personeel.",
   clearFilters: "Wis filters",
   noResults: "Geen gerechten gevonden.",
   soldOut: "Uitverkocht",
@@ -64,6 +65,7 @@ export type Dict = typeof nl;
 const fr: Dict = {
   table: "Table", search: "Rechercher dans le menu…", allergens: "Allergènes",
   allergenHint: "Les plats contenant les allergènes choisis sont masqués.", clearFilters: "Effacer les filtres",
+  allergyNote: "Allergies ? Demandez toujours au personnel.",
   noResults: "Aucun plat trouvé.", soldOut: "Épuisé", add: "Ajouter", addToCart: "Au panier",
   note: "Remarque (facultatif)", notePlaceholder: "p. ex. sans oignon", quantity: "Quantité", cart: "Panier",
   viewCart: "Voir le panier", emptyCart: "Votre panier est vide.", confirmTitle: "Confirmer la commande",
@@ -90,6 +92,7 @@ const fr: Dict = {
 const en: Dict = {
   table: "Table", search: "Search the menu…", allergens: "Allergens",
   allergenHint: "Dishes containing the selected allergens are hidden.", clearFilters: "Clear filters",
+  allergyNote: "Allergies? Always ask the staff.",
   noResults: "No dishes found.", soldOut: "Sold out", add: "Add", addToCart: "Add to cart",
   note: "Note (optional)", notePlaceholder: "e.g. no onion", quantity: "Quantity", cart: "Cart",
   viewCart: "View cart", emptyCart: "Your cart is empty.", confirmTitle: "Confirm your order",

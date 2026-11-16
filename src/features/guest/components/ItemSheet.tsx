@@ -51,6 +51,7 @@ export function ItemSheet({ item, maxQty, onClose, onAdd }: Props) {
         <SheetHeader className="text-left">
           <SheetTitle className="text-2xl">{trName(item, lang)}</SheetTitle>
           <SheetDescription>{tr(item, "description", lang)}</SheetDescription>
+          <p className="text-xs italic text-muted-foreground">{t.allergyNote}</p>
         </SheetHeader>
 
         <div className="space-y-5 px-4 pb-6">
