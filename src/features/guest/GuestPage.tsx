@@ -3,7 +3,7 @@ import { applyBrandColor } from "@/lib/brand-color";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { GuestError } from "./api";
-import { cartTotal, useCart } from "./cart";
+import { cartTotal, findItem, useCart } from "./cart";
 import { useMenu, usePlaceOrder, useTableContext, useVisit } from "./hooks";
 import { DICTS } from "./i18n";
 import { errorText } from "./i18n-data";
@@ -45,6 +45,15 @@ export function GuestPage({ token }: { token: string }) {
 
   const brandColor = context.data?.restaurant.brand_color;
   useEffect(() => applyBrandColor(brandColor), [brandColor]);
+
+  // a dish that left the menu since it was put in the cart (also a cart left over from an earlier visit)
+  const menuData = menu.data;
+  const { lines: cartLines, prune } = cart;
+  useEffect(() => {
+    if (!menuData || !cartLines.some((l) => !findItem(menuData, l.menuItemId))) return;
+    prune((id) => !!findItem(menuData, id));
+    toast.info(t.removedFromCart);
+  }, [menuData, cartLines, prune, t]);
 
   const ctxValue = useMemo(() => ({ lang, t }), [lang, t]);
   const wrap = (node: ReactNode) => (
@@ -134,6 +143,7 @@ export function GuestPage({ token }: { token: string }) {
       <ItemSheet item={picked} maxQty={ctx.restaurant.max_qty_per_line} onClose={() => setPicked(null)}
         onAdd={(item, qty, note, opts) => { cart.add(item.id, qty, note, opts); setPicked(null); }} />
       <CartSheet open={cartOpen} onOpenChange={setCartOpen} lines={cart.lines} menu={menu.data}
+        tableNumber={ctx.table.number}
         maxQty={ctx.restaurant.max_qty_per_line} onQuantity={cart.setQuantity} onSend={send} sending={order.isPending} error={orderError} />
       <VisitOverview open={overviewOpen} onOpenChange={setOverviewOpen} visit={visit.data} />
     </div>,

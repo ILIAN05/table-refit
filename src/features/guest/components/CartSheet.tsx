@@ -11,6 +11,7 @@ type Props = {
   onOpenChange: (o: boolean) => void;
   lines: CartLine[];
   menu: Menu | undefined;
+  tableNumber: number;
   maxQty: number;
   onQuantity: (key: string, qty: number) => void;
   onSend: () => void;
@@ -18,7 +19,7 @@ type Props = {
   error: string | null;
 };
 
-export function CartSheet({ open, onOpenChange, lines, menu, maxQty, onQuantity, onSend, sending, error }: Props) {
+export function CartSheet({ open, onOpenChange, lines, menu, tableNumber, maxQty, onQuantity, onSend, sending, error }: Props) {
   const { lang, t } = useLang();
   const [confirming, setConfirming] = useState(false);
   const total = cartTotal(lines, menu);
@@ -33,7 +34,12 @@ export function CartSheet({ open, onOpenChange, lines, menu, maxQty, onQuantity,
       <SheetContent side="bottom" className="max-h-[92vh] overflow-y-auto rounded-t-3xl">
         <SheetHeader className="text-left">
           <SheetTitle className="text-2xl">{confirming ? t.confirmTitle : t.cart}</SheetTitle>
-          {confirming && <SheetDescription>{t.confirmText}</SheetDescription>}
+          {confirming && (
+            <SheetDescription>
+              <span className="mb-1 block text-lg font-bold text-foreground">{t.table} {tableNumber}</span>
+              {t.confirmText}
+            </SheetDescription>
+          )}
         </SheetHeader>
 
         <div className="space-y-4 px-4 pb-6">

@@ -24,7 +24,7 @@ export function StaffPage({ access }: { access: StaffAccess }) {
   const [openTable, setOpenTable] = useState<string | null>(null);
   useStaffPosQueue(restaurantId);
 
-  // sound + vibration on a new request or a newly ready order (not on first load)
+  // sound + vibration on a new request, a newly arrived order or a newly ready order (not on first load)
   const seen = useRef<Set<string> | null>(null);
   const { play } = sound;
   useEffect(() => {

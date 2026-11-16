@@ -23,6 +23,14 @@ describe("floor alert ids", () => {
       orders: [order({ id: "ready2", status: "ready" })],
     })])).toEqual(["r:same", "o:same", "r:bill", "o:ready2"]);
   });
+  it("alerts once for a guest order that waits for the waiter", () => {
+    const waiting = order({ id: "w", needs_confirmation: true, pos_booked_at: null });
+    const unbooked = order({ id: "u", pos_booked_at: null });
+    const viaPos = order({ id: "p", pos_booked_at: null, pos_push_status: "pending" });
+    expect(alertIds([table(1, { session, orders: [waiting, unbooked, viaPos] })])).toEqual(["n:w", "n:u"]);
+    // same id before and after confirmation, so confirming does not beep a second time
+    expect(alertIds([table(1, { session, orders: [{ ...waiting, needs_confirmation: false }] })])).toEqual(["n:w"]);
+  });
   it("returns no alerts for free tables", () => {
     expect(alertIds([table(1)])).toEqual([]);
   });
@@ -45,6 +53,16 @@ describe("staff floor sorting", () => {
     const req = (min: number) => [{ id: `r${min}`, type: "request_bill" as const, payment_preference: "card" as const, created_at: ago(min) }];
     const sorted = sortFloor([table(1, { session, requests: req(1) }), table(2, { session, requests: req(5) })], NOW);
     expect(sorted.map((x) => x.table.number)).toEqual([2, 1]);
+  });
+});
+
+describe("forgotten table", () => {
+  it("flags a table where everything is served and booked", () => {
+    const served = order({ status: "served" });
+    expect(tableStatus(table(1, { session, orders: [served] }), NOW).closable).toBe(true);
+    expect(tableStatus(table(1, { session, orders: [served, order({ status: "ready" })] }), NOW).closable).toBe(false);
+    expect(tableStatus(table(1, { session, orders: [order({ status: "served", pos_booked_at: null })] }), NOW).closable).toBe(false);
+    expect(tableStatus(table(1, { session }), NOW).closable).toBe(false);
   });
 });
 

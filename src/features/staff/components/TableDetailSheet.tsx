@@ -3,22 +3,12 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Button } from "@/components/ui/button";
 import { CancelDialog } from "@/features/kitchen/components/CancelDialog";
 import { useTableDetail, type StaffActions } from "../floor-hooks";
-import type { DetailRound } from "../types";
 import { RoundCard } from "./RoundCard";
 import { RequestList } from "./RequestList";
 import { CloseTableDialog } from "./CloseTableDialog";
 import { StaffOrderSheet } from "./StaffOrderSheet";
 
 type Props = { restaurantId: string; tableId: string | null; now: number; actions: StaffActions; onClose: () => void };
-
-const euro = (n: number) => `€ ${n.toFixed(2).replace(".", ",")}`;
-
-function visitTotal(rounds: DetailRound[]) {
-  return rounds
-    .filter((r) => r.status !== "cancelled")
-    .flatMap((r) => r.items ?? [])
-    .reduce((sum, i) => sum + i.quantity * Number(i.unit_price), 0);
-}
 
 export function TableDetailSheet({ restaurantId, tableId, now, actions, onClose }: Props) {
   const detail = useTableDetail(restaurantId, tableId);
@@ -57,12 +47,6 @@ export function TableDetailSheet({ restaurantId, tableId, now, actions, onClose 
                 onRetryPos={() => actions.retryPos.mutate(round.order_id)}
               />
             ))}
-            {d.rounds.length > 0 && (
-              <div className="rounded-2xl border border-border p-4">
-                <p className="text-sm text-muted-foreground">Overzicht van de bestelling – dit is geen kasticket</p>
-                <p className="text-xl font-bold">Totaal {euro(visitTotal(d.rounds))}</p>
-              </div>
-            )}
             <div className="grid gap-2 sm:grid-cols-2">
               <Button className="h-14 text-lg" onClick={() => setOrdering(true)}>Bestellen voor gast</Button>
               {d.session && (

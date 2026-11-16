@@ -100,12 +100,15 @@ export function HomePage() {
                     Demo
                   </Link>
                 )}
-                <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=Interesse in Table ReFit`}
-                  className={`${PILL} bg-secondary`}
-                >
-                  Contact
-                </a>
+                {/* hidden until CONTACT_EMAIL holds a real address */}
+                {/^[^\s[\]@]+@[^\s[\]@]+$/.test(CONTACT_EMAIL) && (
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=Interesse in Table ReFit`}
+                    className={`${PILL} bg-secondary`}
+                  >
+                    Contact
+                  </a>
+                )}
               </Choice>
             </div>
           </div>

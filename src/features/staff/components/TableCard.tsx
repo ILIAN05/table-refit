@@ -20,6 +20,7 @@ function badges(s: TableStatus): Badge[] {
       label: `In te boeken in kassa (${s.unbookedCount})`,
       tone: s.unbookedOverdue ? "warn" : "muted",
     });
+  if (s.closable) list.push({ label: "Alles geserveerd · afsluiten?", tone: "warn" });
   if (!list.length) list.push({ label: s.free ? "Vrij" : "Bezet", tone: "muted" });
   return list;
 }
@@ -29,7 +30,7 @@ type Look = "urgent" | "attention" | "busy" | "free";
 /** Black = someone must go now; outlined = something to do; white = occupied; faded = free. */
 function lookOf(s: TableStatus): Look {
   if (s.callWaiter || s.bill || s.awaitingConfirmation) return "urgent";
-  if (s.readyCount || s.unbookedOverdue || s.posProblemCount) return "attention";
+  if (s.readyCount || s.unbookedOverdue || s.posProblemCount || s.closable) return "attention";
   return s.free ? "free" : "busy";
 }
 
