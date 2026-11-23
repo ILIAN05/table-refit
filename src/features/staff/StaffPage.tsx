@@ -49,35 +49,38 @@ export function StaffPage({ access }: { access: StaffAccess }) {
       <Toaster position="top-center" />
       <ConnectionBanner show={!floor.connected} />
       <SoundBanner blocked={sound.blocked} muted={sound.muted} onEnable={() => void sound.enable()} />
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
-        <h1 className="text-[26px] font-bold tracking-[-0.03em]">Zaal</h1>
-        <div className="flex flex-wrap gap-2">
-          <RestaurantPicker choices={access.choices} currentId={restaurantId} storageKey={STAFF_RESTAURANT_KEY} />
-          <Button type="button" onClick={sound.toggleMute} aria-pressed={!sound.muted} className="h-11 bg-secondary px-4 text-[15px] text-secondary-foreground hover:bg-secondary/70">
-            {sound.muted ? <BellOff aria-hidden /> : <Bell aria-hidden />}
-            {sound.muted ? "Geluid uit" : "Geluid aan"}
-          </Button>
-          <Link to="/login" className="flex h-11 items-center rounded-full bg-secondary px-4 text-[15px] font-semibold text-secondary-foreground">
-            Account
-          </Link>
-        </div>
-      </header>
-      <nav aria-label="Weergave" className="flex gap-2 border-b border-border bg-card px-4 pb-3 sm:px-6">
-        {([["tables", "Tafels"], ["till", "In te boeken"]] as const).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={view === id}
-            onClick={() => setView(id)}
-            className={`h-11 rounded-full px-5 text-[15px] font-semibold ${
-              view === id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
-            }`}
-          >
-            {label}
-            {id === "till" && toBook > 0 && ` (${toBook})`}
-          </button>
-        ))}
-      </nav>
+      {/* sticky: Geluid and Account stay reachable while scrolling through the tables on a phone */}
+      <div className="sticky top-0 z-30 bg-card">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6">
+          <h1 className="text-[26px] font-bold tracking-[-0.03em]">Zaal</h1>
+          <div className="flex flex-wrap gap-2">
+            <RestaurantPicker choices={access.choices} currentId={restaurantId} storageKey={STAFF_RESTAURANT_KEY} />
+            <Button type="button" onClick={sound.toggleMute} aria-pressed={!sound.muted} className="h-11 bg-secondary px-4 text-[15px] text-secondary-foreground hover:bg-secondary/70">
+              {sound.muted ? <BellOff aria-hidden /> : <Bell aria-hidden />}
+              {sound.muted ? "Geluid uit" : "Geluid aan"}
+            </Button>
+            <Link to="/login" className="flex h-11 items-center rounded-full bg-secondary px-4 text-[15px] font-semibold text-secondary-foreground">
+              Account
+            </Link>
+          </div>
+        </header>
+        <nav aria-label="Weergave" className="flex gap-2 border-b border-border bg-card px-4 pb-3 sm:px-6">
+          {([["tables", "Tafels"], ["till", "In te boeken"]] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+              className={`h-11 rounded-full px-5 text-[15px] font-semibold ${
+                view === id ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+              }`}
+            >
+              {label}
+              {id === "till" && toBook > 0 && ` (${toBook})`}
+            </button>
+          ))}
+        </nav>
+      </div>
       <main className="p-4 sm:p-6">
         {floor.isLoading && <p className="text-muted-foreground">Laden…</p>}
         {floor.isError && <p className="text-destructive">De tafels konden niet geladen worden. Probeer opnieuw.</p>}
