@@ -61,3 +61,35 @@ The idle before run counted all server-function calls, including a providers loo
 - Existing guest 5/10-second and staff/kitchen 30-second refresh guarantees are unchanged.
 
 Actual credit savings remain **unmeasured**. Faster SQL alone does not lower compute's hourly rate; fewer billed active hours would need a later comparable usage window. The existing Pico rate is already the smallest quoted tier, so no downsize was proposed. Compare active hours, worker requests, and realtime counts after publishing in **Settings → Plans & credit usage → Usage details**, allowing for delayed recording. The database migration is already live; the browser scheduling change needs publishing to reach the public app.
+
+## Cross-app follow-up sweep
+
+Rule: empty automatic queues and unchanged stock must not cause unnecessary processing or repeated menu updates. Required freshness, user-requested actions, permissions, settings, and settled records must remain unchanged.
+
+The following paths were read again during the sweep; these are code checks unless runtime verification is explicitly noted.
+
+| User-facing path / internal path | Outcome |
+| --- | --- |
+| Kitchen tickets and availability panel (`KitchenPage`, kitchen hooks/API) | Shared pending-work scheduler; 30-second ticket fallback unchanged. Availability reads receive only actual sold-out changes from the guarded function. |
+| Staff floor, table detail, manual and bulk POS booking (`StaffPage`, floor hooks, staff/booking APIs) | Same scheduler. Manual booking remains a deliberate action; `mark_pos_booked` already returns without rewriting a booked order. Floor/booking 30-second fallback unchanged. |
+| Multiple mounted POS runners using one query cache | **Additional fix:** share the in-flight guard per query client and restaurant. A duplicate mount no longer starts an overlapping processor; another restaurant remains independent. Database leases still protect separate devices/iframes. |
+| Demo (`routes/demo`, kitchen `DemoPage`) | Guest and kitchen iframes reuse existing paths; no extra queue runner in the demo parent. |
+| Dashboard POS settings, log, process-now, menu/stock sync (`PosSettingsPage`, `SyncLogList`, POS hooks/API/functions) | No automatic processor timer here. Process-now and sync are explicit actions, not idle background work. Log fetch is capped at 50 rows; required 15-second log refresh unchanged. |
+| Retry action, shared server processor and store (`retryPosOrder`, `processPosQueue`, `processQueue`, `store.server`, retry helper) | Server authorization unchanged. Empty claimed batches exit without sends/logs. Retry scheduling unchanged; sent/failed paths excluded by claim predicate. Existing booking timestamps remain protected from overwrite. |
+| Manual/mock connectors and POS menu/stock reads | No autonomous timers/jobs. Work happens only when invoked. Archived menu/stock filtering unchanged. |
+| Guest menu/context/visit, staff guest-menu ordering, dashboard menu preview (`GuestPage`, guest hooks/API, staff hooks, dashboard menu hooks/API) | Required guest 5/10-second polling unchanged. Preview uses the guest path. Both order wrappers still call the same protected core. No browser sold-out writes. |
+| Guest service cooldown and kitchen display clock | Local display timers only; no database work. |
+| Inventory overview, low-stock badge, movements, delivery/count/recipe edits (`inventory/hooks`, `inventory/api`) | Shared cached inventory read; 30-second freshness retained, movements capped at 200. Zero-difference counted stock already skips movement writes. Mutations remain user-triggered RPCs. |
+| Dashboard today-orders (`overview-hooks`, `overview-api`) | Read capped at 2,000 and 30-second freshness preserved; no automatic POS writes. |
+| `_place_order_core`, `place_order`, `staff_place_order` | Live definitions read: actual stock decrement invokes the stock trigger; both paths inherit guarded availability writes. No order-core replacement. |
+| `_restore_order_stock`, `set_order_status` | Live definitions read: cancellation restores actual stock and inherits the same guarded availability function. No historical order correction. |
+| `record_stock_movement`, `save_inventory_item`, `set_recipe_lines`, `_on_stock_change`, `_on_recipe_change`, `_recompute_sold_out` | Live definitions read: all stock/recipe recalculations converge on the guarded function. Metadata-only inventory saves do not change stock. Recipe save recalculations remain needed for transactional recipe replacement. |
+| `reset_demo` | Live definition read: stock reset already skips unchanged stock; intentional menu/settings reset left untouched and not invoked. |
+| `_initialize_order_pos_push`, `claim_pos_orders`, `set_pos_connection`, `mark_pos_booked`, `unmark_pos_booked`, `set_item_availability` | Live definitions read: initialization excludes manual POS; claims require pending/due/noncancelled orders and locked leases. Configuration, availability toggles and booking undo are explicit actions; their permissions/settings unchanged. |
+| Scheduled jobs | Prior managed HTTP schedule inventory was empty. Raw SQL-only cron inventory/history remained inaccessible; not represented as verified. |
+
+The additional regression mounts duplicate runners with the same cache and asserts one processor call, then mounts a different restaurant and asserts its own call. No data, permissions, settings, or settled records were changed in this follow-up.
+
+Follow-up verification: all **108 tests in 18 files** passed. A fresh signed-in staff run at `/staff` stayed open for 33 seconds with **zero server-function calls**, five bounded pending-order reads (including connection/refetch invalidations), and no page errors. Existing floor requests and booking counts remained visible. Build telemetry reported OK.
+
+Limitations carried forward: actual credit savings and billed storage quantity remain unmeasured; SQL-only scheduled jobs/history are unverified; new browser changes require publishing. The prior successful mock-order end-to-end and stock SQL regression remain valid evidence, not new executions in this follow-up.

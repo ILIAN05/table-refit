@@ -20,12 +20,11 @@ vi.mock("@/features/pos/api", () => ({
   },
 }));
 
-function mount() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+function mount(client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } }), restaurantId = "restaurant") {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const hook = renderHook(() => usePosQueueRunner("restaurant"), { wrapper });
+  const hook = renderHook(() => usePosQueueRunner(restaurantId), { wrapper });
   return { ...hook, client };
 }
 beforeEach(() => {
@@ -36,6 +35,23 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("POS queue scheduling", () => {
+  it("shares the in-flight guard across mounted runners without blocking another restaurant", async () => {
+    state.pending = true;
+    const finish: Array<() => void> = [];
+    state.run.mockImplementation(() => new Promise((resolve) => {
+      finish.push(() => resolve({ sent: 0, retrying: 0, failed: 0 }));
+    }));
+    const first = mount();
+    await waitFor(() => expect(state.run).toHaveBeenCalledOnce());
+    const duplicate = mount(first.client);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(state.run).toHaveBeenCalledOnce();
+    const other = mount(first.client, "other-restaurant");
+    await waitFor(() => expect(state.run).toHaveBeenCalledTimes(2));
+    expect(state.run).toHaveBeenNthCalledWith(2, "other-restaurant");
+    first.unmount(); duplicate.unmount(); other.unmount();
+    await act(async () => { finish.forEach((resolve) => resolve()); });
+  });
   it("does not invoke the processor on an empty/manual queue, including fallback ticks", async () => {
     const hook = mount();
     await waitFor(() => expect(state.read).toHaveBeenCalled());

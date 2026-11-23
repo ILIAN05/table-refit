@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   fetchPosConnection,
@@ -16,6 +16,10 @@ import { posErrorText } from "./texts";
 
 /** How often an open staff or kitchen screen pushes due orders to the POS. */
 export const QUEUE_INTERVAL_MS = 15_000;
+
+// Multiple mounted screens sharing a query cache must not issue concurrent claims.
+// Separate restaurants can process independently; database leases still cover other devices.
+const processingByClient = new WeakMap<QueryClient, Set<string>>();
 
 const keys = {
   all: (r: string) => ["pos", r] as const,
@@ -48,7 +52,6 @@ export function useSyncLog(restaurantId: string) {
  */
 export function usePosQueueRunner(restaurantId: string | undefined, onProcessed?: () => void) {
   const qc = useQueryClient();
-  const processing = useRef(false);
   const processed = useRef(onProcessed);
   processed.current = onProcessed;
   const pendingKey = ["pos", restaurantId, "pending"] as const;
@@ -66,17 +69,19 @@ export function usePosQueueRunner(restaurantId: string | undefined, onProcessed?
   }, [restaurantId, qc]);
   useEffect(() => {
     if (!restaurantId || !pending.data) return;
+    const processing = processingByClient.get(qc) ?? new Set<string>();
+    processingByClient.set(qc, processing);
     let stopped = false;
     const tick = async () => {
-      if (stopped || processing.current || document.visibilityState !== "visible" || !navigator.onLine) return;
-      processing.current = true;
+      if (stopped || processing.has(restaurantId) || document.visibilityState !== "visible" || !navigator.onLine) return;
+      processing.add(restaurantId);
       try {
         const r = await runQueue(restaurantId);
         if (!stopped && r.sent + r.retrying + r.failed > 0) processed.current?.();
       } catch (e) {
         console.warn("[pos] queue run failed", e);
       } finally {
-        processing.current = false;
+        processing.delete(restaurantId);
         if (!stopped) void qc.invalidateQueries({ queryKey: ["pos", restaurantId, "pending"] });
       }
     };

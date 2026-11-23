@@ -56,4 +56,4 @@ use the editor.
 - Menu item and option edits use one atomic RPC; delete replaced media only after saving succeeds, to avoid partial saves and broken images.
 - Shared device sound uses a per-screen scope so kitchen and staff mute preferences stay independent.
 - POS connection writes use the validated RPC; order queue claims are service-role-only with locked leases to prevent duplicate processing.
-- Use a bounded RLS-scoped pending-order read to schedule POS processing, keeping authorization and locked claims on the server; empty queues must not invoke the processor.
+- Use a bounded RLS-scoped pending-order read to schedule POS processing and share in-flight guards per query client/restaurant; empty queues and duplicate mounted runners must not create redundant claims, while server authorization and locked leases remain authoritative.
