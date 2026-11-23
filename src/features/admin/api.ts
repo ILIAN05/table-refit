@@ -42,3 +42,14 @@ export async function setAccountStatus(restaurantId: string, status: AccountStat
 
 export const createRestaurant = (name: string, ownerEmail: string) =>
   createRestaurantWithOwner({ data: { name, ownerEmail } });
+
+export type AdminTable = { id: string; number: number; area: string | null; qr_token: string };
+
+/** Active tables of one restaurant, for the engraving files (platform admins only). */
+export async function fetchAdminTables(restaurantId: string): Promise<AdminTable[]> {
+  const { data, error } = await supabase.rpc("admin_list_tables", {
+    p_restaurant_id: restaurantId,
+  });
+  check(error);
+  return (data ?? []) as AdminTable[];
+}

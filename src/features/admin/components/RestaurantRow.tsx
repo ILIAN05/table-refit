@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import type { AccountStatus, AdminRestaurant } from "../api";
 import { useSetAccountStatus } from "../hooks";
 import { STATUS_LABEL, adminErrorText } from "../texts";
@@ -12,9 +13,11 @@ const STATUS_STYLE: Record<AccountStatus, string> = {
 export function RestaurantRow({
   restaurant,
   onSuspend,
+  onEngrave,
 }: {
   restaurant: AdminRestaurant;
   onSuspend: (r: AdminRestaurant) => void;
+  onEngrave: (r: AdminRestaurant) => void;
 }) {
   const setStatus = useSetAccountStatus();
   const r = restaurant;
@@ -51,6 +54,9 @@ export function RestaurantRow({
           sinds {new Date(r.created_at).toLocaleDateString("nl-BE")}
         </p>
       </div>
+      <Button variant="secondary" className="h-12" onClick={() => onEngrave(r)}>
+        Graveerbestanden
+      </Button>
       <select
         aria-label={`Status van ${r.name}`}
         className="h-12 rounded-xl border border-border bg-background px-3 text-base"
