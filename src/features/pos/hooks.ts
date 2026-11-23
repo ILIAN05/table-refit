@@ -1,14 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   fetchPosConnection,
+  fetchHasPendingOrders,
   fetchProviders,
   fetchSyncLog,
   retryOrder,
   runQueue,
   saveConnection,
   syncNow,
+  subscribeToPosQueue,
 } from "./api";
 import { posErrorText } from "./texts";
 
@@ -41,20 +43,41 @@ export function useSyncLog(restaurantId: string) {
 }
 
 /**
- * Keeps the POS queue moving while a staff or kitchen screen is open: runs right away and then
- * every 15 s. Failures are silent here; they show up as warnings on the orders themselves.
+ * Only runs the processor while pending work exists. A small RLS read retains the 15 s
+ * fallback; realtime wakes it sooner. The server remains responsible for roles and leases.
  */
 export function usePosQueueRunner(restaurantId: string | undefined, onProcessed?: () => void) {
+  const qc = useQueryClient();
+  const processing = useRef(false);
+  const processed = useRef(onProcessed);
+  processed.current = onProcessed;
+  const pendingKey = ["pos", restaurantId, "pending"] as const;
+  const pending = useQuery({
+    queryKey: pendingKey,
+    queryFn: () => restaurantId ? fetchHasPendingOrders(restaurantId) : Promise.resolve(false),
+    enabled: Boolean(restaurantId),
+    refetchInterval: QUEUE_INTERVAL_MS,
+  });
   useEffect(() => {
     if (!restaurantId) return;
+    return subscribeToPosQueue(restaurantId, () => {
+      void qc.invalidateQueries({ queryKey: ["pos", restaurantId, "pending"] });
+    });
+  }, [restaurantId, qc]);
+  useEffect(() => {
+    if (!restaurantId || !pending.data) return;
     let stopped = false;
     const tick = async () => {
-      if (document.visibilityState !== "visible") return;
+      if (stopped || processing.current || document.visibilityState !== "visible" || !navigator.onLine) return;
+      processing.current = true;
       try {
         const r = await runQueue(restaurantId);
-        if (!stopped && r.sent + r.retrying + r.failed > 0) onProcessed?.();
+        if (!stopped && r.sent + r.retrying + r.failed > 0) processed.current?.();
       } catch (e) {
         console.warn("[pos] queue run failed", e);
+      } finally {
+        processing.current = false;
+        if (!stopped) void qc.invalidateQueries({ queryKey: ["pos", restaurantId, "pending"] });
       }
     };
     void tick();
@@ -63,9 +86,7 @@ export function usePosQueueRunner(restaurantId: string | undefined, onProcessed?
       stopped = true;
       window.clearInterval(id);
     };
-    // onProcessed is a callback from the page; restarting the timer for it is not needed
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurantId]);
+  }, [restaurantId, pending.data, qc]);
 }
 
 /** "Opnieuw proberen" for one order. `invalidate` refreshes the screen that shows the order. */

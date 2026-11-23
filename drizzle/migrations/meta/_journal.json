@@ -120,6 +120,13 @@
       "when": 1795422312982,
       "tag": "0016_admin_list_tables_forbidden_check",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795425830268,
+      "tag": "0017_avoid_unchanged_availability_writes",
+      "breakpoints": true
     }
   ]
 }

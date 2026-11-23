@@ -13,6 +13,10 @@ export const Route = createFileRoute("/admin")({
     meta: [
       { title: "Platformbeheer – Table ReFit" },
       { name: "description", content: "Restaurants beheren voor het Table ReFit-team." },
+      { property: "og:title", content: "Platformbeheer – Table ReFit" },
+      { property: "og:description", content: "Restaurants beheren voor het Table ReFit-team." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

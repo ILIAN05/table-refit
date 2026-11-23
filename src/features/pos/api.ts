@@ -54,6 +54,22 @@ export const fetchProviders = () => listPosProviders();
 
 export const runQueue = (restaurantId: string) => processPosQueue({ data: { restaurantId } });
 
+/** RLS-scoped scheduling hint only; the server still authorizes and leases every claim. */
+export async function fetchHasPendingOrders(restaurantId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("orders").select("id")
+    .eq("restaurant_id", restaurantId).eq("pos_push_status", "pending")
+    .neq("status", "cancelled").limit(1);
+  check(error);
+  return Boolean(data?.length);
+}
+
+export function subscribeToPosQueue(restaurantId: string, onChange: () => void) {
+  const channel = supabase.channel(`pos-queue-${restaurantId}-${Math.random().toString(36).slice(2)}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `restaurant_id=eq.${restaurantId}` }, onChange)
+    .subscribe((status) => { if (status === "SUBSCRIBED") onChange(); });
+  return () => { void supabase.removeChannel(channel); };
+}
+
 export const retryOrder = (orderId: string) => retryPosOrder({ data: { orderId } });
 
 export const saveConnection = (v: {
