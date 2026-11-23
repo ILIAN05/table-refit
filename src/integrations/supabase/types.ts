@@ -959,6 +959,15 @@ export type Database = {
       }
       admin_find_user_id: { Args: { p_email: string }; Returns: string }
       admin_list_restaurants: { Args: never; Returns: Json }
+      admin_list_tables: {
+        Args: { p_restaurant_id: string }
+        Returns: {
+          area: string
+          id: string
+          number: number
+          qr_token: string
+        }[]
+      }
       admin_set_account_status: {
         Args: { p_restaurant_id: string; p_status: string }
         Returns: undefined
