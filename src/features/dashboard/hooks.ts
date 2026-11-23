@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  createTable, deleteTable, fetchRestaurant, fetchTables, regenerateToken, removeMedia,
+  createTable, deleteTable, fetchRestaurant, fetchTables, removeMedia,
   saveSettings, setTableActive, updateTable, uploadLogo,
 } from "./api";
 import { dashboardErrorText } from "./texts";
@@ -73,7 +73,6 @@ export function useTableActions(id: string) {
     update: useDashMutation(k, (v: { tableId: string; number: number; area: string }) => updateTable(v.tableId, v.number, v.area), "Tafel bijgewerkt"),
     setActive: useDashMutation(k, (v: { tableId: string; active: boolean }) => setTableActive(v.tableId, v.active)),
     remove: useDashMutation(k, (tableId: string) => deleteTable(tableId), "Tafel verwijderd"),
-    regenerate: useDashMutation(k, (tableId: string) => regenerateToken(tableId), "Nieuwe QR-code aangemaakt"),
   };
 }
 export type TableActions = ReturnType<typeof useTableActions>;

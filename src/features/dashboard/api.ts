@@ -94,7 +94,3 @@ export async function deleteTable(tableId: string) {
   check(error);
 }
 
-export async function regenerateToken(tableId: string) {
-  const { error } = await supabase.rpc("regenerate_table_token", { p_table_id: tableId });
-  check(error);
-}

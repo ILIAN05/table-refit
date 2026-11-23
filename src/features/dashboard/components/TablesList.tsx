@@ -37,16 +37,10 @@ export function TablesList() {
             </div>
             <Button variant="secondary" className="h-12" onClick={() => setEditing(t)}>Bewerken</Button>
             <Button variant="secondary" className="h-12" disabled={busy} onClick={() => toggleActive(t)}>{t.active ? "Deactiveren" : "Activeren"}</Button>
-            <Button variant="outline" className="h-12" disabled={busy} onClick={() => setConfirm({
-              title: `Nieuwe QR-code voor tafel ${t.number}?`,
-              description: "De oude QR-code werkt daarna niet meer. Druk de nieuwe af.",
-              confirmLabel: "Nieuwe QR-code",
-              onConfirm: () => actions.regenerate.mutate(t.id),
-            })}>Nieuwe QR-code</Button>
             {isOwner && (
               <Button variant="destructive" className="h-12" disabled={busy} onClick={() => setConfirm({
                 title: `Tafel ${t.number} verwijderen?`,
-                description: "Dit kan alleen voor tafels die nog nooit gebruikt zijn. Anders: zet de tafel op inactief.",
+                description: "Dit kan alleen voor tafels die nog nooit gebruikt zijn. De QR-code op de houder van deze tafel werkt daarna niet meer. Wil je de tafel tijdelijk niet gebruiken? Zet ze dan op inactief.",
                 confirmLabel: "Verwijderen",
                 onConfirm: () => actions.remove.mutate(t.id),
               })}>Verwijderen</Button>

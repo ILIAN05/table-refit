@@ -38,8 +38,8 @@ export function cardsPerPage(size: CardSize) {
 }
 
 /** QR module matrix (true = dark). */
-export function qrMatrix(text: string): boolean[][] {
-  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+export function qrMatrix(text: string, level: "M" | "H" = "M"): boolean[][] {
+  const qr = QRCode.create(text, { errorCorrectionLevel: level });
   const n = qr.modules.size;
   return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => !!qr.modules.get(y, x)));
 }

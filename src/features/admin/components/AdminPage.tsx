@@ -8,6 +8,7 @@ import type { AdminRestaurant } from "../api";
 import { useAdminRestaurants, useSetAccountStatus } from "../hooks";
 import { adminErrorText } from "../texts";
 import { CreateRestaurantDialog } from "./CreateRestaurantDialog";
+import { EngraveDialog } from "./EngraveDialog";
 import { RestaurantRow } from "./RestaurantRow";
 
 export function AdminPage() {
@@ -15,6 +16,7 @@ export function AdminPage() {
   const setStatus = useSetAccountStatus();
   const [creating, setCreating] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmRequest>(null);
+  const [engraving, setEngraving] = useState<AdminRestaurant | null>(null);
 
   const askSuspend = (r: AdminRestaurant) =>
     setConfirm({
@@ -59,11 +61,17 @@ export function AdminPage() {
         )}
         <ul className="space-y-3">
           {list.map((r) => (
-            <RestaurantRow key={r.id} restaurant={r} onSuspend={askSuspend} />
+            <RestaurantRow
+              key={r.id}
+              restaurant={r}
+              onSuspend={askSuspend}
+              onEngrave={setEngraving}
+            />
           ))}
         </ul>
       </main>
       <CreateRestaurantDialog open={creating} onOpenChange={setCreating} />
+      <EngraveDialog restaurant={engraving} onClose={() => setEngraving(null)} />
       <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     </div>
   );

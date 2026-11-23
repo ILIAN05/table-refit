@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createRestaurant,
   fetchAdminRestaurants,
+  fetchAdminTables,
   setAccountStatus,
   type AccountStatus,
 } from "./api";
@@ -27,5 +28,13 @@ export function useSetAccountStatus() {
     mutationFn: ({ id, status }: { id: string; status: AccountStatus }) =>
       setAccountStatus(id, status),
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+  });
+}
+
+export function useAdminTables(restaurantId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["admin", "tables", restaurantId],
+    queryFn: () => fetchAdminTables(restaurantId),
+    enabled,
   });
 }
