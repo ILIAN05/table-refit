@@ -11,6 +11,9 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { NavigationProgress } from "@/components/NavigationProgress";
+import { clearAccessOnAuthChange } from "@/lib/auth";
+
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -120,9 +123,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => clearAccessOnAuthChange(queryClient), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationProgress />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

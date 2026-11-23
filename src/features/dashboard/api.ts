@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth";
 import type { Json } from "@/integrations/supabase/types";
 import type { AccountStatus, DashboardRestaurant, DashboardTable, OpeningHours, RestaurantRecord, RestaurantSettings } from "./types";
 
@@ -12,13 +13,13 @@ function check(error: { message: string } | null) {
 
 /** "staff" / "kitchen" when the user has no dashboard role but another role, null when signed out or no role. */
 export async function getDashboardAccess(): Promise<DashboardRestaurant[] | "staff" | "kitchen" | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
+  const user = await getSessionUser();
+  if (!user) return null;
   const { data, error } = await supabase.rpc("get_my_dashboard_restaurants");
   check(error);
   const list = (data ?? []) as DashboardRestaurant[];
   if (list.length) return list;
-  const { data: roles } = await supabase.from("restaurant_members").select("role").eq("user_id", u.user.id);
+  const { data: roles } = await supabase.from("restaurant_members").select("role").eq("user_id", user.id);
   if (roles?.some((r) => r.role === "waiter")) return "staff";
   if (roles?.some((r) => r.role === "kitchen")) return "kitchen";
   return null;

@@ -12,6 +12,8 @@ export const getRouter = () => {
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
+    // Start loading a page as soon as a link is hovered or touched, not only on release.
+    defaultPreload: "intent",
   });
 
   return router;

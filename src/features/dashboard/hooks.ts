@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { clearAccess } from "@/lib/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -53,6 +54,7 @@ export function useSaveSettings(id: string) {
     onSuccess: () => {
       toast.success("Instellingen opgeslagen");
       void qc.invalidateQueries({ queryKey: ["dashboard"] });
+      clearAccess(qc); // restaurant name in the menu
     },
     onError: (e) => toast.error(dashboardErrorText(e)),
   });

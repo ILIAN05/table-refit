@@ -1,11 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { cachedAccess } from "@/lib/auth";
 import { getStaffAccess } from "@/features/staff/staff-api";
 import { StaffPage } from "@/features/staff/StaffPage";
 
 export const Route = createFileRoute("/staff")({
   ssr: false,
-  beforeLoad: async () => {
-    const access = await getStaffAccess();
+  beforeLoad: async ({ context }) => {
+    const access = await cachedAccess(context.queryClient, "staff", getStaffAccess);
     if (access === "kitchen") throw redirect({ to: "/kitchen" });
     if (!access) throw redirect({ to: "/login", search: { redirect: "/staff" } });
     return { access };

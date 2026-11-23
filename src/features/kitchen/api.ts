@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth";
 import type { Database } from "@/integrations/supabase/types";
 import { chooseRestaurant, uniqueRestaurants, type RestaurantChoice } from "@/lib/restaurant-choice";
 
@@ -13,12 +14,12 @@ export const KITCHEN_RESTAURANT_KEY = "tablerefit:kitchen:restaurant";
 
 /** The restaurant chosen on this device (or the first one) where the user may use the kitchen, or null. */
 export async function getKitchenAccess(): Promise<KitchenAccess | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
+  const user = await getSessionUser();
+  if (!user) return null;
   const { data, error } = await supabase
     .from("restaurant_members")
     .select("restaurant_id, role, restaurants(name)")
-    .eq("user_id", u.user.id)
+    .eq("user_id", user.id)
     .in("role", KITCHEN_ROLES);
   if (error || !data?.length) return null;
   const choices = uniqueRestaurants(data);

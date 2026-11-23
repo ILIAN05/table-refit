@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth";
 import { PUBLIC_APP_URL } from "@/lib/app-url";
 
 export type Membership = {
@@ -55,17 +56,16 @@ export async function signOut(): Promise<void> {
 }
 
 export async function getCurrentUserEmail(): Promise<string | null> {
-  const { data } = await supabase.auth.getUser();
-  return data.user?.email ?? null;
+  return (await getSessionUser())?.email ?? null;
 }
 
 export async function getMyMemberships(): Promise<Membership[]> {
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return [];
+  const user = await getSessionUser();
+  if (!user) return [];
   const { data, error } = await supabase
     .from("restaurant_members")
     .select("role, restaurant_id, restaurants(name)")
-    .eq("user_id", userData.user.id);
+    .eq("user_id", user.id);
   if (error) throw error;
   return (data ?? []).map((row) => ({
     restaurantId: row.restaurant_id,

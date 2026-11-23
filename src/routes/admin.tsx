@@ -1,11 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { cachedAccess } from "@/lib/auth";
 import { isPlatformAdmin } from "@/features/admin/api";
 import { AdminPage } from "@/features/admin/components/AdminPage";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  beforeLoad: async () => {
-    if (!(await isPlatformAdmin()))
+  beforeLoad: async ({ context }) => {
+    if (!(await cachedAccess(context.queryClient, "admin", isPlatformAdmin)))
       throw redirect({ to: "/login", search: { redirect: "/admin" } });
   },
   head: () => ({

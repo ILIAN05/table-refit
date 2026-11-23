@@ -1,11 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { cachedAccess } from "@/lib/auth";
 import { getDashboardAccess } from "@/features/dashboard/api";
 import { DashboardLayout } from "@/features/dashboard/components/DashboardLayout";
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
-  beforeLoad: async () => {
-    const access = await getDashboardAccess();
+  beforeLoad: async ({ context }) => {
+    const access = await cachedAccess(context.queryClient, "dashboard", getDashboardAccess);
     if (access === "staff") throw redirect({ to: "/staff" });
     if (access === "kitchen") throw redirect({ to: "/kitchen" });
     if (!access) throw redirect({ to: "/login", search: { redirect: "/dashboard" } });

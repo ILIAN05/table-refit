@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth";
 import { createRestaurantWithOwner } from "./admin.functions";
 
 export type AccountStatus = "trial" | "active" | "suspended";
@@ -20,8 +21,7 @@ function check(error: { message: string } | null) {
 
 /** True when the signed-in user belongs to the Table ReFit team. */
 export async function isPlatformAdmin(): Promise<boolean> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return false;
+  if (!(await getSessionUser())) return false;
   const { data, error } = await supabase.rpc("is_platform_admin");
   return !error && data === true;
 }

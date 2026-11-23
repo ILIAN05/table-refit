@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth";
 import { chooseRestaurant, uniqueRestaurants } from "@/lib/restaurant-choice";
 import { StaffError } from "./texts";
 import type { FloorTable, MemberRole, StaffAccess, StaffOrderLine, TableDetail } from "./types";
@@ -14,12 +15,12 @@ function unwrap<T>(data: unknown, error: RpcError): T {
 
 /** Staff access (waiter/manager/owner), "kitchen" if the user only has kitchen, or null. */
 export async function getStaffAccess(): Promise<StaffAccess | "kitchen" | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
+  const user = await getSessionUser();
+  if (!user) return null;
   const { data, error } = await supabase
     .from("restaurant_members")
     .select("restaurant_id, role, restaurants(name)")
-    .eq("user_id", u.user.id);
+    .eq("user_id", user.id);
   if (error || !data?.length) return null;
   const staffRows = data.filter((m) => STAFF_ROLES.includes(m.role));
   const choices = uniqueRestaurants(staffRows);

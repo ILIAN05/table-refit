@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/lib/auth";
 import type { Database } from "@/integrations/supabase/types";
 import { inviteTeamMember } from "./team.functions";
 
@@ -26,8 +27,7 @@ export async function fetchMembers(restaurantId: string): Promise<TeamMember[]> 
 }
 
 export async function currentUserId(): Promise<string | null> {
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
+  return (await getSessionUser())?.id ?? null;
 }
 
 export async function setMemberRole(memberId: string, role: MemberRole) {
