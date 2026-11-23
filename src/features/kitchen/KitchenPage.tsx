@@ -50,7 +50,7 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
 
   const r = restaurant.data;
   return (
-    <div className="flex h-screen flex-col bg-muted">
+    <div className="flex min-h-dvh flex-col bg-muted md:h-screen">
       <ConnectionBanner show={!connected} />
       <KitchenTopBar
         name={r?.name ?? ""}
@@ -72,17 +72,18 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
         <div className="bg-destructive px-4 py-2 text-center text-lg font-bold text-destructive-foreground">Bestellen is gepauzeerd – gasten kunnen nu niet bestellen</div>
       )}
 
-      <main className="grid flex-1 grid-cols-[1fr_1.75rem_1fr_1.75rem_1fr] gap-1 overflow-hidden p-4 sm:px-6">
+      {/* phone: swipe sideways between the three steps; tablet/desktop: all three side by side */}
+      <main className="flex flex-1 snap-x snap-mandatory gap-3 overflow-x-auto p-4 sm:px-6 md:grid md:snap-none md:grid-cols-[1fr_1.75rem_1fr_1.75rem_1fr] md:gap-1 md:overflow-hidden">
         {COLUMNS.map((status, i) => {
           const list = visible.filter((t) => t.status === status);
           return (
             <Fragment key={status}>
               {i > 0 && (
-                <div aria-hidden className="flex h-[79px] items-center justify-center pt-3 text-muted-foreground">
+                <div aria-hidden className="hidden h-[79px] items-center justify-center pt-3 text-muted-foreground md:flex">
                   <ChevronRight className="h-7 w-7" strokeWidth={2.5} />
                 </div>
               )}
-              <section className="flex min-h-0 flex-col">
+              <section className="flex min-h-0 w-[85%] shrink-0 snap-start flex-col md:w-auto">
                 <div className="pb-3 pt-3">
                   <StepHeader status={status} step={i + 1} count={list.length} />
                 </div>
