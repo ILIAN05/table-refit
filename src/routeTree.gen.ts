@@ -11,11 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as DemoAanvragenRouteImport } from './routes/demo-aanvragen'
+import { Route as HoeHetWerktRouteImport } from './routes/hoe-het-werkt'
 import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OverOnsRouteImport } from './routes/over-ons'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as StaffRouteImport } from './routes/staff'
+import { Route as StepUpFairRouteImport } from './routes/step-up-fair'
+import { Route as VeelgesteldeVragenRouteImport } from './routes/veelgestelde-vragen'
 import { Route as WachtwoordInstellenRouteImport } from './routes/wachtwoord-instellen'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardInventoryRouteImport } from './routes/dashboard.inventory'
@@ -37,6 +44,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -45,6 +57,16 @@ const DashboardRoute = DashboardRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoAanvragenRoute = DemoAanvragenRouteImport.update({
+  id: '/demo-aanvragen',
+  path: '/demo-aanvragen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HoeHetWerktRoute = HoeHetWerktRouteImport.update({
+  id: '/hoe-het-werkt',
+  path: '/hoe-het-werkt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KitchenRoute = KitchenRouteImport.update({
@@ -57,9 +79,29 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OverOnsRoute = OverOnsRouteImport.update({
+  id: '/over-ons',
+  path: '/over-ons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffRoute = StaffRouteImport.update({
   id: '/staff',
   path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StepUpFairRoute = StepUpFairRouteImport.update({
+  id: '/step-up-fair',
+  path: '/step-up-fair',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VeelgesteldeVragenRoute = VeelgesteldeVragenRouteImport.update({
+  id: '/veelgestelde-vragen',
+  path: '/veelgestelde-vragen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WachtwoordInstellenRoute = WachtwoordInstellenRouteImport.update({
@@ -116,11 +158,18 @@ const TTokenRoute = TTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/demo': typeof DemoRoute
+  '/demo-aanvragen': typeof DemoAanvragenRoute
+  '/hoe-het-werkt': typeof HoeHetWerktRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
+  '/over-ons': typeof OverOnsRoute
+  '/privacy': typeof PrivacyRoute
   '/staff': typeof StaffRoute
+  '/step-up-fair': typeof StepUpFairRoute
+  '/veelgestelde-vragen': typeof VeelgesteldeVragenRoute
   '/wachtwoord-instellen': typeof WachtwoordInstellenRoute
   '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
@@ -135,10 +184,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
+  '/demo-aanvragen': typeof DemoAanvragenRoute
+  '/hoe-het-werkt': typeof HoeHetWerktRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
+  '/over-ons': typeof OverOnsRoute
+  '/privacy': typeof PrivacyRoute
   '/staff': typeof StaffRoute
+  '/step-up-fair': typeof StepUpFairRoute
+  '/veelgestelde-vragen': typeof VeelgesteldeVragenRoute
   '/wachtwoord-instellen': typeof WachtwoordInstellenRoute
   '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
@@ -154,11 +210,18 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/demo': typeof DemoRoute
+  '/demo-aanvragen': typeof DemoAanvragenRoute
+  '/hoe-het-werkt': typeof HoeHetWerktRoute
   '/kitchen': typeof KitchenRoute
   '/login': typeof LoginRoute
+  '/over-ons': typeof OverOnsRoute
+  '/privacy': typeof PrivacyRoute
   '/staff': typeof StaffRoute
+  '/step-up-fair': typeof StepUpFairRoute
+  '/veelgestelde-vragen': typeof VeelgesteldeVragenRoute
   '/wachtwoord-instellen': typeof WachtwoordInstellenRoute
   '/dashboard/inventory': typeof DashboardInventoryRoute
   '/dashboard/menu': typeof DashboardMenuRoute
@@ -175,11 +238,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/contact'
     | '/dashboard'
     | '/demo'
+    | '/demo-aanvragen'
+    | '/hoe-het-werkt'
     | '/kitchen'
     | '/login'
+    | '/over-ons'
+    | '/privacy'
     | '/staff'
+    | '/step-up-fair'
+    | '/veelgestelde-vragen'
     | '/wachtwoord-instellen'
     | '/dashboard/inventory'
     | '/dashboard/menu'
@@ -194,10 +264,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/contact'
     | '/demo'
+    | '/demo-aanvragen'
+    | '/hoe-het-werkt'
     | '/kitchen'
     | '/login'
+    | '/over-ons'
+    | '/privacy'
     | '/staff'
+    | '/step-up-fair'
+    | '/veelgestelde-vragen'
     | '/wachtwoord-instellen'
     | '/dashboard/inventory'
     | '/dashboard/menu'
@@ -212,11 +289,18 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/contact'
     | '/dashboard'
     | '/demo'
+    | '/demo-aanvragen'
+    | '/hoe-het-werkt'
     | '/kitchen'
     | '/login'
+    | '/over-ons'
+    | '/privacy'
     | '/staff'
+    | '/step-up-fair'
+    | '/veelgestelde-vragen'
     | '/wachtwoord-instellen'
     | '/dashboard/inventory'
     | '/dashboard/menu'
@@ -232,11 +316,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DemoRoute: typeof DemoRoute
+  DemoAanvragenRoute: typeof DemoAanvragenRoute
+  HoeHetWerktRoute: typeof HoeHetWerktRoute
   KitchenRoute: typeof KitchenRoute
   LoginRoute: typeof LoginRoute
+  OverOnsRoute: typeof OverOnsRoute
+  PrivacyRoute: typeof PrivacyRoute
   StaffRoute: typeof StaffRoute
+  StepUpFairRoute: typeof StepUpFairRoute
+  VeelgesteldeVragenRoute: typeof VeelgesteldeVragenRoute
   WachtwoordInstellenRoute: typeof WachtwoordInstellenRoute
   TTokenRoute: typeof TTokenRoute
 }
@@ -257,6 +348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -269,6 +367,20 @@ declare module '@tanstack/react-router' {
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-aanvragen': {
+      id: '/demo-aanvragen'
+      path: '/demo-aanvragen'
+      fullPath: '/demo-aanvragen'
+      preLoaderRoute: typeof DemoAanvragenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hoe-het-werkt': {
+      id: '/hoe-het-werkt'
+      path: '/hoe-het-werkt'
+      fullPath: '/hoe-het-werkt'
+      preLoaderRoute: typeof HoeHetWerktRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kitchen': {
@@ -285,11 +397,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/over-ons': {
+      id: '/over-ons'
+      path: '/over-ons'
+      fullPath: '/over-ons'
+      preLoaderRoute: typeof OverOnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staff': {
       id: '/staff'
       path: '/staff'
       fullPath: '/staff'
       preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step-up-fair': {
+      id: '/step-up-fair'
+      path: '/step-up-fair'
+      fullPath: '/step-up-fair'
+      preLoaderRoute: typeof StepUpFairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/veelgestelde-vragen': {
+      id: '/veelgestelde-vragen'
+      path: '/veelgestelde-vragen'
+      fullPath: '/veelgestelde-vragen'
+      preLoaderRoute: typeof VeelgesteldeVragenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wachtwoord-instellen': {
@@ -394,11 +534,18 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  ContactRoute: ContactRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DemoRoute: DemoRoute,
+  DemoAanvragenRoute: DemoAanvragenRoute,
+  HoeHetWerktRoute: HoeHetWerktRoute,
   KitchenRoute: KitchenRoute,
   LoginRoute: LoginRoute,
+  OverOnsRoute: OverOnsRoute,
+  PrivacyRoute: PrivacyRoute,
   StaffRoute: StaffRoute,
+  StepUpFairRoute: StepUpFairRoute,
+  VeelgesteldeVragenRoute: VeelgesteldeVragenRoute,
   WachtwoordInstellenRoute: WachtwoordInstellenRoute,
   TTokenRoute: TTokenRoute,
 }
