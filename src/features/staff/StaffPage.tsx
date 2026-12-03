@@ -95,6 +95,10 @@ export function StaffPage({ access }: { access: StaffAccess }) {
               <TableCard key={table.table_id} table={table} status={status} now={now} onOpen={() => setOpenTable(table.table_id)} />
             ))}
           </div>
+        ) : bookings.isLoading ? (
+          <p className="text-muted-foreground">Laden…</p>
+        ) : bookings.isError ? (
+          <p className="text-destructive">De lijst kon niet geladen worden. Probeer opnieuw.</p>
         ) : (
           <BookingQueue
             tables={bookings.data ?? []}

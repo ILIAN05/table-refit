@@ -29,16 +29,29 @@ export function SettingsForm({ restaurantId }: { restaurantId: string }) {
   const save = useSaveSettings(restaurantId);
   const removeMedia = useRemoveMedia();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
-  useEffect(() => { if (restaurant.data) setForm(pick(restaurant.data)); }, [restaurant.data]);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    setForm(null);
+    setDirty(false);
+  }, [restaurantId]);
+
+  useEffect(() => {
+    if (restaurant.data && !dirty) setForm(pick(restaurant.data));
+  }, [restaurant.data, dirty]);
 
   if (!restaurant.data || !form) return <p className="text-muted-foreground">Laden…</p>;
   const saved = restaurant.data;
-  const set = <K extends keyof RestaurantSettings>(k: K, v: RestaurantSettings[K]) => setForm({ ...form, [k]: v });
+  const set = <K extends keyof RestaurantSettings>(k: K, v: RestaurantSettings[K]) => {
+    setDirty(true);
+    setForm({ ...form, [k]: v });
+  };
   const hoursOk = validateHours(form.opening_hours);
 
   const submit = () =>
     save.mutate(form, {
       onSuccess: () => {
+        setDirty(false);
         if (saved.logo_url && saved.logo_url !== form.logo_url) removeMedia.mutate(saved.logo_url);
       },
     });

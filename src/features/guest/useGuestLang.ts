@@ -7,15 +7,23 @@ const STORAGE_KEY = "tablerefit:lang";
 export function useLangState() {
   const [lang, setLangState] = useState<Lang>("nl");
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "fr" || saved === "en" || saved === "nl") setLangState(saved);
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === "fr" || saved === "en" || saved === "nl") setLangState(saved);
+    } catch {
+      // ignore restricted storage
+    }
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
   const setLang = (l: Lang) => {
     setLangState(l);
-    window.localStorage.setItem(STORAGE_KEY, l);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, l);
+    } catch {
+      // ignore restricted storage
+    }
   };
   return { lang, setLang };
 }
@@ -31,7 +39,7 @@ export function useLang() {
 export function tr<T extends object>(obj: T, field: string, lang: Lang): string {
   const rec = obj as Record<string, unknown>;
   const v = lang === "nl" ? null : rec[`${field}_${lang}`];
-  return (typeof v === "string" && v) || (rec[field] as string) || "";
+  return (typeof v === "string" && v.trim() ? v : "") || (rec[field] as string) || "";
 }
 
 export function trName(obj: Translatable, lang: Lang) {

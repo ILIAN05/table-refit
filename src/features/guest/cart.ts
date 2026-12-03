@@ -9,30 +9,42 @@ export function lineKey(menuItemId: string, optionIds: string[], note: string) {
 
 export function useCart(token: string) {
   const [lines, setLines] = useState<CartLine[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedToken, setLoadedToken] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(storageKey(token));
-      setLines(raw ? (JSON.parse(raw) as CartLine[]) : []);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      setLines(Array.isArray(parsed) ? (parsed as CartLine[]) : []);
     } catch {
       setLines([]);
     }
-    setLoaded(true);
+    setLoadedToken(token);
   }, [token]);
 
   useEffect(() => {
-    if (loaded) window.localStorage.setItem(storageKey(token), JSON.stringify(lines));
-  }, [lines, loaded, token]);
+    if (loadedToken !== token) return;
+    try {
+      window.localStorage.setItem(storageKey(token), JSON.stringify(lines));
+    } catch {
+      // ignore storage quota / private-mode restrictions
+    }
+  }, [lines, loadedToken, token]);
 
-  const add = useCallback((menuItemId: string, quantity: number, note: string, optionIds: string[]) => {
-    const key = lineKey(menuItemId, optionIds, note);
-    setLines((prev) => {
-      const existing = prev.find((l) => l.key === key);
-      if (existing) return prev.map((l) => (l.key === key ? { ...l, quantity: l.quantity + quantity } : l));
-      return [...prev, { key, menuItemId, quantity, note: note.trim(), optionIds }];
-    });
-  }, []);
+  const add = useCallback(
+    (menuItemId: string, quantity: number, note: string, optionIds: string[], maxQty?: number) => {
+      const key = lineKey(menuItemId, optionIds, note);
+      setLines((prev) => {
+        const existing = prev.find((l) => l.key === key);
+        const cap = (q: number) => (maxQty && maxQty > 0 ? Math.min(q, maxQty) : q);
+        if (existing) {
+          return prev.map((l) => (l.key === key ? { ...l, quantity: cap(l.quantity + quantity) } : l));
+        }
+        return [...prev, { key, menuItemId, quantity: cap(quantity), note: note.trim(), optionIds }];
+      });
+    },
+    [],
+  );
 
   const setQuantity = useCallback((key: string, quantity: number) => {
     setLines((prev) => (quantity <= 0 ? prev.filter((l) => l.key !== key) : prev.map((l) => (l.key === key ? { ...l, quantity } : l))));
@@ -40,9 +52,27 @@ export function useCart(token: string) {
 
   const clear = useCallback(() => setLines([]), []);
 
-  /** Drop lines whose dish is no longer on the menu (they cannot be shown, so the guest could never remove them). */
-  const prune = useCallback((isOnMenu: (menuItemId: string) => boolean) => {
-    setLines((prev) => (prev.every((l) => isOnMenu(l.menuItemId)) ? prev : prev.filter((l) => isOnMenu(l.menuItemId))));
+  /** Drop lines whose dish left the menu and strip archived/removed options from remaining lines. */
+  const prune = useCallback((validOptionIds: (menuItemId: string) => Set<string> | null) => {
+    setLines((prev) => {
+      let changed = false;
+      const next: CartLine[] = [];
+      for (const l of prev) {
+        const allowed = validOptionIds(l.menuItemId);
+        if (!allowed) {
+          changed = true;
+          continue;
+        }
+        const opts = l.optionIds.filter((id) => allowed.has(id));
+        if (opts.length !== l.optionIds.length) {
+          changed = true;
+          next.push({ ...l, optionIds: opts, key: lineKey(l.menuItemId, opts, l.note) });
+        } else {
+          next.push(l);
+        }
+      }
+      return changed ? next : prev;
+    });
   }, []);
 
   return { lines, add, setQuantity, clear, prune };

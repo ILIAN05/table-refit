@@ -16,6 +16,7 @@ const ERRORS: Record<string, string> = {
   OUT_OF_STOCK: "Onvoldoende voorraad voor",
   ITEM_NOT_FOUND: "Dit gerecht bestaat niet meer.",
   INVALID_OPTION: "Ongeldige keuze voor",
+  RESTAURANT_SUSPENDED: "Dit restaurant is tijdelijk gepauzeerd.",
 };
 
 export class StaffError extends Error {

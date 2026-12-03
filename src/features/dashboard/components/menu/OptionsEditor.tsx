@@ -34,7 +34,7 @@ export function OptionsEditor({ groups, onChange }: Props) {
                   <Input aria-label="Optie NL" placeholder="Optie NL" required maxLength={40} className="h-12" value={o.name} onChange={(e) => setOpt(g, key, { name: e.target.value })} />
                   <Input aria-label="Optie FR" placeholder="FR" maxLength={40} className="h-12" value={o.name_fr} onChange={(e) => setOpt(g, key, { name_fr: e.target.value })} />
                   <Input aria-label="Optie EN" placeholder="EN" maxLength={40} className="h-12" value={o.name_en} onChange={(e) => setOpt(g, key, { name_en: e.target.value })} />
-                  <Input aria-label="Meerprijs" inputMode="decimal" className="h-12 w-20" value={o.delta} onChange={(e) => setOpt(g, key, { delta: e.target.value })} />
+                  <Input aria-label="Meerprijs" inputMode="text" className="h-12 w-20" value={o.delta} onChange={(e) => setOpt(g, key, { delta: e.target.value })} />
                   <Button type="button" variant="ghost" size="icon" aria-label="Optie verwijderen" className="h-12 w-12 shrink-0"
                     onClick={() => setGroup(g.key, { options: g.options.filter((x) => x.key !== key) })}>
                     <Trash2 className="h-5 w-5" />

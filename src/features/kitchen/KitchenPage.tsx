@@ -32,21 +32,26 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cancelling, setCancelling] = useState<Ticket | null>(null);
 
-  // sound + vibration when a ticket appears that we haven't seen before (not on first load)
-  const seen = useRef<Set<string> | null>(null);
-  const { play } = sound;
-  useEffect(() => {
-    if (!tickets.data) return;
-    const ids = tickets.data.filter((t) => t.status === "new").map((t) => t.id);
-    if (seen.current && ids.some((id) => !seen.current!.has(id))) play();
-    seen.current = new Set([...(seen.current ?? []), ...ids]);
-  }, [tickets.data, play]);
-
   const stationOf = useMemo(() => {
     const map = new Map((menu.data ?? []).map((i) => [i.id, i.station]));
     return (id: string) => map.get(id);
   }, [menu.data]);
   const visible = useMemo(() => filterTickets(tickets.data ?? [], station, stationOf), [tickets.data, station, stationOf]);
+  const mixedIds = useMemo(() => {
+    if (station === "all" || !tickets.data) return new Set<string>();
+    const fullCount = new Map(tickets.data.map((t) => [t.id, t.items.length]));
+    return new Set(visible.filter((t) => (fullCount.get(t.id) ?? 0) > t.items.length).map((t) => t.id));
+  }, [station, tickets.data, visible]);
+
+  // sound + vibration when a ticket for this station appears that we haven't seen before (not on first load)
+  const seen = useRef<Set<string> | null>(null);
+  const { play } = sound;
+  useEffect(() => {
+    if (!tickets.data) return;
+    const ids = visible.filter((t) => t.status === "new").map((t) => t.id);
+    if (seen.current && ids.some((id) => !seen.current!.has(id))) play();
+    seen.current = new Set([...(seen.current ?? []), ...ids]);
+  }, [tickets.data, visible, play]);
 
   const r = restaurant.data;
   return (
@@ -92,6 +97,7 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
                     <TicketCard key={t.id} ticket={t} now={now} role={role}
                       warn={r?.kitchen_warn_minutes ?? 10} alert={r?.kitchen_alert_minutes ?? 20}
                       busy={setStatus.isPending}
+                      hasOtherStation={mixedIds.has(t.id)}
                       onStatus={(s) => setStatus.mutate({ orderId: t.id, status: s })}
                       onCancel={() => setCancelling(t)} />
                   ))}
@@ -103,7 +109,9 @@ export function KitchenPage({ access }: { access: KitchenAccess }) {
         })}
       </main>
 
-      <CancelDialog tableNumber={cancelling?.table_number ?? null} busy={setStatus.isPending} onClose={() => setCancelling(null)}
+      <CancelDialog tableNumber={cancelling?.table_number ?? null} busy={setStatus.isPending}
+        warning={cancelling && mixedIds.has(cancelling.id) ? "Let op: deze ronde bevat ook items van de andere afdeling. Annuleren annuleert de volledige bestelling." : undefined}
+        onClose={() => setCancelling(null)}
         onConfirm={(reason) => {
           if (!cancelling) return;
           setStatus.mutate({ orderId: cancelling.id, status: "cancelled", reason }, { onSuccess: () => setCancelling(null) });

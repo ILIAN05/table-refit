@@ -68,10 +68,19 @@ export type TicketItem = { id: string; menu_item_id: string; name: string; quant
 export type Ticket = { id: string; status: OrderStatus; created_at: string; round_number: number; table_number: number; items: TicketItem[] };
 
 export async function fetchActiveTickets(restaurantId: string): Promise<Ticket[]> {
+  const { data: sessions, error: sessionsError } = await supabase
+    .from("table_sessions")
+    .select("id")
+    .eq("restaurant_id", restaurantId)
+    .is("closed_at", null);
+  if (sessionsError) throw sessionsError;
+  if (!sessions.length) return [];
+
   const { data: orders, error } = await supabase
     .from("orders")
     .select("id, status, created_at, round_number, table_id")
     .eq("restaurant_id", restaurantId)
+    .in("session_id", sessions.map((s) => s.id))
     .eq("needs_confirmation", false)
     .in("status", ["new", "in_preparation", "ready"])
     .order("created_at");
@@ -135,13 +144,22 @@ export async function joinDemoRestaurant() {
 /** Subscribe to changes for this restaurant; returns an unsubscribe function. */
 export function subscribeToKitchen(restaurantId: string, onChange: (table: string) => void, onStatus?: (subscribed: boolean) => void) {
   const filter = `restaurant_id=eq.${restaurantId}`;
+  let hasConnected = false;
   const channel = supabase
     .channel(`kitchen-${restaurantId}-${Math.random().toString(36).slice(2)}`)
     .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter }, () => onChange("orders"))
     .on("postgres_changes", { event: "*", schema: "public", table: "order_items", filter }, () => onChange("orders"))
+    .on("postgres_changes", { event: "*", schema: "public", table: "table_sessions", filter }, () => onChange("orders"))
     .on("postgres_changes", { event: "*", schema: "public", table: "menu_items", filter }, () => onChange("menu"))
     .on("postgres_changes", { event: "*", schema: "public", table: "restaurants", filter: `id=eq.${restaurantId}` }, () => onChange("restaurant"))
-    .subscribe((status) => onStatus?.(status === "SUBSCRIBED"));
+    .subscribe((status) => {
+      const ok = status === "SUBSCRIBED";
+      onStatus?.(ok);
+      if (ok) {
+        if (hasConnected) onChange("all");
+        hasConnected = true;
+      }
+    });
   return () => {
     void supabase.removeChannel(channel);
   };

@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { isTooDarkForBackground, isValidBrandColor, readableTextColor } from "@/lib/brand-color";
+import { isTooLightForBackground, isValidBrandColor, readableTextColor } from "@/lib/brand-color";
 
-const DEFAULT_SWATCH = "#8c2a35"; // close to the standard bordeaux, used as the picker's start value
+const DEFAULT_SWATCH = "#141414";
 
-/** Accent colour for the guest page; null = standard Table ReFit bordeaux. */
+/** Accent colour for the guest page; null = standard near-black. */
 export function BrandColorPicker({
   value,
   onChange,
@@ -35,12 +35,12 @@ export function BrandColorPicker({
         )}
       </div>
       <p className="text-sm text-muted-foreground">
-        {color ? `Gekozen: ${color}. ` : "Standaard: bordeaux. "}
+        {color ? `Gekozen: ${color}. ` : "Standaard: zwart. "}
         Gasten zien deze kleur op knoppen en accenten.
       </p>
-      {color && isTooDarkForBackground(color) && (
+      {color && isTooLightForBackground(color) && (
         <p className="text-sm text-destructive">
-          Deze kleur is erg donker: knoppen vallen dan weg tegen de donkere achtergrond.
+          Deze kleur is erg licht: knoppen vallen dan weg tegen de witte achtergrond.
         </p>
       )}
     </div>

@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { linkErrorFromUrl, MIN_PASSWORD_LENGTH, setNewPassword, waitForLinkSession } from "./api";
+import { clearAccess } from "@/lib/auth";
+import { linkErrorFromUrl, MIN_PASSWORD_LENGTH, setNewPassword, signOut, waitForLinkSession } from "./api";
 
 type LinkState =
   { status: "checking" } | { status: "ready"; email: string } | { status: "invalid" };
@@ -19,6 +20,7 @@ export function SetPasswordPage() {
   const save = useMutation({
     mutationFn: setNewPassword,
     onSuccess: async () => {
+      clearAccess(qc);
       await qc.invalidateQueries({ queryKey: ["staff"] });
       void navigate({ to: "/login", replace: true });
     },
@@ -34,6 +36,13 @@ export function SetPasswordPage() {
       alive = false;
     };
   }, []);
+
+  const switchAccount = async () => {
+    await signOut();
+    clearAccess(qc);
+    await qc.invalidateQueries({ queryKey: ["staff"] });
+    setLink({ status: "invalid" });
+  };
 
   const mismatch = repeat.length > 0 && password !== repeat;
   const submit = (e: FormEvent) => {
@@ -59,7 +68,15 @@ export function SetPasswordPage() {
         )}
         {link.status === "ready" && (
           <form onSubmit={submit} className="space-y-4">
-            {link.email && <p className="text-sm text-muted-foreground">Account: {link.email}</p>}
+            {link.email && (
+              <div className="rounded-2xl bg-secondary p-3.5 text-sm">
+                <p className="text-muted-foreground">Je stelt het wachtwoord in voor:</p>
+                <p className="font-semibold text-foreground">{link.email}</p>
+                <button type="button" onClick={() => void switchAccount()} className="mt-1 text-xs font-semibold underline text-muted-foreground hover:text-foreground">
+                  Niet jouw account? Afmelden
+                </button>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="new-password">
                 Nieuw wachtwoord (min. {MIN_PASSWORD_LENGTH} tekens)

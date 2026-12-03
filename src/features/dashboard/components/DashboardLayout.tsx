@@ -38,8 +38,12 @@ const SCREEN_LINK =
 export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaurant[] }) {
   const [selectedId, setSelectedId] = useState(restaurants[0]!.id);
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && restaurants.some((r) => r.id === saved)) setSelectedId(saved);
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved && restaurants.some((r) => r.id === saved)) setSelectedId(saved);
+    } catch {
+      // ignore restricted storage
+    }
   }, [restaurants]);
 
   const value = useMemo(() => {
@@ -49,7 +53,11 @@ export function DashboardLayout({ restaurants }: { restaurants: DashboardRestaur
       current,
       select: (id: string) => {
         setSelectedId(id);
-        window.localStorage.setItem(STORAGE_KEY, id);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, id);
+        } catch {
+          // ignore restricted storage
+        }
       },
     };
   }, [restaurants, selectedId]);

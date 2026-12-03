@@ -9,7 +9,7 @@ export type Membership = {
 };
 
 export async function signIn(email: string, password: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw new Error("Aanmelden mislukt. Controleer je e-mail en wachtwoord.");
 }
 
@@ -24,18 +24,31 @@ export async function requestPasswordReset(email: string): Promise<void> {
   });
 }
 
-/** Error from an expired or already used mail link, read from the URL. */
+/** Error from an expired or already used mail link, read from both hash and query string. */
 export function linkErrorFromUrl(): string | null {
-  const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
-  return params.get("error_description") ?? params.get("error");
+  for (const raw of [window.location.hash.slice(1), window.location.search.slice(1)]) {
+    if (!raw) continue;
+    const params = new URLSearchParams(raw);
+    const err = params.get("error_description") ?? params.get("error");
+    if (err) return err;
+  }
+  return null;
 }
 
-/** Waits until the session from the invite or reset link is available. */
-export async function waitForLinkSession(timeoutMs = 4000): Promise<string | null> {
+function hasPendingAuthTokenInUrl(): boolean {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const search = new URLSearchParams(window.location.search.slice(1));
+  return hash.has("access_token") || search.has("code");
+}
+
+/** Waits until the session from the invite or reset link is available (without grabbing a prior session mid-exchange). */
+export async function waitForLinkSession(timeoutMs = 8000): Promise<string | null> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) return data.session.user.email ?? "";
+    if (!hasPendingAuthTokenInUrl()) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) return data.session.user.email ?? "";
+    }
     await new Promise((r) => setTimeout(r, 250));
   }
   return null;

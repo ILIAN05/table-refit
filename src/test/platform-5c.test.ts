@@ -3,6 +3,7 @@ import {
   applyBrandColor,
   contrastRatio,
   isTooDarkForBackground,
+  isTooLightForBackground,
   isValidBrandColor,
   readableTextColor,
 } from "@/lib/brand-color";
@@ -28,7 +29,9 @@ describe("brand colour", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 0);
   });
 
-  it("warns for colours that disappear on the dark background", () => {
+  it("warns for colours that disappear on the background", () => {
+    expect(isTooLightForBackground("#f5f5f5")).toBe(true);
+    expect(isTooLightForBackground("#141414")).toBe(false);
     expect(isTooDarkForBackground("#101010")).toBe(true);
     expect(isTooDarkForBackground("#8c2a35")).toBe(false);
   });

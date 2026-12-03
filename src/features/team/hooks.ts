@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { clearAccess } from "@/lib/auth";
 import {
   currentUserId,
   fetchMembers,
@@ -23,7 +24,10 @@ export function useCurrentUserId() {
 
 export function useTeamActions(restaurantId: string) {
   const qc = useQueryClient();
-  const onSuccess = () => qc.invalidateQueries({ queryKey: membersKey(restaurantId) });
+  const onSuccess = () => {
+    clearAccess(qc);
+    return qc.invalidateQueries({ queryKey: membersKey(restaurantId) });
+  };
   return {
     invite: useMutation({
       mutationFn: ({ email, role }: { email: string; role: MemberRole }) =>

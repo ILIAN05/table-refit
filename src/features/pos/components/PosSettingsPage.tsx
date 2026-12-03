@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useDashboard } from "@/features/dashboard/hooks";
+import { isDemoEnabled } from "@/lib/demo";
 import { DEFAULT_MOCK_CONFIG, type MockConfig } from "../connectors/mock-config";
 import { usePosConnection, usePosProviders, usePosSettingsActions } from "../hooks";
 import { MockSettings } from "./MockSettings";
@@ -19,19 +20,30 @@ export function PosSettingsPage() {
   const [provider, setProvider] = useState("manual");
   const [active, setActive] = useState(true);
   const [mock, setMock] = useState<MockConfig>(DEFAULT_MOCK_CONFIG);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    setDirty(false);
+  }, [current.id]);
 
   useEffect(() => {
     const c = connection.data;
-    if (!c) return;
+    if (!c || dirty) return;
     setProvider(c.provider);
     setActive(c.status !== "inactive");
     if (c.provider === "mock")
       setMock({ ...DEFAULT_MOCK_CONFIG, ...(c.config as Partial<MockConfig>) });
-  }, [connection.data]);
+  }, [connection.data, dirty]);
 
+  const allowMock = isDemoEnabled() || connection.data?.provider === "mock";
+  const availableProviders = (providers.data ?? [{ id: "manual", label: "Manueel" }]).filter(
+    (p) => p.id !== "mock" || allowMock,
+  );
   const selected = providers.data?.find((p) => p.id === provider);
-  const save = () =>
+  const save = () => {
+    setDirty(false);
     actions.save.mutate({ provider, active, config: provider === "mock" ? mock : {} });
+  };
   const automaticActive =
     connection.data?.status === "active" && connection.data.provider !== "manual";
 
@@ -52,9 +64,12 @@ export function PosSettingsPage() {
             id="pos-provider"
             className={field}
             value={provider}
-            onChange={(e) => setProvider(e.target.value)}
+            onChange={(e) => {
+              setDirty(true);
+              setProvider(e.target.value);
+            }}
           >
-            {(providers.data ?? [{ id: "manual", label: "Manueel" }]).map((p) => (
+            {availableProviders.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
               </option>
@@ -67,10 +82,25 @@ export function PosSettingsPage() {
             <Label htmlFor="pos-active" className="text-base">
               Bestellingen automatisch doorsturen
             </Label>
-            <Switch id="pos-active" checked={active} onCheckedChange={setActive} />
+            <Switch
+              id="pos-active"
+              checked={active}
+              onCheckedChange={(v) => {
+                setDirty(true);
+                setActive(v);
+              }}
+            />
           </div>
         )}
-        {provider === "mock" && <MockSettings value={mock} onChange={setMock} />}
+        {provider === "mock" && (
+          <MockSettings
+            value={mock}
+            onChange={(m) => {
+              setDirty(true);
+              setMock(m);
+            }}
+          />
+        )}
         <Button
           className="h-12 w-full sm:w-auto"
           disabled={actions.save.isPending || connection.isLoading}

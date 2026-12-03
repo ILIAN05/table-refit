@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import type { CartLine, Menu } from "../types";
@@ -23,6 +23,17 @@ export function CartSheet({ open, onOpenChange, lines, menu, tableNumber, maxQty
   const { lang, t } = useLang();
   const [confirming, setConfirming] = useState(false);
   const total = cartTotal(lines, menu);
+
+  useEffect(() => {
+    if (!open) setConfirming(false);
+  }, [open]);
+
+  const hasUnavailable =
+    !menu ||
+    lines.some((l) => {
+      const item = findItem(menu, l.menuItemId);
+      return !item || !item.orderable;
+    });
 
   const close = (o: boolean) => {
     if (!o) setConfirming(false);
@@ -79,7 +90,7 @@ export function CartSheet({ open, onOpenChange, lines, menu, tableNumber, maxQty
           {error && <p role="alert" className="rounded-xl bg-destructive/15 p-3 text-sm font-medium text-destructive">{error}</p>}
 
           {lines.length > 0 && !confirming && (
-            <Button className="h-14 w-full rounded-2xl text-lg" onClick={() => setConfirming(true)}>
+            <Button className="h-14 w-full rounded-2xl text-lg" disabled={hasUnavailable} onClick={() => setConfirming(true)}>
               {t.confirmTitle}
             </Button>
           )}
@@ -88,7 +99,7 @@ export function CartSheet({ open, onOpenChange, lines, menu, tableNumber, maxQty
               <Button variant="outline" className="h-14 flex-1 rounded-2xl text-base" disabled={sending} onClick={() => setConfirming(false)}>
                 {t.back}
               </Button>
-              <Button className="h-14 flex-[2] rounded-2xl text-lg" disabled={sending || lines.length === 0} onClick={onSend}>
+              <Button className="h-14 flex-[2] rounded-2xl text-lg" disabled={sending || lines.length === 0 || hasUnavailable} onClick={onSend}>
                 {sending ? t.sending : t.send}
               </Button>
             </div>

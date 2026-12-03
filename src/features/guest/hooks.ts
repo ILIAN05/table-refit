@@ -28,6 +28,7 @@ export function useVisit(token: string, enabled: boolean) {
 export function usePlaceOrder(token: string) {
   const qc = useQueryClient();
   return useMutation({
+    networkMode: "always",
     mutationFn: ({ lines, clientRequestId }: { lines: CartLine[]; clientRequestId: string }) =>
       placeOrder(token, lines, clientRequestId),
     onSettled: () => {
@@ -40,6 +41,7 @@ export function usePlaceOrder(token: string) {
 
 export function useServiceRequest(token: string) {
   return useMutation({
+    networkMode: "always",
     mutationFn: ({ type, payment }: { type: ServiceType; payment: PaymentPreference | null }) =>
       createServiceRequest(token, type, payment),
   });

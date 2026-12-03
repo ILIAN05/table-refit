@@ -30,6 +30,19 @@ export function useWakeLock() {
   return active;
 }
 
+function beep(ctx: AudioContext, tones: number[]) {
+  tones.forEach((offset) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.3, ctx.currentTime + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(ctx.currentTime + offset);
+    osc.stop(ctx.currentTime + offset + 0.2);
+  });
+}
+
 /** Beep via Web Audio. `blocked` = browser needs a tap before sound can play. */
 export function useOrderSound(scope: "kitchen" | "staff" = "kitchen") {
   const muteKey = `tablerefit:${scope}:muted`;
@@ -38,7 +51,11 @@ export function useOrderSound(scope: "kitchen" | "staff" = "kitchen") {
   const [muted, setMuted] = useState(false);
 
   useEffect(() => {
-    setMuted(window.localStorage.getItem(muteKey) === "1");
+    try {
+      setMuted(window.localStorage.getItem(muteKey) === "1");
+    } catch {
+      setMuted(false);
+    }
     if (typeof AudioContext === "undefined") return;
     const ctx = new AudioContext();
     ctxRef.current = ctx;
@@ -49,32 +66,42 @@ export function useOrderSound(scope: "kitchen" | "staff" = "kitchen") {
   }, [muteKey]);
 
   const enable = useCallback(async () => {
-    await ctxRef.current?.resume();
+    const ctx = ctxRef.current;
+    if (ctx) {
+      await ctx.resume();
+      if (ctx.state === "running") beep(ctx, [0]);
+    }
     setMuted(false);
-    window.localStorage.setItem(muteKey, "0");
+    try {
+      window.localStorage.setItem(muteKey, "0");
+    } catch {
+      // ignore restricted storage
+    }
   }, [muteKey]);
 
   const toggleMute = useCallback(() => {
-    setMuted((m) => {
-      window.localStorage.setItem(muteKey, m ? "0" : "1");
-      return !m;
-    });
-  }, [muteKey]);
+    const next = !muted;
+    if (!next) void ctxRef.current?.resume();
+    setMuted(next);
+    try {
+      window.localStorage.setItem(muteKey, next ? "1" : "0");
+    } catch {
+      // ignore restricted storage
+    }
+  }, [muteKey, muted]);
 
   const play = useCallback(() => {
+    if (muted) return;
     navigator.vibrate?.(200);
     const ctx = ctxRef.current;
-    if (!ctx || muted || ctx.state !== "running") return;
-    [0, 0.25].forEach((offset) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.3, ctx.currentTime + offset);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + offset);
-      osc.stop(ctx.currentTime + offset + 0.2);
-    });
+    if (!ctx) return;
+    if (ctx.state !== "running") {
+      void ctx.resume().then(() => {
+        if (ctx.state === "running") beep(ctx, [0, 0.25]);
+      }).catch(() => undefined);
+      return;
+    }
+    beep(ctx, [0, 0.25]);
   }, [muted]);
 
   return { blocked, muted, enable, toggleMute, play };

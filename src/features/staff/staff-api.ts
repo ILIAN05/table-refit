@@ -83,12 +83,20 @@ export async function staffPlaceOrder(tableId: string, lines: StaffOrderLine[], 
 /** Realtime: any change to orders, requests or sessions of this restaurant. */
 export function subscribeToFloor(restaurantId: string, onChange: () => void, onStatus?: (subscribed: boolean) => void) {
   const filter = `restaurant_id=eq.${restaurantId}`;
+  let hasConnected = false;
   const channel = supabase
     .channel(`staff-${restaurantId}-${Math.random().toString(36).slice(2)}`)
     .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "service_requests", filter }, onChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "table_sessions", filter }, onChange)
-    .subscribe((status) => onStatus?.(status === "SUBSCRIBED"));
+    .subscribe((status) => {
+      const ok = status === "SUBSCRIBED";
+      onStatus?.(ok);
+      if (ok) {
+        if (hasConnected) onChange();
+        hasConnected = true;
+      }
+    });
   return () => {
     void supabase.removeChannel(channel);
   };
