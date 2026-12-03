@@ -27,6 +27,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -74,6 +75,7 @@ export type Database = {
           station: Database["public"]["Enums"]["station"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -124,6 +126,7 @@ export type Database = {
           restaurant_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -192,6 +195,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allergens?: Database["public"]["Enums"]["allergen"][]
           archived_at?: string | null
@@ -256,19 +260,20 @@ export type Database = {
           menu_item_id: string
           name_snapshot: string
           note: string | null
-          options: Json
+          options: NonNullable<Json>
           order_id: string
           quantity: number
           restaurant_id: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           menu_item_id: string
           name_snapshot: string
           note?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           order_id: string
           quantity: number
           restaurant_id: string
@@ -280,7 +285,7 @@ export type Database = {
           menu_item_id?: string
           name_snapshot?: string
           note?: string | null
-          options?: Json
+          options?: NonNullable<Json>
           order_id?: string
           quantity?: number
           restaurant_id?: string
@@ -334,6 +339,7 @@ export type Database = {
           table_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -409,6 +415,7 @@ export type Database = {
           created_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           user_id: string
@@ -421,7 +428,7 @@ export type Database = {
       }
       pos_connections: {
         Row: {
-          config: Json
+          config: NonNullable<Json>
           created_at: string
           id: string
           provider: string
@@ -429,8 +436,9 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           provider?: string
@@ -439,7 +447,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          config?: Json
+          config?: NonNullable<Json>
           created_at?: string
           id?: string
           provider?: string
@@ -471,6 +479,7 @@ export type Database = {
           restaurant_id: string
           success: boolean
         }
+        ComputedFields: never
         Insert: {
           action: string
           attempt?: number
@@ -523,6 +532,7 @@ export type Database = {
           quantity_per_portion: number
           restaurant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -571,6 +581,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -608,13 +619,14 @@ export type Database = {
           max_lines_per_order: number
           max_qty_per_line: number
           name: string
-          opening_hours: Json
+          opening_hours: NonNullable<Json>
           ordering_enabled: boolean
           require_first_order_confirmation: boolean
           slug: string | null
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: string
           brand_color?: string | null
@@ -627,7 +639,7 @@ export type Database = {
           max_lines_per_order?: number
           max_qty_per_line?: number
           name: string
-          opening_hours?: Json
+          opening_hours?: NonNullable<Json>
           ordering_enabled?: boolean
           require_first_order_confirmation?: boolean
           slug?: string | null
@@ -646,7 +658,7 @@ export type Database = {
           max_lines_per_order?: number
           max_qty_per_line?: number
           name?: string
-          opening_hours?: Json
+          opening_hours?: NonNullable<Json>
           ordering_enabled?: boolean
           require_first_order_confirmation?: boolean
           slug?: string | null
@@ -670,6 +682,7 @@ export type Database = {
           table_id: string
           type: Database["public"]["Enums"]["service_request_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           handled_at?: string | null
@@ -734,6 +747,7 @@ export type Database = {
           reason: Database["public"]["Enums"]["stock_reason"]
           restaurant_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -785,6 +799,7 @@ export type Database = {
           restaurant_id: string
           table_id: string
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           closed_by?: string | null
@@ -835,6 +850,7 @@ export type Database = {
           restaurant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           area?: string | null
@@ -958,7 +974,10 @@ export type Database = {
         Returns: string
       }
       admin_find_user_id: { Args: { p_email: string }; Returns: string }
-      admin_list_restaurants: { Args: never; Returns: Json }
+      admin_list_restaurants: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_list_tables: {
         Args: { p_restaurant_id: string }
         Returns: {
@@ -1006,7 +1025,10 @@ export type Database = {
       delete_menu_item: { Args: { p_id: string }; Returns: undefined }
       delete_table: { Args: { p_table_id: string }; Returns: undefined }
       get_menu: { Args: { p_token: string }; Returns: Json }
-      get_my_dashboard_restaurants: { Args: never; Returns: Json }
+      get_my_dashboard_restaurants: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_my_visit: { Args: { p_token: string }; Returns: Json }
       get_restaurant_members: {
         Args: { p_restaurant_id: string }
@@ -1027,8 +1049,11 @@ export type Database = {
         Returns: boolean
       }
       is_member: { Args: { _restaurant_id: string }; Returns: boolean }
-      is_platform_admin: { Args: never; Returns: boolean }
-      join_demo_restaurant: { Args: never; Returns: string }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      join_demo_restaurant: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       mark_pos_booked: { Args: { p_order_id: string }; Returns: undefined }
       place_order: {
         Args: { p_client_request_id: string; p_items: Json; p_token: string }
