@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { isOvernight, validateDay } from "@/features/dashboard/opening-hours";
-import { CARD_TEXT, cardSvg, cardsPerPage, guestUrl } from "@/features/dashboard/qr";
+import {
+  DEFAULT_QR_OPTIONS,
+  LANG_LINES,
+  cardSvg,
+  cardsPerPage,
+  guestUrl,
+  renderQrSvg,
+} from "@/features/dashboard/qr";
 
 describe("opening hours", () => {
   it("allows slots past midnight", () => {
@@ -36,9 +43,20 @@ describe("QR cards", () => {
     expect(cardsPerPage("small").perPage).toBe(12);
     expect(cardsPerPage("large").perPage).toBe(2);
   });
-  it("SVG card contains table number and three-language text", () => {
+  it("SVG card contains table number and three-language lines without overflow", () => {
     const svg = cardSvg({ restaurantName: "Bistro", tableNumber: 7, url: "https://x.be/t/a" });
     expect(svg).toContain("Tafel 7");
-    expect(svg).toContain(CARD_TEXT);
+    expect(svg).toContain(LANG_LINES.nl);
+    expect(svg).toContain(LANG_LINES.fr);
+    expect(svg).toContain(LANG_LINES.en);
+  });
+  it("engrave style outputs pure vector shapes with no text elements", () => {
+    const svg = renderQrSvg(
+      { restaurantName: "Bistro", tableNumber: 12, url: "https://x.be/t/a" },
+      { ...DEFAULT_QR_OPTIONS, preset: "holder_mini", style: "engrave" },
+    );
+    expect(svg).not.toContain("<text");
+    expect(svg).not.toContain("<rect");
+    expect(svg.match(/<path /g)).toHaveLength(1);
   });
 });

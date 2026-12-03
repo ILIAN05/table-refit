@@ -1,4 +1,11 @@
-import { CARD_SIZES, CARD_TEXT, PAGE, cardSvg, cardsPerPage, qrMatrix, type CardData, type CardSize } from "./qr";
+import {
+  PAGE,
+  cardsPerPageForSize,
+  renderQrSvg,
+  resolveCardDimensions,
+  type CardData,
+  type QrDesignOptions,
+} from "./qr";
 
 const fileBase = (c: CardData) => `tafel-${String(c.tableNumber).padStart(2, "0")}`;
 
@@ -11,70 +18,119 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** PNG at ~12 px/mm (≈300 dpi). */
-async function cardPng(card: CardData, size: CardSize): Promise<Blob> {
+async function svgToCanvas(svgMarkup: string, wMm: number, hMm: number, bg: string): Promise<HTMLCanvasElement> {
   const img = new Image();
-  const svg = new Blob([cardSvg(card, size)], { type: "image/svg+xml" });
+  const svg = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(svg);
-  const { w, h } = CARD_SIZES[size];
-  const scale = 12;
+  // Higher DPI (~450 dpi) for small holder prints so tiny QR modules stay razor-sharp
+  const pxPerMm = Math.min(wMm, hMm) <= 45 ? 18 : 12;
   try {
-    await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error("PNG")); img.src = url; });
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = () => rej(new Error("PNG"));
+      img.src = url;
+    });
     const canvas = document.createElement("canvas");
-    canvas.width = w * scale;
-    canvas.height = h * scale;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#fff";
+    canvas.width = Math.round(wMm * pxPerMm);
+    canvas.height = Math.round(hMm * pxPerMm);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("PNG");
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("PNG"))), "image/png"));
+    return canvas;
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-async function buildPdf(cards: CardData[], size: CardSize) {
+async function cardPngBlob(card: CardData, options: QrDesignOptions): Promise<Blob> {
+  const { w, h } = resolveCardDimensions(options);
+  const bg = options.style === "dark" ? "#111111" : "#ffffff";
+  const canvas = await svgToCanvas(renderQrSvg(card, options), w, h, bg);
+  return await new Promise((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error("PNG"))), "image/png"),
+  );
+}
+
+async function cardPngDataUrl(card: CardData, options: QrDesignOptions): Promise<string> {
+  const { w, h } = resolveCardDimensions(options);
+  const bg = options.style === "dark" ? "#111111" : "#ffffff";
+  const canvas = await svgToCanvas(renderQrSvg(card, options), w, h, bg);
+  return canvas.toDataURL("image/png");
+}
+
+function drawCropMarks(
+  pdf: { setDrawColor: (v: number) => void; setLineWidth: (v: number) => void; line: (x1: number, y1: number, x2: number, y2: number) => void },
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  const len = 2.2;
+  const off = 0.6;
+  pdf.setDrawColor(170);
+  pdf.setLineWidth(0.15);
+  // top-left
+  pdf.line(x - off - len, y, x - off, y);
+  pdf.line(x, y - off - len, x, y - off);
+  // top-right
+  pdf.line(x + w + off, y, x + w + off + len, y);
+  pdf.line(x + w, y - off - len, x + w, y - off);
+  // bottom-left
+  pdf.line(x - off - len, y + h, x - off, y + h);
+  pdf.line(x, y + h + off, x, y + h + off + len);
+  // bottom-right
+  pdf.line(x + w + off, y + h, x + w + off + len, y + h);
+  pdf.line(x + w, y + h + off, x + w, y + h + off + len);
+}
+
+async function buildPdf(cards: CardData[], options: QrDesignOptions) {
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
-  const { w, h } = CARD_SIZES[size];
-  const { cols, perPage } = cardsPerPage(size);
-  cards.forEach((card, i) => {
+  const { w, h } = resolveCardDimensions(options);
+  const gap = options.showCutMarks ? 5 : 3;
+  const { cols, rows, perPage } = cardsPerPageForSize(w, h, gap);
+  const gridW = cols * w + (cols - 1) * gap;
+  const gridH = rows * h + (rows - 1) * gap;
+  const startX = Math.max(PAGE.margin, (PAGE.w - gridW) / 2);
+  const startY = Math.max(PAGE.margin, (PAGE.h - gridH) / 2);
+
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i]!;
     if (i > 0 && i % perPage === 0) pdf.addPage();
     const idx = i % perPage;
-    const x = PAGE.margin + (idx % cols) * w;
-    const y = PAGE.margin + Math.floor(idx / cols) * h;
-    const small = Math.max(2.2, w / 40) * 2.83; // mm → pt
-    pdf.setDrawColor(160).setLineWidth(0.2).roundedRect(x + 0.5, y + 0.5, w - 1, h - 1, 4, 4);
-    pdf.setFont("helvetica", "normal").setFontSize(small * 1.3).text(card.restaurantName, x + w / 2, y + 7, { align: "center" });
-    pdf.setFont("helvetica", "bold").setFontSize(small * 2).text(`Tafel ${card.tableNumber}`, x + w / 2, y + 13.5, { align: "center" });
-    const matrix = qrMatrix(card.url);
-    const qrSize = Math.min(w * 0.7, h - 34);
-    const cell = qrSize / matrix.length;
-    const x0 = x + (w - qrSize) / 2;
-    pdf.setFillColor(0, 0, 0);
-    matrix.forEach((row, ry) => row.forEach((dark, rx) => { if (dark) pdf.rect(x0 + rx * cell, y + 16 + ry * cell, cell, cell, "F"); }));
-    pdf.setFont("helvetica", "normal").setFontSize(small).text(CARD_TEXT, x + w / 2, y + 16 + qrSize + 7, { align: "center", maxWidth: w - 6 });
-  });
+    const x = startX + (idx % cols) * (w + gap);
+    const y = startY + Math.floor(idx / cols) * (h + gap);
+    const imgData = await cardPngDataUrl(card, options);
+    pdf.addImage(imgData, "PNG", x, y, w, h);
+    if (options.showCutMarks) drawCropMarks(pdf, x, y, w, h);
+  }
   return pdf.output("blob");
 }
 
-export async function downloadPdf(cards: CardData[], size: CardSize, name: string) {
-  download(await buildPdf(cards, size), name);
+export async function downloadPdf(cards: CardData[], options: QrDesignOptions, name: string) {
+  download(await buildPdf(cards, options), name);
 }
 
-export async function downloadSvg(card: CardData, size: CardSize) {
-  download(new Blob([cardSvg(card, size)], { type: "image/svg+xml" }), `${fileBase(card)}.svg`);
+export async function downloadSvg(card: CardData, options: QrDesignOptions) {
+  download(new Blob([renderQrSvg(card, options)], { type: "image/svg+xml" }), `${fileBase(card)}.svg`);
 }
 
-export async function downloadPng(card: CardData, size: CardSize) {
-  download(await cardPng(card, size), `${fileBase(card)}.png`);
+export async function downloadPng(card: CardData, options: QrDesignOptions) {
+  download(await cardPngBlob(card, options), `${fileBase(card)}.png`);
 }
 
-export async function downloadZip(cards: CardData[], size: CardSize, kind: "png" | "svg") {
+export async function downloadZip(cards: CardData[], options: QrDesignOptions, kind: "png" | "svg") {
   const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
+  const { w, h } = resolveCardDimensions(options);
   for (const card of cards) {
-    zip.file(`${fileBase(card)}.${kind}`, kind === "svg" ? cardSvg(card, size) : await cardPng(card, size));
+    zip.file(
+      `${fileBase(card)}.${kind}`,
+      kind === "svg" ? renderQrSvg(card, options) : await cardPngBlob(card, options),
+    );
   }
-  download(await zip.generateAsync({ type: "blob" }), `qr-codes-${kind}.zip`);
+  const suffix = options.style === "engrave" ? "graveren" : kind;
+  download(await zip.generateAsync({ type: "blob" }), `qr-codes-${suffix}-${w}x${h}mm.zip`);
 }

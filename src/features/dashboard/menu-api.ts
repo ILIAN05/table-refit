@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { MAX_IMAGE_BYTES, MEDIA_BUCKET, removeMedia } from "./api";
+import type { ImportCategoryDraft } from "./menu-import";
 import type { CategoryDraft, ItemDraft, MenuCategory, MenuItem, MenuOption } from "./menu-types";
 
 const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
@@ -33,9 +34,14 @@ export async function fetchMenu(restaurantId: string): Promise<{ categories: Men
   };
 }
 
-export async function saveCategory(restaurantId: string, id: string | null, data: CategoryDraft) {
-  const { error } = await supabase.rpc("save_category", { p_restaurant_id: restaurantId, p_id: id as string, p_data: data as unknown as Json });
+export async function saveCategory(restaurantId: string, id: string | null, data: CategoryDraft): Promise<string> {
+  const { data: savedId, error } = await supabase.rpc("save_category", {
+    p_restaurant_id: restaurantId,
+    p_id: id as string,
+    p_data: data as unknown as Json,
+  });
   check(error);
+  return savedId ?? id ?? "";
 }
 
 export async function reorderCategories(restaurantId: string, ids: string[]) {
@@ -95,4 +101,62 @@ export async function fetchPreviewToken(restaurantId: string): Promise<string | 
   const { data, error } = await supabase.from("tables").select("number, qr_token").eq("restaurant_id", restaurantId).eq("active", true).order("number").limit(1);
   check(error);
   return data?.[0]?.qr_token ?? null;
+}
+
+export type ImportProgress = { done: number; total: number };
+export type ImportResult = {
+  importedCategories: number;
+  importedItems: number;
+  failed: { name: string; error: string }[];
+};
+
+/** Saves selected categories and items sequentially through the validated menu RPCs. */
+export async function importMenuPlan(
+  restaurantId: string,
+  categories: ImportCategoryDraft[],
+  onProgress?: (p: ImportProgress) => void,
+): Promise<ImportResult> {
+  const activeCats = categories
+    .map((c) => ({
+      ...c,
+      items: c.items.filter((i) => i.selected && i.errors.length === 0),
+    }))
+    .filter((c) => c.errors.length === 0 && c.items.length > 0);
+
+  const total = activeCats.reduce((sum, c) => sum + c.items.length, 0);
+  let done = 0;
+  let importedCategories = 0;
+  let importedItems = 0;
+  const failed: { name: string; error: string }[] = [];
+
+  for (const cat of activeCats) {
+    let categoryId = cat.existingCategoryId;
+    if (!categoryId) {
+      try {
+        categoryId = await saveCategory(restaurantId, null, cat.draft);
+        importedCategories++;
+      } catch (e) {
+        const err = e instanceof Error ? e.message : "UNKNOWN";
+        for (const item of cat.items) {
+          failed.push({ name: `${cat.draft.name} – ${item.draft.name}`, error: err });
+          done++;
+        }
+        onProgress?.({ done, total });
+        continue;
+      }
+    }
+
+    for (const item of cat.items) {
+      try {
+        await saveMenuItem(null, { ...item.draft, category_id: categoryId }, item.options);
+        importedItems++;
+      } catch (e) {
+        failed.push({ name: item.draft.name, error: e instanceof Error ? e.message : "UNKNOWN" });
+      }
+      done++;
+      onProgress?.({ done, total });
+    }
+  }
+
+  return { importedCategories, importedItems, failed };
 }
