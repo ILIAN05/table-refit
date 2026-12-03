@@ -127,6 +127,13 @@
       "when": 1795425830268,
       "tag": "0017_avoid_unchanged_availability_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796313325767,
+      "tag": "0018_launch_fixes_sessions_confirmation",
+      "breakpoints": true
     }
   ]
 }

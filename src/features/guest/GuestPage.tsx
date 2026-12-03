@@ -108,7 +108,7 @@ export function GuestPage({ token }: { token: string }) {
       <FullScreenMessage icon={paused ? "⏸️" : "🌙"} title={paused ? t.pausedTitle : t.closedTitle} text={paused ? t.pausedText : t.closedText} onLang={setLang}>
         <div className="mt-4 w-full max-w-sm space-y-3 text-left">
           <RoundsStatus visit={visit.data} onOpenOverview={() => setOverviewOpen(true)} />
-          {paused && <ServiceButtons token={token} />}
+          {(paused || Boolean(visit.data?.session)) && <ServiceButtons token={token} />}
         </div>
         <VisitOverview open={overviewOpen} onOpenChange={setOverviewOpen} visit={visit.data} />
       </FullScreenMessage>,

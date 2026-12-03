@@ -57,7 +57,7 @@ export const runQueue = (restaurantId: string) => processPosQueue({ data: { rest
 /** RLS-scoped scheduling hint only; the server still authorizes and leases every claim. */
 export async function fetchHasPendingOrders(restaurantId: string): Promise<boolean> {
   const { data, error } = await supabase.from("orders").select("id")
-    .eq("restaurant_id", restaurantId).eq("pos_push_status", "pending")
+    .eq("restaurant_id", restaurantId).eq("pos_push_status", "pending").eq("needs_confirmation", false)
     .neq("status", "cancelled").limit(1);
   check(error);
   return Boolean(data?.length);
