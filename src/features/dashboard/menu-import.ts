@@ -154,7 +154,11 @@ function parseStation(v: unknown, categoryName = ""): Station {
   }
   if (s === "kitchen" || s === "keuken" || s === "cuisine" || s === "food") return "kitchen";
   const cat = norm(categoryName);
-  if (/^(drank|dranken|bier|bieren|wijn|wijnen|cocktails|aperitief|aperitieven|koffie|thee|frisdrank|soft|bar|drinks|boissons)/.test(cat)) {
+  if (
+    /\b(drank|dranken|bier|bieren|wijn|wijnen|cocktail|cocktails|mocktail|mocktails|aperitief|aperitieven|digestief|digestieven|koffie|thee|frisdrank|frisdranken|soft|softs|bar|drinks|boissons|limonade|limonades|sap|sappen|water|waters|gin|cava|champagne|prosecco|spirits|alcoholvrij|non-alcohol|kombucha)\b/.test(
+      cat,
+    )
+  ) {
     return "bar";
   }
   return "kitchen";
@@ -401,34 +405,90 @@ function normalizeJsonInput(parsed: unknown): { categories: RawCategory[]; error
 const CSV_HEADER_MAP: Record<string, string> = {
   categorie: "category",
   category: "category",
+  categorie_nl: "category",
+  category_nl: "category",
+  hoofdcategorie: "category",
+  main_category: "category",
+  rubriek: "category",
+  groep: "category",
+  group: "category",
+  subcategorie: "subcategory",
+  subcategory: "subcategory",
+  sub_category: "subcategory",
+  subgroep: "subcategory",
   categorie_fr: "category_fr",
   category_fr: "category_fr",
   categorie_en: "category_en",
   category_en: "category_en",
   station: "station",
   afdeling: "station",
+  keuken_bar: "station",
   naam: "name",
+  naam_nl: "name",
   gerecht: "name",
   item: "name",
   name: "name",
+  name_nl: "name",
+  titel: "name",
+  title: "name",
+  product: "name",
+  artikel: "name",
+  dish: "name",
   naam_fr: "name_fr",
   name_fr: "name_fr",
   naam_en: "name_en",
   name_en: "name_en",
   beschrijving: "description",
+  beschrijving_nl: "description",
   omschrijving: "description",
   description: "description",
+  description_nl: "description",
+  uitleg: "description",
+  details: "description",
+  ingredienten: "description",
   beschrijving_fr: "description_fr",
   description_fr: "description_fr",
   beschrijving_en: "description_en",
   description_en: "description_en",
   prijs: "price",
   price: "price",
+  bedrag: "price",
+  tarief: "price",
+  portie_of_variant: "variant",
+  portie: "variant",
+  variant: "variant",
+  maat: "variant",
+  size: "variant",
+  formaat: "variant",
+  eenheid: "variant",
   allergenen: "allergens",
   allergens: "allergens",
+  allergeen: "allergens",
+  allergen: "allergens",
   beschikbaar: "available",
   available: "available",
+  actief: "available",
+  active: "available",
 };
+
+function mapCsvHeader(rawHeader: string): string {
+  const key = rawHeader
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
+  if (CSV_HEADER_MAP[key]) return CSV_HEADER_MAP[key];
+  if (key.startsWith("prijs") || key.startsWith("price")) return "price";
+  if (key.includes("subcat")) return "subcategory";
+  if (key.includes("categor")) return "category";
+  if (key.includes("variant") || key.includes("portie")) return "variant";
+  return key;
+}
+
+const GENERIC_SUBCAT = new Set(["algemeen", "general", "standaard", "standard", "overig", "overige", "-"]);
+const GENERIC_VARIANT = new Set(["standaard", "standard", "normaal", "normal", "default", "basis", "-"]);
 
 function normalizeCsvInput(raw: string): { categories: RawCategory[]; error?: string } {
   const cleaned = stripCodeFences(raw).replace(/^\uFEFF/, "");
@@ -439,7 +499,7 @@ function normalizeCsvInput(raw: string): { categories: RawCategory[]; error?: st
     return { categories: [], error: "Plak geldige JSON of een CSV met kolomnamen en minstens één gerecht." };
   }
 
-  const headers = (rows[0] ?? []).map((h) => CSV_HEADER_MAP[norm(h)] ?? norm(h));
+  const headers = (rows[0] ?? []).map(mapCsvHeader);
   if (!headers.includes("name") || !headers.includes("price")) {
     return {
       categories: [],
@@ -455,7 +515,19 @@ function normalizeCsvInput(raw: string): { categories: RawCategory[]; error?: st
       if (h) record[h] = cells[idx]?.trim() ?? "";
     });
     if (!str(record["name"]) && !str(record["price"])) continue;
-    const catName = str(record["category"]) || "Algemeen";
+
+    const variant = str(record["variant"]);
+    if (variant && !GENERIC_VARIANT.has(norm(variant))) {
+      const baseName = str(record["name"]);
+      if (baseName && !norm(baseName).includes(norm(variant))) {
+        record["name"] = `${baseName} (${variant})`;
+      }
+    }
+
+    const mainCat = str(record["category"]);
+    const subCat = str(record["subcategory"]);
+    const useSub = subCat && !GENERIC_SUBCAT.has(norm(subCat)) && norm(subCat) !== norm(mainCat);
+    const catName = mainCat && useSub ? `${mainCat} – ${subCat}` : mainCat || (useSub ? subCat : "Algemeen");
     const key = norm(catName);
     const availRaw = norm(str(record["available"]));
     if (availRaw === "false" || availRaw === "nee" || availRaw === "0") {

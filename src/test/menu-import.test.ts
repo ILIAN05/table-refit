@@ -111,4 +111,27 @@ describe("menu bulk import", () => {
     expect(plan.categories[0]!.draft.station).toBe("bar");
     expect(plan.categories[0]!.items).toHaveLength(2);
   });
+
+  it("parses comma CSV with Hoofdcategorie, Subcategorie, Portie_of_Variant and Prijs_EUR", () => {
+    const raw = [
+      "Hoofdcategorie,Subcategorie,Naam,Beschrijving,Portie_of_Variant,Prijs_EUR",
+      'Sharing,Algemeen,Seaweed Crackers,"Krokantje op basis van rijstpapier met zeewier, komkommer en sesamzaadjes",Standaard,"6,50"',
+      'Sharing,Algemeen,Cassava Chips,,Standaard,"5,00"',
+      'Dranken,Cocktails,Yuzu Spritz,"Fris aperitief",Glas,"11,50"',
+      'Dranken,Cocktails,Yuzu Spritz,"Fris aperitief",Kan,"32,00"',
+    ].join("\n");
+    const plan = parseMenuImport(raw);
+    expect(plan.errors).toEqual([]);
+    expect(plan.categories).toHaveLength(2);
+    expect(plan.categories[0]!.draft.name).toBe("Sharing");
+    expect(plan.categories[0]!.items[0]!.draft.name).toBe("Seaweed Crackers");
+    expect(plan.categories[0]!.items[0]!.draft.price).toBe(6.5);
+    expect(plan.categories[0]!.items[1]!.draft.description).toBeNull();
+    expect(plan.categories[1]!.draft.name).toBe("Dranken – Cocktails");
+    expect(plan.categories[1]!.draft.station).toBe("bar");
+    expect(plan.categories[1]!.items.map((i) => [i.draft.name, i.draft.price])).toEqual([
+      ["Yuzu Spritz (Glas)", 11.5],
+      ["Yuzu Spritz (Kan)", 32],
+    ]);
+  });
 });
