@@ -86,7 +86,7 @@ export function MovementDialog({ request, busy, onClose, onSave }: Props) {
           </Label>
           <Input
             id="mv-amount"
-            inputMode="decimal"
+            inputMode={mode === "correction" ? "text" : "decimal"}
             autoFocus
             className="h-12 text-base"
             value={amount}

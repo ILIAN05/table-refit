@@ -11,10 +11,19 @@ import type { BookingRound } from "./types";
  * (GKS rules for ordering apps). The till stays the only place where amounts are calculated.
  */
 export async function fetchBookingQueue(restaurantId: string): Promise<BookingRound[]> {
+  const { data: sessions, error: sessionsError } = await supabase
+    .from("table_sessions")
+    .select("id")
+    .eq("restaurant_id", restaurantId)
+    .is("closed_at", null);
+  if (sessionsError) throw sessionsError;
+  if (!sessions.length) return [];
+
   const { data: orders, error } = await supabase
     .from("orders")
     .select("id, status, created_at, round_number, table_id, pos_push_status")
     .eq("restaurant_id", restaurantId)
+    .in("session_id", sessions.map((s) => s.id))
     .eq("needs_confirmation", false)
     .is("pos_booked_at", null)
     .neq("status", "cancelled")

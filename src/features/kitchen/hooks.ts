@@ -25,9 +25,9 @@ export function useKitchenData(restaurantId: string) {
   useEffect(() => {
     conn.reportSubscribed(false);
     return subscribeToKitchen(restaurantId, (what) => {
-      if (what === "orders") qc.invalidateQueries({ queryKey: keys.tickets(restaurantId) });
-      if (what === "menu") qc.invalidateQueries({ queryKey: keys.menu(restaurantId) });
-      if (what === "restaurant") qc.invalidateQueries({ queryKey: keys.restaurant(restaurantId) });
+      if (what === "orders" || what === "all") qc.invalidateQueries({ queryKey: keys.tickets(restaurantId) });
+      if (what === "menu" || what === "all") qc.invalidateQueries({ queryKey: keys.menu(restaurantId) });
+      if (what === "restaurant" || what === "all") qc.invalidateQueries({ queryKey: keys.restaurant(restaurantId) });
     }, conn.reportSubscribed);
   }, [restaurantId, qc, conn.reportSubscribed]);
 

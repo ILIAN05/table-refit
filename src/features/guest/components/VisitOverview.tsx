@@ -29,11 +29,15 @@ export function VisitOverview({ open, onOpenChange, visit }: { open: boolean; on
                     <span>
                       {i.quantity}× {i.name}
                       {i.options.length > 0 && ` (${i.options.map((o) => trName(o, lang)).join(", ")})`}
+                      {i.note && <span className="block text-xs italic text-muted-foreground">“{i.note}”</span>}
                     </span>
                     <span className="shrink-0">{formatPrice(i.quantity * Number(i.unit_price), lang)}</span>
                   </li>
                 ))}
               </ul>
+              {r.status === "cancelled" && r.cancel_reason && (
+                <p className="mt-2 text-xs text-muted-foreground">{r.cancel_reason}</p>
+              )}
             </section>
           ))}
           {rounds.length > 0 && (

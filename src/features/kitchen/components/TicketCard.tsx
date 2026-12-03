@@ -11,6 +11,7 @@ type Props = {
   alert: number;
   role: MemberRole;
   busy: boolean;
+  hasOtherStation?: boolean;
   onStatus: (status: OrderStatus) => void;
   onCancel: () => void;
 };
@@ -26,7 +27,7 @@ const TIMER_STYLE = {
   alert: "bg-destructive text-destructive-foreground",
 };
 
-export function TicketCard({ ticket, now, warn, alert, role, busy, onStatus, onCancel }: Props) {
+export function TicketCard({ ticket, now, warn, alert, role, busy, hasOtherStation, onStatus, onCancel }: Props) {
   const minutes = Math.max(0, Math.floor((now - new Date(ticket.created_at).getTime()) / 60_000));
   const urgency = ticket.status === "ready" ? "normal" : ticketUrgency(minutes, warn, alert);
   const next = NEXT_STATUS[ticket.status];
@@ -45,6 +46,11 @@ export function TicketCard({ ticket, now, warn, alert, role, busy, onStatus, onC
         </div>
         <span className={`rounded-full px-3.5 py-1.5 text-base font-bold tabular-nums ${TIMER_STYLE[urgency]}`}>{minutes} min</span>
       </header>
+      {hasOtherStation && (
+        <p className="mb-3 rounded-xl bg-warning/15 px-3 py-1.5 text-sm font-semibold text-warning">
+          Gemengde ronde: bevat ook items van de andere afdeling. Status geldt voor de hele ronde.
+        </p>
+      )}
 
       <ul className="space-y-2">
         {ticket.items.map((i) => (

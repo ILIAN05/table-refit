@@ -28,7 +28,14 @@ export function readableTextColor(hex: string): string {
   return contrastRatio(hex, LIGHT_TEXT) >= contrastRatio(hex, DARK_TEXT) ? LIGHT_TEXT : DARK_TEXT;
 }
 
-/** The app background is near-black: a very dark brand colour makes buttons hard to see. */
+const WHITE_BG = "#ffffff";
+
+/** The app background is white: a very light brand colour makes borderless buttons disappear. */
+export function isTooLightForBackground(hex: string): boolean {
+  return contrastRatio(hex, WHITE_BG) < 1.6;
+}
+
+/** Legacy dark-background contrast check (kept exported for existing tests). */
 export function isTooDarkForBackground(hex: string): boolean {
   return contrastRatio(hex, DARK_TEXT) < 1.6;
 }

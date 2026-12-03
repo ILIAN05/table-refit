@@ -30,6 +30,7 @@ export function TableDetailSheet({ restaurantId, tableId, now, actions, onClose 
           )}
         </SheetHeader>
         {detail.isLoading && <p className="text-muted-foreground">Laden…</p>}
+        {detail.isError && <p className="text-destructive">De tafelgegevens konden niet geladen worden. Probeer opnieuw.</p>}
         {d && (
           <>
             <RequestList requests={d.requests} busy={busy} onHandle={(id) => actions.handle.mutate(id)} />

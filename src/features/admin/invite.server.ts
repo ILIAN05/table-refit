@@ -31,7 +31,10 @@ export async function findOrInviteUser(
   const { data: existing, error: findError } = await supabaseAdmin.rpc("admin_find_user_id", {
     p_email: email,
   });
-  if (findError) throw new Error("UNKNOWN");
+  if (findError) {
+    console.error("[invite] admin_find_user_id failed:", findError.message);
+    throw new Error("UNKNOWN");
+  }
   if (existing) return { userId: existing, invited: false };
 
   const origin = appOrigin();
@@ -39,6 +42,9 @@ export async function findOrInviteUser(
     email,
     origin ? { redirectTo: origin + SET_PASSWORD_PATH } : undefined,
   );
-  if (error || !data.user) throw new Error("INVITE_FAILED");
+  if (error || !data.user) {
+    console.error("[invite] inviteUserByEmail failed:", error?.message ?? "no user returned");
+    throw new Error("INVITE_FAILED");
+  }
   return { userId: data.user.id, invited: true };
 }

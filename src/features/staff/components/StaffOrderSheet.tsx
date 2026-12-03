@@ -30,6 +30,9 @@ export function StaffOrderSheet({ open, tableNumber, token, busy, onClose, onSub
   useEffect(() => {
     if (open) { setLines([]); requestId.current = crypto.randomUUID(); }
   }, [open]);
+  useEffect(() => {
+    requestId.current = crypto.randomUUID();
+  }, [lines]);
 
   const items = new Map((menu.data?.categories ?? []).flatMap((c) => c.items).map((i) => [i.id, i]));
   const add = (item: MenuItem) =>
@@ -83,6 +86,7 @@ export function StaffOrderSheet({ open, tableNumber, token, busy, onClose, onSub
           Bestelling plaatsen ({lines.reduce((n, l) => n + l.quantity, 0)})
         </Button>
         {menu.isLoading && <p className="text-muted-foreground">Menu laden…</p>}
+        {menu.isError && <p className="text-destructive">Het menu kon niet geladen worden. Probeer opnieuw.</p>}
         {(menu.data?.categories ?? []).map((cat) => (
           <section key={cat.id} className="space-y-2">
             <h3 className="text-lg font-bold">{cat.name}</h3>

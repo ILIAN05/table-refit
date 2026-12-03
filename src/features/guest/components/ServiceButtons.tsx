@@ -15,16 +15,29 @@ function useCooldown(token: string, type: ServiceType) {
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    setUntil(Number(window.localStorage.getItem(cooldownKey(token, type)) ?? 0));
+    try {
+      setUntil(Number(window.localStorage.getItem(cooldownKey(token, type)) ?? 0));
+    } catch {
+      setUntil(0);
+    }
+    setNow(Date.now());
   }, [token, type]);
   useEffect(() => {
-    if (until <= now) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    if (until <= Date.now()) return;
+    const id = window.setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= until) window.clearInterval(id);
+    }, 1000);
     return () => window.clearInterval(id);
-  }, [until, now]);
+  }, [until]);
   const start = () => {
     const u = Date.now() + COOLDOWN_MS;
-    window.localStorage.setItem(cooldownKey(token, type), String(u));
+    try {
+      window.localStorage.setItem(cooldownKey(token, type), String(u));
+    } catch {
+      // ignore restricted storage
+    }
     setUntil(u);
     setNow(Date.now());
   };
@@ -102,7 +115,7 @@ function ServiceDialog({ token, type, onClose, onSent }: { token: string; type: 
           </div>
         )}
         <DialogFooter className="flex-row gap-2">
-          <Button variant="outline" className="h-12 flex-1" onClick={onClose}>{t.cancel}</Button>
+          <Button variant="outline" className="h-12 flex-1" disabled={mutation.isPending} onClick={onClose}>{t.cancel}</Button>
           <Button className="h-12 flex-1" disabled={mutation.isPending} onClick={send}>
             {mutation.isPending ? t.sending : t.confirm}
           </Button>

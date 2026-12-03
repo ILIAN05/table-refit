@@ -2,13 +2,20 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useStaffSession } from "@/features/staff/hooks";
+import { clearAccess } from "@/lib/auth";
 import { DEMO_TABLE_TOKENS } from "@/lib/demo";
 import { joinDemoRestaurant, KITCHEN_ROLES, type MemberRole } from "./api";
 
 export function DemoPage() {
   const session = useStaffSession();
   const qc = useQueryClient();
-  const join = useMutation({ mutationFn: joinDemoRestaurant, onSuccess: () => qc.invalidateQueries({ queryKey: ["staff"] }) });
+  const join = useMutation({
+    mutationFn: joinDemoRestaurant,
+    onSuccess: () => {
+      clearAccess(qc);
+      return qc.invalidateQueries({ queryKey: ["staff"] });
+    },
+  });
   const signedIn = !!session.data?.email;
   const canKitchen = session.data?.memberships.some((m) => KITCHEN_ROLES.includes(m.role as MemberRole)) ?? false;
 
