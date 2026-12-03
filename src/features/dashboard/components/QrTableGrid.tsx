@@ -30,14 +30,17 @@ export function QrTableGrid({
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="mr-auto text-lg font-bold">
-          Tafels ({selectedCount} / {cards.length} geselecteerd)
-        </h3>
+        <div className="mr-auto">
+          <h3 className="text-lg font-bold">Welke tafels wil je downloaden?</h3>
+          <p className="text-xs text-muted-foreground">
+            {selectedCount} van {cards.length} tafels geselecteerd
+          </p>
+        </div>
         <Button variant="outline" size="sm" onClick={onSelectAll}>
-          Alles
+          Alles kiezen
         </Button>
         <Button variant="outline" size="sm" onClick={onSelectNone}>
-          Geen
+          Niets kiezen
         </Button>
       </div>
 
@@ -65,15 +68,15 @@ export function QrTableGrid({
                   className="text-xs text-muted-foreground underline-offset-2 hover:underline"
                   onClick={() => onPreview(card.id)}
                 >
-                  Voorbeeld
+                  Bekijk
                 </button>
               </div>
               <div className="flex gap-1.5">
-                {(["png", "pdf", "svg"] as const).map((kind) => (
+                {(["pdf", "png", "svg"] as const).map((kind) => (
                   <Button
                     key={kind}
                     variant="secondary"
-                    className="h-10 flex-1 text-xs uppercase"
+                    className="h-9 flex-1 text-xs uppercase"
                     disabled={busy}
                     onClick={() => onDownload(card, kind)}
                   >
