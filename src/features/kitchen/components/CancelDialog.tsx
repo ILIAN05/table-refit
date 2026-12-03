@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const QUICK_REASONS = ["Uitverkocht", "Op vraag van de gast", "Dubbele bestelling", "Fout ingegeven"];
 
-type Props = { tableNumber: number | null; busy: boolean; warning?: string; onClose: () => void; onConfirm: (reason: string) => void };
+type Props = { tableNumber: number | null; busy: boolean; warning?: string | undefined; onClose: () => void; onConfirm: (reason: string) => void };
 
 export function CancelDialog({ tableNumber, busy, warning, onClose, onConfirm }: Props) {
   const [reason, setReason] = useState("");
