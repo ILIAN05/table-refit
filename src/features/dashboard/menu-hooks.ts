@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  archiveItem, deleteCategory, deleteItem, fetchMenu, fetchPreviewToken, reorderCategories, reorderItems,
-  saveCategory, setItemAvailable, uploadMenuImage,
-  saveMenuItemWithMediaCleanup,
+  archiveItem, deleteCategory, deleteItem, fetchMenu, fetchPreviewToken, importMenuPlan,
+  reorderCategories, reorderItems, saveCategory, setItemAvailable, uploadMenuImage,
+  saveMenuItemWithMediaCleanup, type ImportProgress,
 } from "./menu-api";
+import type { ImportCategoryDraft } from "./menu-import";
 import type { CategoryDraft, ItemDraft, MenuOption } from "./menu-types";
 import { dashboardErrorText } from "./texts";
 
@@ -66,4 +67,16 @@ export type MenuActions = ReturnType<typeof useMenuActions>;
 
 export function useUploadMenuImage(restaurantId: string) {
   return useMutation({ mutationFn: (f: File) => uploadMenuImage(restaurantId, f), onError: (e) => toast.error(dashboardErrorText(e)) });
+}
+
+export function useImportMenu(restaurantId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: {
+      categories: ImportCategoryDraft[];
+      onProgress?: ((p: ImportProgress) => void) | undefined;
+    }) => importMenuPlan(restaurantId, v.categories, v.onProgress),
+    onError: (e) => toast.error(dashboardErrorText(e)),
+    onSettled: () => qc.invalidateQueries({ queryKey: menuKey(restaurantId) }),
+  });
 }

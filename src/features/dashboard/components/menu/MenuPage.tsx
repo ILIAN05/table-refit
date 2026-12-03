@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDashboard, useRestaurant } from "../../hooks";
 import { useMenu, useMenuActions } from "../../menu-hooks";
@@ -9,6 +10,7 @@ import { CategoryFormDialog } from "./CategoryFormDialog";
 import { CategorySection } from "./CategorySection";
 import { GuestPreviewButton } from "./GuestPreviewButton";
 import { ItemFormSheet, type ItemEditTarget } from "./ItemFormSheet";
+import { MenuImportSheet } from "./MenuImportSheet";
 import { SortableList } from "./SortableList";
 
 export function MenuPage() {
@@ -18,6 +20,7 @@ export function MenuPage() {
   const actions = useMenuActions(current.id);
   const [editCat, setEditCat] = useState<MenuCategory | "new" | null>(null);
   const [editItem, setEditItem] = useState<ItemEditTarget>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmRequest>(null);
   const isOwner = current.role === "owner";
 
@@ -41,9 +44,16 @@ export function MenuPage() {
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-2xl font-bold">Menu</h2>
         <GuestPreviewButton restaurantId={current.id} isDemo={!!restaurant.data?.is_demo} />
+        <Button variant="secondary" className="h-12" onClick={() => setImportOpen(true)}>
+          <Upload className="mr-2 h-4 w-4" /> Importeren
+        </Button>
         <Button className="h-12" onClick={() => setEditCat("new")}>+ Categorie</Button>
       </div>
-      {sorted.length === 0 && <p className="text-muted-foreground">Nog geen categorieën. Begin met "+ Categorie".</p>}
+      {sorted.length === 0 && (
+        <p className="text-muted-foreground">
+          Nog geen categorieën. Begin met "+ Categorie" of gebruik "Importeren" om snel een volledig menu in te laden.
+        </p>
+      )}
       <SortableList ids={sorted.map((c) => c.id)} onReorder={(ids) => actions.reorderCategories.mutate(ids)}>
         {(id, handle) => {
           const c = sorted.find((x) => x.id === id);
@@ -77,6 +87,13 @@ export function MenuPage() {
         pending={actions.saveItem.isPending}
         onClose={() => setEditItem(null)}
         onSave={(iid, data, options) => actions.saveItem.mutate({ id: iid, data, options, previousImageUrl: editItem && "item" in editItem ? editItem.item.image_url : null }, { onSuccess: () => setEditItem(null) })}
+      />
+      <MenuImportSheet
+        open={importOpen}
+        restaurantId={current.id}
+        categories={sorted}
+        items={items}
+        onClose={() => setImportOpen(false)}
       />
       <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     </div>
