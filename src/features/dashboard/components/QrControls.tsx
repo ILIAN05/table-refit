@@ -1,165 +1,169 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-  QR_PRESETS,
   resolveCardDimensions,
   type QrDesignOptions,
-  type QrErrorLevel,
+  type QrLang,
   type QrPreset,
-  type QrStyle,
+  type ScanabilityReport,
 } from "../qr";
-import { QrToggleList } from "./QrToggleList";
+import { QrAdvancedOptions } from "./QrAdvancedOptions";
 
 type Props = {
   options: QrDesignOptions;
   hasBrandColor: boolean;
+  scanability: ScanabilityReport | null;
   onChange: (patch: Partial<QrDesignOptions>) => void;
 };
 
-const STYLES: { id: QrStyle; label: string; hint: string }[] = [
-  { id: "compact", label: "Houder compact", hint: "Max. QR-oppervlak" },
-  { id: "minimal", label: "Strak wit", hint: "Tafelkaart met badge" },
-  { id: "dark", label: "Donker", hint: "Zwart + wit QR-blok" },
-  { id: "engrave", label: "Lasergraveren", hint: "Pure vector, geen tekst" },
+const SIMPLE_FORMATS: { id: Exclude<QrPreset, "large" | "custom">; label: string; size: string }[] = [
+  { id: "holder", label: "Zout- & peperhouder", size: "3,5 × 4,5 cm" },
+  { id: "holder_mini", label: "Kleine houder", size: "2,5 × 3 cm" },
+  { id: "small", label: "Tafelsticker", size: "6 × 7 cm" },
+  { id: "medium", label: "Tafelkaart", size: "9 × 9 cm" },
 ];
 
-const ERROR_LEVELS: { id: QrErrorLevel; label: string }[] = [
-  { id: "L", label: "L (7%)" },
-  { id: "M", label: "M (15%)" },
-  { id: "Q", label: "Q (25%)" },
-  { id: "H", label: "H (30%)" },
+const LANGS: { id: QrLang; label: string }[] = [
+  { id: "nl", label: "Nederlands" },
+  { id: "fr", label: "Frans" },
+  { id: "en", label: "Engels" },
 ];
 
-export function QrControls({ options, hasBrandColor, onChange }: Props) {
+export function QrControls({ options, hasBrandColor, scanability, onChange }: Props) {
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const { w, h } = resolveCardDimensions(options);
+  const isEngrave = options.style === "engrave";
+  const isDark = options.style === "dark";
   const isMicro = Math.min(w, h) <= 32;
 
-  const selectPreset = (preset: QrPreset) => {
-    if (preset === "holder_mini" && options.style !== "engrave") {
-      onChange({ preset, style: "compact" });
+  const chooseFormat = (preset: Exclude<QrPreset, "large" | "custom">) => {
+    const smallHolder = preset === "holder" || preset === "holder_mini";
+    const nextStyle = isEngrave ? "engrave" : isDark ? "dark" : smallHolder ? "compact" : "minimal";
+    onChange({ preset, style: nextStyle });
+  };
+
+  const chooseTheme = (theme: "light" | "dark") => {
+    if (theme === "dark") {
+      onChange({ style: "dark" });
       return;
     }
-    onChange({ preset });
+    const smallHolder = options.preset === "holder" || options.preset === "holder_mini";
+    onChange({ style: smallHolder ? "compact" : "minimal" });
+  };
+
+  const toggleLang = (lang: QrLang) => {
+    const has = options.langs.includes(lang);
+    onChange({ langs: has ? options.langs.filter((l) => l !== lang) : [...options.langs, lang] });
   };
 
   return (
-    <div className="space-y-5 rounded-3xl border border-border bg-card p-4 sm:p-5">
-      <div className="space-y-2">
-        <p className="font-semibold">Formaat</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {(Object.keys(QR_PRESETS) as Exclude<QrPreset, "custom">[]).map((key) => {
-            const p = QR_PRESETS[key];
-            const active = options.preset === key;
+    <div className="space-y-6 rounded-3xl border border-border bg-card p-5">
+      <div className="space-y-2.5">
+        <p className="text-base font-bold">1. Waar komt de QR-code op?</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          {SIMPLE_FORMATS.map((fmt) => {
+            const active = options.preset === fmt.id;
             return (
               <button
-                key={key}
+                key={fmt.id}
                 type="button"
-                onClick={() => selectPreset(key)}
-                className={`rounded-2xl border px-3 py-2.5 text-left transition-colors ${
+                onClick={() => chooseFormat(fmt.id)}
+                className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background hover:bg-secondary"
                 }`}
               >
-                <div className="text-sm font-semibold leading-tight">{p.label}</div>
-                <div className={`text-xs ${active ? "opacity-80" : "text-muted-foreground"}`}>{p.hint}</div>
+                <div className="text-sm font-semibold leading-snug">{fmt.label}</div>
+                <div className={`text-xs ${active ? "opacity-80" : "text-muted-foreground"}`}>{fmt.size}</div>
               </button>
             );
           })}
+        </div>
+      </div>
+
+      <div className="space-y-2.5">
+        <p className="text-base font-bold">2. Kleur van het kaartje</p>
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() => selectPreset("custom")}
-            className={`rounded-2xl border px-3 py-2.5 text-left transition-colors ${
-              options.preset === "custom"
+            onClick={() => chooseTheme("light")}
+            className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
+              !isDark && !isEngrave
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-background hover:bg-secondary"
             }`}
           >
-            <div className="text-sm font-semibold leading-tight">Eigen maat</div>
-            <div className={`text-xs ${options.preset === "custom" ? "opacity-80" : "text-muted-foreground"}`}>
-              Vrij in mm
+            <div className="text-sm font-semibold">Wit</div>
+            <div className={`text-xs ${!isDark && !isEngrave ? "opacity-80" : "text-muted-foreground"}`}>
+              Helder &amp; rustig
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => chooseTheme("dark")}
+            className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
+              isDark
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-background hover:bg-secondary"
+            }`}
+          >
+            <div className="text-sm font-semibold">Zwart</div>
+            <div className={`text-xs ${isDark ? "opacity-80" : "text-muted-foreground"}`}>
+              Donkere kaart
             </div>
           </button>
         </div>
+      </div>
 
-        {options.preset === "custom" && (
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <div className="space-y-1">
-              <Label htmlFor="qr-w">Breedte (mm)</Label>
-              <Input
-                id="qr-w"
-                type="number"
-                inputMode="numeric"
-                min={18}
-                max={190}
-                className="h-11"
-                value={options.customW}
-                onChange={(e) => onChange({ customW: Number(e.target.value) || 18 })}
-              />
+      {!isEngrave && (
+        <div className="space-y-2.5">
+          <p className="text-base font-bold">3. Taal op het kaartje</p>
+          {isMicro ? (
+            <p className="rounded-2xl bg-secondary px-3.5 py-2.5 text-xs text-muted-foreground">
+              Op de kleine houder (2,5 × 3 cm) laten we de extra tekst weg zodat de QR-code goed scanbaar
+              blijft.
+            </p>
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              {LANGS.map((lang) => (
+                <Button
+                  key={lang.id}
+                  type="button"
+                  variant={options.langs.includes(lang.id) ? "default" : "secondary"}
+                  className="h-11 text-sm"
+                  onClick={() => toggleLang(lang.id)}
+                >
+                  {lang.label}
+                </Button>
+              ))}
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="qr-h">Hoogte (mm)</Label>
-              <Input
-                id="qr-h"
-                type="number"
-                inputMode="numeric"
-                min={18}
-                max={260}
-                className="h-11"
-                value={options.customH}
-                onChange={(e) => onChange({ customH: Number(e.target.value) || 18 })}
-              />
-            </div>
+          )}
+        </div>
+      )}
+
+      <div>
+        <button
+          type="button"
+          onClick={() => setAdvancedOpen((v) => !v)}
+          className="flex w-full items-center justify-between rounded-2xl bg-secondary/70 px-4 py-3 text-sm font-medium hover:bg-secondary"
+        >
+          <span>Meer opties (eigen maat, lasergraveren…)</span>
+          {advancedOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+
+        {advancedOpen && (
+          <div className="mt-4">
+            <QrAdvancedOptions
+              options={options}
+              hasBrandColor={hasBrandColor}
+              scanability={scanability}
+              onChange={onChange}
+            />
           </div>
         )}
       </div>
-
-      <div className="space-y-2">
-        <p className="font-semibold">Stijl</p>
-        <div className="grid grid-cols-2 gap-2">
-          {STYLES.map((s) => {
-            const active = options.style === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onChange({ style: s.id })}
-                className={`rounded-2xl border px-3 py-2.5 text-left transition-colors ${
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background hover:bg-secondary"
-                }`}
-              >
-                <div className="text-sm font-semibold leading-tight">{s.label}</div>
-                <div className={`text-xs ${active ? "opacity-80" : "text-muted-foreground"}`}>{s.hint}</div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="font-semibold">Foutcorrectie</p>
-          <span className="text-xs text-muted-foreground">L/M = grotere blokjes voor klein formaat</span>
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {ERROR_LEVELS.map((lvl) => (
-            <Button
-              key={lvl.id}
-              type="button"
-              variant={options.errorLevel === lvl.id ? "default" : "secondary"}
-              className="h-10 text-xs"
-              onClick={() => onChange({ errorLevel: lvl.id })}
-            >
-              {lvl.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      <QrToggleList options={options} isMicro={isMicro} hasBrandColor={hasBrandColor} onChange={onChange} />
     </div>
   );
 }
