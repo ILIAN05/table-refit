@@ -13,7 +13,7 @@ export type KitchenAccess = { restaurantId: string; role: MemberRole; choices: R
 export const KITCHEN_RESTAURANT_KEY = "tablerefit:kitchen:restaurant";
 
 /** The restaurant chosen on this device (or the first one) where the user may use the kitchen, or null. */
-export async function getKitchenAccess(): Promise<KitchenAccess | null> {
+export async function getKitchenAccess(preferredRestaurantId?: string): Promise<KitchenAccess | null> {
   const user = await getSessionUser();
   if (!user) return null;
   const { data, error } = await supabase
@@ -23,9 +23,15 @@ export async function getKitchenAccess(): Promise<KitchenAccess | null> {
     .in("role", KITCHEN_ROLES);
   if (error || !data?.length) return null;
   const choices = uniqueRestaurants(data);
-  const chosen = chooseRestaurant(choices, KITCHEN_RESTAURANT_KEY)!;
-  const row = data.find((m) => m.restaurant_id === chosen.id)!;
-  return { restaurantId: chosen.id, role: row.role, choices };
+  const pinned = preferredRestaurantId
+    ? choices.find((c) => c.id === preferredRestaurantId)
+    : undefined;
+  if (preferredRestaurantId && !pinned) return null;
+  const chosen = pinned ?? chooseRestaurant(choices, KITCHEN_RESTAURANT_KEY);
+  if (!chosen) return null;
+  const row = data.find((m) => m.restaurant_id === chosen.id);
+  if (!row) return null;
+  return { restaurantId: chosen.id, role: row.role, choices: pinned ? [pinned] : choices };
 }
 
 export type KitchenRestaurant = {

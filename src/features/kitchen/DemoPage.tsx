@@ -1,14 +1,37 @@
-import { Link } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { useStaffSession } from "@/features/staff/hooks";
 import { clearAccess } from "@/lib/auth";
 import { DEMO_TABLE_TOKENS } from "@/lib/demo";
 import { joinDemoRestaurant, KITCHEN_ROLES, type MemberRole } from "./api";
+import { DemoMobileSwitcher, DemoTableStrip, DemoTopBar } from "./components/DemoControls";
+import { DemoKitchenPreview } from "./components/DemoKitchenPreview";
+import { DemoTabletFrame } from "./components/DemoTabletFrame";
+import { useDemoPreview } from "./useDemoPreview";
+import { useOrderSound } from "./useDeviceFeatures";
 
 export function DemoPage() {
+  const [activeToken, setActiveToken] = useState<string>(DEMO_TABLE_TOKENS[0] ?? "demo-t01");
+  const [mobilePane, setMobilePane] = useState<"guest" | "kitchen">("guest");
+  const [newOrderNotice, setNewOrderNotice] = useState(false);
+
   const session = useStaffSession();
   const qc = useQueryClient();
+  const sound = useOrderSound("demo");
+
+  const signedIn = Boolean(session.data?.email);
+  const demoKitchenMembership = session.data?.memberships.find(
+    (m) => m.isDemo && KITCHEN_ROLES.includes(m.role as MemberRole),
+  );
+  const hasDemoKitchen = Boolean(demoKitchenMembership);
+
+  const handleNewOrder = useCallback(() => {
+    if (!hasDemoKitchen) sound.play();
+    setNewOrderNotice(true);
+  }, [hasDemoKitchen, sound]);
+
+  const preview = useDemoPreview(activeToken, handleNewOrder);
+
   const join = useMutation({
     mutationFn: joinDemoRestaurant,
     onSuccess: () => {
@@ -16,58 +39,105 @@ export function DemoPage() {
       return qc.invalidateQueries({ queryKey: ["staff"] });
     },
   });
-  const signedIn = !!session.data?.email;
-  const canKitchen = session.data?.memberships.some((m) => KITCHEN_ROLES.includes(m.role as MemberRole)) ?? false;
+
+  const selectPane = (pane: "guest" | "kitchen") => {
+    setMobilePane(pane);
+    if (pane === "kitchen") setNewOrderNotice(false);
+  };
+
+  const selectTable = (token: string) => {
+    setActiveToken(token);
+    setNewOrderNotice(false);
+  };
 
   return (
-    <main className="min-h-screen bg-background px-6 py-8">
-      <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-bold text-foreground">Demo – Bistro Devil's breath</h1>
-        <p className="mt-3 text-muted-foreground">
-          Links zie je de gsm van een gast aan tafel 1, rechts de tablet in de keuken. Bestel iets op de gsm en
-          kijk hoe het meteen op het keukenscherm verschijnt. Zet in de keuken de status verder en volg live mee op de gsm.
-        </p>
-        {!session.isLoading && !signedIn && (
-          <Button asChild className="mt-5 h-12 px-6 text-base">
-            <Link to="/login" search={{ redirect: "/demo" }}>Inloggen voor de keuken</Link>
-          </Button>
-        )}
-        {signedIn && !canKitchen && (
-          <Button className="mt-5 h-12 px-6 text-base" disabled={join.isPending} onClick={() => join.mutate()}>
-            {join.isPending ? "Bezig…" : "Doe mee als keuken in het demorestaurant"}
-          </Button>
-        )}
-        {join.isError && <p className="mt-2 text-sm text-destructive">Meedoen lukte niet. Probeer opnieuw.</p>}
-        <p className="mt-6 text-sm text-muted-foreground">Of open een tafel op je eigen gsm, zoals een gast die de QR-code scant:</p>
-        <div className="mx-auto mt-3 grid max-w-md grid-cols-5 gap-2">
-          {DEMO_TABLE_TOKENS.map((token, i) => (
-            <a key={token} href={`/t/${token}`} target="_blank" rel="noreferrer"
-              className="flex h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
-              {i + 1}
-            </a>
-          ))}
+    <div className="min-h-screen bg-background text-foreground">
+      <DemoTopBar
+        sessionLoading={session.isLoading}
+        signedIn={signedIn}
+        demoRestaurantId={demoKitchenMembership?.restaurantId}
+        joinPending={join.isPending}
+        onJoin={() => join.mutate()}
+      />
+
+      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Demo – Bistro Devil&apos;s breath
+          </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base lg:hidden">
+            Bestel iets als gast aan tafel {preview.tableNumber} en schakel hieronder naar het
+            keukenscherm om je bon meteen te zien en te bedienen.
+          </p>
+          <p className="mt-3 hidden text-base leading-relaxed text-muted-foreground lg:block">
+            Links zie je de gsm van een gast aan tafel {preview.tableNumber}, rechts de tablet in de
+            keuken. Bestel iets op de gsm en kijk hoe de bon meteen op het keukenscherm verschijnt.
+          </p>
+          {join.isError && (
+            <p className="mt-2 text-sm text-destructive">Meedoen lukte niet. Probeer opnieuw.</p>
+          )}
         </div>
-      </div>
 
-      <div className="mt-8 flex flex-wrap items-start justify-center gap-8">
-        <figure className="rounded-[2.5rem] border-[10px] border-secondary bg-secondary shadow-2xl">
-          <iframe title="Gast – tafel 1" src="/t/demo-t01" className="h-[720px] w-[360px] rounded-[1.8rem] bg-background" />
-          <figcaption className="py-2 text-center text-sm text-secondary-foreground">Gast · tafel 1</figcaption>
-        </figure>
+        <DemoTableStrip
+          activeToken={activeToken}
+          tableNumber={preview.tableNumber}
+          onSelectTable={selectTable}
+        />
 
-        <figure className="rounded-[2rem] border-[14px] border-secondary bg-secondary shadow-2xl">
-          <div className="relative h-[492px] w-[720px] overflow-hidden rounded-xl bg-background">
-            {signedIn && canKitchen ? (
-              <iframe title="Keukenscherm" src="/kitchen" className="absolute left-0 top-0 h-[820px] w-[1200px] origin-top-left scale-[0.6]" />
-            ) : (
-              <div className="flex h-full items-center justify-center p-8 text-center text-muted-foreground">
-                {signedIn ? "Doe mee als keuken om het keukenscherm te zien." : "Log in om het keukenscherm te zien."}
-              </div>
-            )}
+        <DemoMobileSwitcher
+          pane={mobilePane}
+          tableNumber={preview.tableNumber}
+          activeCount={preview.tickets.length}
+          showNewOrderNotice={newOrderNotice}
+          onSelectPane={selectPane}
+        />
+
+        <div className="mt-6 lg:mt-8 lg:grid lg:grid-cols-[356px_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[376px_minmax(0,1fr)] xl:gap-8">
+          <div className={mobilePane === "guest" ? "block" : "hidden lg:block"}>
+            <figure className="mx-auto w-full max-w-[380px] rounded-[2rem] border-[6px] border-secondary bg-secondary shadow-xl sm:rounded-[2.5rem] sm:border-[10px] sm:shadow-2xl">
+              <iframe
+                key={activeToken}
+                title={`Gast – tafel ${preview.tableNumber}`}
+                src={`/t/${activeToken}`}
+                className="h-[600px] w-full rounded-[1.5rem] border-0 bg-background sm:h-[660px] sm:rounded-[1.8rem]"
+              />
+              <figcaption className="py-2 text-center text-sm font-medium text-secondary-foreground">
+                Gast · tafel {preview.tableNumber}
+              </figcaption>
+            </figure>
           </div>
-          <figcaption className="py-2 text-center text-sm text-secondary-foreground">Keuken · tablet</figcaption>
-        </figure>
-      </div>
-    </main>
+
+          <div className={mobilePane === "kitchen" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
+            <DemoTabletFrame
+              caption={
+                demoKitchenMembership
+                  ? "Keuken · live personeelsscherm"
+                  : `Keuken · tablet (tafel ${preview.tableNumber})`
+              }
+            >
+              {demoKitchenMembership ? (
+                <iframe
+                  title="Keukenscherm"
+                  src={`/kitchen?restaurant=${encodeURIComponent(demoKitchenMembership.restaurantId)}`}
+                  className="h-[600px] w-full border-0 bg-background md:h-full"
+                />
+              ) : (
+                <DemoKitchenPreview
+                  restaurantName={preview.restaurantName}
+                  tableNumber={preview.tableNumber}
+                  tickets={preview.tickets}
+                  stationOf={preview.stationOf}
+                  isLoading={preview.isLoading}
+                  hasOverrides={preview.hasOverrides}
+                  onSetStatus={preview.setTicketStatus}
+                  onResetOverrides={preview.resetOverrides}
+                  sound={sound}
+                />
+              )}
+            </DemoTabletFrame>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }

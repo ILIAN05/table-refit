@@ -6,6 +6,7 @@ export type Membership = {
   restaurantId: string;
   restaurantName: string;
   role: string;
+  isDemo: boolean;
 };
 
 export async function signIn(email: string, password: string): Promise<void> {
@@ -77,12 +78,13 @@ export async function getMyMemberships(): Promise<Membership[]> {
   if (!user) return [];
   const { data, error } = await supabase
     .from("restaurant_members")
-    .select("role, restaurant_id, restaurants(name)")
+    .select("role, restaurant_id, restaurants(name, is_demo)")
     .eq("user_id", user.id);
   if (error) throw error;
   return (data ?? []).map((row) => ({
     restaurantId: row.restaurant_id,
     restaurantName: row.restaurants?.name ?? "",
     role: row.role,
+    isDemo: Boolean(row.restaurants?.is_demo),
   }));
 }

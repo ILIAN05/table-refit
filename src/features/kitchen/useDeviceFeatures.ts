@@ -44,7 +44,7 @@ function beep(ctx: AudioContext, tones: number[]) {
 }
 
 /** Beep via Web Audio. `blocked` = browser needs a tap before sound can play. */
-export function useOrderSound(scope: "kitchen" | "staff" = "kitchen") {
+export function useOrderSound(scope: "kitchen" | "staff" | "demo" = "kitchen") {
   const muteKey = `tablerefit:${scope}:muted`;
   const ctxRef = useRef<AudioContext | null>(null);
   const [blocked, setBlocked] = useState(true);

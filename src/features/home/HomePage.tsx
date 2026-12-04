@@ -33,17 +33,24 @@ export function HomePage() {
   const demo = isDemoEnabled();
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-6 sm:px-8">
-        <Link to="/" className="text-xl font-bold tracking-tight">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-5 sm:gap-4 sm:px-8 sm:py-6">
+        <Link to="/" className="shrink-0 text-lg font-bold tracking-tight sm:text-xl">
           Table ReFit
         </Link>
-        <nav className="flex items-center gap-2">
-          <Link to="/login" className={PILL}>
+        <nav className="flex items-center gap-1.5 sm:gap-2">
+          <Link
+            to="/login"
+            className="flex h-11 items-center rounded-full px-3.5 text-sm font-semibold sm:h-12 sm:px-5 sm:text-[15px]"
+          >
             Aanmelden
           </Link>
           {demo && (
-            <Link to="/demo" className={`${PILL} bg-primary text-primary-foreground`}>
-              Demo bekijken
+            <Link
+              to="/demo"
+              className="flex h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground sm:h-12 sm:px-5 sm:text-[15px]"
+            >
+              <span className="sm:hidden">Demo</span>
+              <span className="hidden sm:inline">Demo bekijken</span>
             </Link>
           )}
         </nav>
