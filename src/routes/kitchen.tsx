@@ -5,8 +5,15 @@ import { KitchenPage } from "@/features/kitchen/KitchenPage";
 
 export const Route = createFileRoute("/kitchen")({
   ssr: false,
-  beforeLoad: async ({ context }) => {
-    const access = await cachedAccess(context.queryClient, "kitchen", getKitchenAccess);
+  validateSearch: (search: Record<string, unknown>): { restaurant?: string } => {
+    const r = search["restaurant"];
+    return typeof r === "string" && r.length > 0 ? { restaurant: r } : {};
+  },
+  beforeLoad: async ({ context, search }) => {
+    const cacheKey = search.restaurant ? `kitchen:${search.restaurant}` : "kitchen";
+    const access = await cachedAccess(context.queryClient, cacheKey, () =>
+      getKitchenAccess(search.restaurant),
+    );
     if (!access) throw redirect({ to: "/login", search: { redirect: "/kitchen" } });
     return { access };
   },
