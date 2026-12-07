@@ -1,10 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  DATA_RIGHTS,
-  GUEST_PRIVACY_POINTS,
-  PRIVACY_TOC,
-  PROCESSORS,
-} from "../privacy-data";
+import { DATA_RIGHTS, GUEST_PRIVACY_POINTS, PRIVACY_TOC, PROCESSORS } from "../privacy-data";
 import { LegalLayout } from "./LegalLayout";
 import { ProcessingTable } from "./ProcessingTable";
 
@@ -24,7 +19,9 @@ export function PrivacyPage() {
       toc={PRIVACY_TOC}
     >
       <section id="wie-zijn-wij" className="scroll-mt-8 space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">1. Wie zijn wij?</h2>
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          1. Wie zijn wij?
+        </h2>
         <p>
           Table ReFit is de verwerkingsverantwoordelijke voor de gegevens in deze verklaring. Wij
           zijn een feitelijke vereniging van studenten, opgericht in het kader van de bachelorproef
@@ -38,35 +35,38 @@ export function PrivacyPage() {
           </Link>
           .
         </p>
-        <dl className="grid gap-3 rounded-2xl border border-border bg-muted/40 p-5 text-sm sm:grid-cols-3">
-          <div>
+        <dl className="grid gap-4 rounded-2xl border border-border bg-muted/40 p-5 text-sm sm:grid-cols-3">
+          <div className="min-w-0">
             <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Website
             </dt>
-            <dd className="mt-1 font-medium text-foreground">tablerefit.be</dd>
+            <dd className="mt-1 break-words font-medium text-foreground">tablerefit.be</dd>
           </div>
-          <div>
+          <div className="min-w-0">
             <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               E-mail privacyvragen
             </dt>
-            <dd className="mt-1 font-medium text-foreground">
+            <dd className="mt-1 break-words font-medium text-foreground">
               <a href="mailto:info@tablerefit.be" className="underline underline-offset-4">
                 info@tablerefit.be
               </a>
             </dd>
           </div>
-          <div>
+          <div className="min-w-0">
             <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               Contactpersoon privacy
             </dt>
-            <dd className="mt-1 font-medium text-foreground">Mueez Zaidi</dd>
+            <dd className="mt-1 break-words font-medium text-foreground">Mueez Zaidi</dd>
           </div>
         </dl>
         <p>Wij zijn niet verplicht een functionaris voor gegevensbescherming (DPO) aan te stellen.</p>
       </section>
 
-      <section id="welke-gegevens" className="scroll-mt-8 space-y-4 border-t border-border pt-10">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">
+      <section
+        id="welke-gegevens"
+        className="scroll-mt-8 space-y-4 border-t border-border pt-8 sm:pt-10"
+      >
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           2. Welke gegevens gebruiken wij, waarom en hoelang?
         </h2>
         <p>
@@ -83,9 +83,9 @@ export function PrivacyPage() {
 
       <section
         id="delen-en-beveiliging"
-        className="scroll-mt-8 space-y-4 border-t border-border pt-10"
+        className="scroll-mt-8 space-y-4 border-t border-border pt-8 sm:pt-10"
       >
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           3. Met wie delen wij gegevens en hoe beveiligen wij ze?
         </h2>
         <p>
@@ -110,8 +110,13 @@ export function PrivacyPage() {
         </p>
       </section>
 
-      <section id="jouw-rechten" className="scroll-mt-8 space-y-4 border-t border-border pt-10">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">4. Jouw rechten</h2>
+      <section
+        id="jouw-rechten"
+        className="scroll-mt-8 space-y-4 border-t border-border pt-8 sm:pt-10"
+      >
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          4. Jouw rechten
+        </h2>
         <p>
           Je mag ons via{" "}
           <a
@@ -134,7 +139,7 @@ export function PrivacyPage() {
           bijkomende informatie vragen. Het gebruik van je rechten is gratis, tenzij je vraag
           kennelijk ongegrond of buitensporig is.
         </p>
-        <p>
+        <p className="break-words">
           <strong className="font-semibold text-foreground">Klacht?</strong> Neem eerst contact met
           ons op. Je kan ook klacht indienen bij de Gegevensbeschermingsautoriteit, Drukpersstraat
           35, 1000 Brussel,{" "}
@@ -149,7 +154,7 @@ export function PrivacyPage() {
             href="https://www.gegevensbeschermingsautoriteit.be"
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-foreground underline underline-offset-4"
+            className="break-all font-medium text-foreground underline underline-offset-4 sm:break-normal"
           >
             www.gegevensbeschermingsautoriteit.be
           </a>
@@ -159,9 +164,9 @@ export function PrivacyPage() {
 
       <section
         id="gasten-en-wijzigingen"
-        className="scroll-mt-8 space-y-4 border-t border-border pt-10"
+        className="scroll-mt-8 space-y-4 border-t border-border pt-8 sm:pt-10"
       >
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           5. Gasten van restaurants en wijzigingen
         </h2>
         <p>

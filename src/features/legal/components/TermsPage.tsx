@@ -21,16 +21,19 @@ export function TermsPage() {
         <section
           key={article.id}
           id={article.id}
-          className={`scroll-mt-8 space-y-4 ${index > 0 ? "border-t border-border pt-10" : ""}`}
+          className={`scroll-mt-8 space-y-4 ${index > 0 ? "border-t border-border pt-8 sm:pt-10" : ""}`}
         >
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+          <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Artikel {article.number} – {article.title}
           </h2>
           <ol className="space-y-3.5">
             {article.clauses.map((clause) => (
-              <li key={clause.number} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-2">
+              <li
+                key={clause.number}
+                className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 sm:grid-cols-[2.5rem_minmax(0,1fr)] sm:gap-3"
+              >
                 <span className="font-semibold tabular-nums text-foreground">{clause.number}</span>
-                <span>{clause.text}</span>
+                <span className="min-w-0 break-words">{clause.text}</span>
               </li>
             ))}
           </ol>
