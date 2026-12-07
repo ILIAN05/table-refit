@@ -3,40 +3,40 @@ export type PreviewLang = "NL" | "FR" | "EN";
 export const MENU_COPY: Record<
   PreviewLang,
   {
-    subtitle: string;
-    filterLabel: string;
-    filterChip: string;
+    table: string;
     dish1: string;
     dish2: string;
     cta: string;
-    posHint: string;
+    allergen1: string;
+    allergen2: string;
+    hint: string;
   }
 > = {
   NL: {
-    subtitle: "Tafel 4 · geen app nodig",
-    filterLabel: "Allergenen",
-    filterChip: "Zonder gluten",
-    dish1: "Stoofvlees met frietjes",
+    table: "Tafel 4",
+    dish1: "Stoofvlees & friet",
     dish2: "Garnaalkroketten",
-    cta: "3 items · Bestelling doorgeven",
-    posHint: "Afrekenen gebeurt via uw eigen kassa",
+    cta: "Bestelling doorgeven",
+    allergen1: "Zonder gluten",
+    allergen2: "Zonder lactose",
+    hint: "Interactief voorbeeld · wissel tussen NL, FR en EN",
   },
   FR: {
-    subtitle: "Table 4 · sans application",
-    filterLabel: "Allergènes",
-    filterChip: "Sans gluten",
+    table: "Table 4",
     dish1: "Carbonade flamande",
-    dish2: "Croquettes aux crevettes",
-    cta: "3 articles · Envoyer la commande",
-    posHint: "Le paiement reste géré par votre caisse",
+    dish2: "Croquettes crevettes",
+    cta: "Envoyer la commande",
+    allergen1: "Sans gluten",
+    allergen2: "Sans lactose",
+    hint: "Aperçu interactif · choisissez NL, FR ou EN",
   },
   EN: {
-    subtitle: "Table 4 · no app needed",
-    filterLabel: "Allergens",
-    filterChip: "Gluten-free",
+    table: "Table 4",
     dish1: "Flemish beef stew",
     dish2: "Shrimp croquettes",
-    cta: "3 items · Send order",
-    posHint: "Payment stays in your own POS register",
+    cta: "Send order",
+    allergen1: "Gluten-free",
+    allergen2: "Lactose-free",
+    hint: "Interactive preview · switch between NL, FR and EN",
   },
 };
