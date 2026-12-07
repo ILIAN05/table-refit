@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Table ReFit//STEP UP Fair//NL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:step-up-fair-2026@tablerefit.be
+DTSTAMP:20261203T090000Z
+DTSTART:20261214T150000Z
+DTEND:20261214T190000Z
+SUMMARY:Table ReFit op de STEP UP Fair (UNIZO)
+DESCRIPTION:Scan zelf een QR-code aan de stand van Table ReFit.
+LOCATION:Wintercircus\, Lammerstraat 13\, 9000 Gent
+URL:https://tablerefit.be/step-up-fair
+END:VEVENT
+END:VCALENDAR

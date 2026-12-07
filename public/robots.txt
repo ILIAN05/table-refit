@@ -1,14 +1,13 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Public website: tablerefit.be. The app screens (dashboard, kitchen, staff, guest tables) stay out of search engines.
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /kitchen
+Disallow: /staff
+Disallow: /admin
+Disallow: /t/
+Disallow: /login
+Disallow: /wachtwoord-instellen
+Disallow: /demo$
+
+Sitemap: https://tablerefit.be/sitemap.xml
