@@ -16,19 +16,19 @@ export function HomePage() {
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 sm:px-8 sm:pb-28 sm:pt-16">
-          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
-            <div>
-              <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[54px] xl:text-[62px]">
-                <span className="block sm:whitespace-nowrap">Bestellen aan tafel.</span>
+        <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-8 sm:pb-24 sm:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 xl:gap-16">
+            <div className="min-w-0">
+              <h1 className="text-[38px] font-bold leading-[1.03] tracking-[-0.04em] sm:text-5xl lg:text-[48px] xl:text-[60px]">
+                <span className="block">Bestellen aan tafel.</span>
                 <span className="block">Zonder app.</span>
               </h1>
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg lg:text-xl">
                 Eén tafelhouder met zout, peper en een QR-code. Gasten bestellen zelf, de keuken
                 ziet het meteen. Afrekenen blijft via uw eigen kassa.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
                 {demo ? (
                   <Link
                     to="/demo"

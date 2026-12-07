@@ -64,7 +64,7 @@ export function StaffPage({ access }: { access: StaffAccess }) {
             </Link>
           </div>
         </header>
-        <nav aria-label="Weergave" className="flex gap-2 border-b border-border bg-card px-4 pb-3 sm:px-6">
+        <nav aria-label="Weergave" className="flex gap-2 border-b border-border bg-card px-4 py-3 sm:px-6">
           {([["tables", "Tafels"], ["till", "In te boeken"]] as const).map(([id, label]) => (
             <button
               key={id}

@@ -9,9 +9,13 @@ export function GuestHeader({ context, onLang }: { context: TableContext; onLang
     <header className="sticky top-0 z-20 bg-background/95 px-5 py-4 backdrop-blur">
       <div className="mx-auto flex max-w-2xl items-center gap-3">
         {context.restaurant.logo_url ? (
-          <img src={context.restaurant.logo_url} alt="" className="h-11 w-11 rounded-2xl object-cover" />
+          <img
+            src={context.restaurant.logo_url}
+            alt=""
+            className="h-11 w-11 shrink-0 rounded-2xl object-cover"
+          />
         ) : (
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground">
             {context.restaurant.name.charAt(0)}
           </div>
         )}
@@ -21,7 +25,7 @@ export function GuestHeader({ context, onLang }: { context: TableContext; onLang
             {t.table} {context.table.number}
           </p>
         </div>
-        <div className="flex rounded-full bg-secondary p-1" role="group" aria-label="Taal / Langue / Language">
+        <div className="flex shrink-0 rounded-full bg-secondary p-1" role="group" aria-label="Taal / Langue / Language">
           {LANGS.map((l) => (
             <button
               key={l}

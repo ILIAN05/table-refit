@@ -169,6 +169,12 @@
   h3 {
     letter-spacing: -0.025em;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
 /* Loading bar at the top while a page opens (NavigationProgress). */
