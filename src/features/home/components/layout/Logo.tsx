@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
-/** Four tables seen from above; one of them is ordering. */
+/** Three QR finder squares and a filled circle in a 2x2 grid. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
@@ -11,10 +11,43 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden
       className={cn("shrink-0", className)}
     >
-      <circle cx="6.5" cy="6.5" r="4.5" fill="currentColor" />
-      <circle cx="17.5" cy="6.5" r="4.5" fill="var(--brand)" />
-      <circle cx="6.5" cy="17.5" r="4.5" fill="currentColor" />
-      <circle cx="17.5" cy="17.5" r="4.5" fill="currentColor" />
+      <rect
+        x="2.15"
+        y="2.15"
+        width="7.7"
+        height="7.7"
+        rx="1.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect x="4.45" y="4.45" width="3.1" height="3.1" rx="0.6" fill="currentColor" />
+
+      <rect
+        x="14.15"
+        y="2.15"
+        width="7.7"
+        height="7.7"
+        rx="1.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect x="16.45" y="4.45" width="3.1" height="3.1" rx="0.6" fill="currentColor" />
+
+      <rect
+        x="2.15"
+        y="14.15"
+        width="7.7"
+        height="7.7"
+        rx="1.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect x="4.45" y="16.45" width="3.1" height="3.1" rx="0.6" fill="currentColor" />
+
+      <circle cx="18" cy="18" r="4.75" fill="currentColor" />
     </svg>
   );
 }
