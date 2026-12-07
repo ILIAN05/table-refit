@@ -8,7 +8,7 @@ export function GuestHint() {
       <div>
         <p className="font-bold">Zit je aan tafel?</p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Je hoeft niet aan te melden. Scan de QR-code op de caddy op je tafel.
+          Je hoeft niet aan te melden. Scan de QR-code op de houder op je tafel.
         </p>
       </div>
     </div>
