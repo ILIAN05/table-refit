@@ -2,7 +2,7 @@ export function TableHolderGraphic() {
   return (
     <svg
       viewBox="0 0 220 96"
-      className="h-24 w-full"
+      className="h-32 w-full"
       role="img"
       aria-label="Illustratie van een tafelhouder met zout, peper en een QR-code"
     >
