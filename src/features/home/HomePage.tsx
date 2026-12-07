@@ -3,6 +3,8 @@ import { isDemoEnabled } from "@/lib/demo";
 import { HeroPhonePreview } from "./components/HeroPhonePreview";
 import { HowItWorks } from "./components/HowItWorks";
 import { RoleChoices } from "./components/RoleChoices";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
 
 const PILL =
   "inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full px-6 text-[15px] font-semibold transition-colors";
@@ -11,28 +13,7 @@ export function HomePage() {
   const demo = isDemoEnabled();
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-6 py-5 sm:px-8 sm:py-6">
-        <Link to="/" className="shrink-0 text-lg font-bold tracking-tight sm:text-xl">
-          Table ReFit
-        </Link>
-        <nav className="flex items-center gap-1.5 sm:gap-2">
-          <Link
-            to="/login"
-            className="flex h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors hover:bg-secondary sm:h-12 sm:px-5 sm:text-[15px]"
-          >
-            Aanmelden
-          </Link>
-          {demo && (
-            <Link
-              to="/demo"
-              className="flex h-11 items-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:h-12 sm:px-5 sm:text-[15px]"
-            >
-              <span className="sm:hidden">Demo</span>
-              <span className="hidden sm:inline">Demo bekijken</span>
-            </Link>
-          )}
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1">
         <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 sm:px-8 sm:pb-28 sm:pt-16">
@@ -80,21 +61,7 @@ export function HomePage() {
         <RoleChoices demo={demo} />
       </main>
 
-      <footer className="border-t border-border bg-background">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground sm:px-8">
-          <span>© {new Date().getFullYear()} Table ReFit</span>
-          <div className="flex items-center gap-6">
-            {demo && (
-              <Link to="/demo" className="transition-colors hover:text-foreground">
-                Demo
-              </Link>
-            )}
-            <Link to="/login" className="transition-colors hover:text-foreground">
-              Personeel aanmelden
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
