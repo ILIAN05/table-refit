@@ -8,7 +8,7 @@ The app never handles payments and never shows anything that looks like a receip
 ```text
 src/
   routes/                 pages (TanStack Router file routes)
-    index.tsx             public home page (website pages: see "Public website" below)
+    index.tsx             product page (demo button unless VITE_ENABLE_DEMO=false)
     admin.tsx             platform management (Table ReFit team only)
     wachtwoord-instellen.tsx  landing page of invite / password-reset mails
     login.tsx             staff sign-in
@@ -21,7 +21,7 @@ src/
     pos/                  POS connectors               (phase 7)
     admin/                platform admin: restaurants, account status, owner invites (phase 5c)
     team/                 staff invites and roles      (phase 5c)
-    home/                 public website: pages, sections, app mock-ups, contact form
+    home/                 public product page          (phase 5c)
   lib/                    helpers (demo flag, utils)
   components/ui/          shadcn/ui components only
   integrations/supabase/  generated backend client + types (do not edit)
@@ -73,34 +73,7 @@ Set `VITE_ENABLE_DEMO=false` to hide demo links.
 3. `suspended` restaurants refuse all guest calls (`RESTAURANT_SUSPENDED`) and all ordering.
 
 Invites are sent by server functions with the service role, only after the caller's rights are checked;
-the database checks them again.
-
-## Public website
-
-The website at tablerefit.be lives in `src/features/home` and does not touch the app screens.
-
-| URL | Page |
-| --- | --- |
-| `/` | home: product, guest steps, features, POS link, audience, STEP UP Fair, questions |
-| `/hoe-het-werkt` | how it works per role (guest, kitchen, floor, owner), POS link and checks, comparison |
-| `/demo-aanvragen` | click-through of one table visit, pilot, demo request form |
-| `/over-ons` | team, name, mission, vision, values, problem, 30% to charity |
-| `/step-up-fair` | the fair on 14 December 2026 (Event JSON-LD, `public/step-up-fair.ics`) |
-| `/contact` | contact form; `?onderwerp=` (demo, pilot, vraag, beurs or anders) preselects the subject |
-| `/veelgestelde-vragen` | all questions (FAQPage JSON-LD) |
-| `/privacy` | privacy statement |
-
-- Facts the site repeats (e-mail, region, fair date and place, credit link) are in `src/features/home/site-config.ts`.
-- The screens on the site are HTML mock-ups built from the app's own labels and the demo seed, so they stay sharp and need no photos.
-- Fonts (Bricolage Grotesque, Figtree) are self-hosted in `src/assets/fonts` with their OFL licences.
-- `public/sitemap.xml` lists the public pages; `public/robots.txt` keeps the app screens out of search engines.
-
-### Contact form
-
-The forms post to [Web3Forms](https://web3forms.com), which mails each message to the inbox its access key
-was created for. Create a free key for info@tablerefit.be and set it as `VITE_WEB3FORMS_ACCESS_KEY`
-(or in `WEB3FORMS_ACCESS_KEY` in `site-config.ts`). The key is public by design. Without a key the form
-opens the visitor's mail app with the message filled in, and the privacy page says so.
+the database checks them again. Optional `VITE_CONTACT_EMAIL` shows a contact button on the product page.
 
 ## Inventory (phase 6)
 
