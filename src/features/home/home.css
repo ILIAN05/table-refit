@@ -1,0 +1,176 @@
+/*
+ * Homepage-scoped visual identity & design tokens.
+ * Strictly scoped to .home-page so /staff, /kitchen, /dashboard, /t/:token and legal pages remain untouched.
+ */
+
+.home-page {
+  --home-white: #ffffff;
+  --home-offwhite: #fafbf8;
+  --home-sage-50: #f3f4ef;
+  --home-sage-100: #e8ece3;
+  --home-sage-150: #edf1e9;
+  --home-sage-200: #dce3d7;
+  --home-sage-300: #d4dcce;
+  --home-sage-500: #8a9a84;
+  --home-sage-700: #66735f;
+  --home-sage-750: #4f5c49;
+  --home-charcoal: #171917;
+  --home-charcoal-surface: #1f221f;
+  --home-charcoal-elevated: #272b27;
+  --home-charcoal-line: #313631;
+  --home-ink: #151715;
+  --home-muted: #62665f;
+  --home-muted-display: #767b72;
+  --home-line: #e5e7e1;
+  --home-line-strong: #d5d9d0;
+
+  background-color: var(--home-white);
+  color: var(--home-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.home-page a:focus-visible,
+.home-page button:focus-visible {
+  outline: 2px solid var(--home-sage-700);
+  outline-offset: 3px;
+}
+
+.home-page .home-stage-surface {
+  background-color: var(--home-sage-100);
+  background-image: radial-gradient(
+    ellipse 85% 75% at 62% 20%,
+    #f7f9f5 0%,
+    #eef1ea 52%,
+    #e2e7dc 100%
+  );
+  border: 1px solid #dfe4da;
+}
+
+.home-page .home-stage-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(128deg, rgba(255, 255, 255, 0.42), transparent 36%);
+}
+
+.home-page .home-phone-tilt {
+  transform: rotate(-6.5deg);
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-page .home-phone-tilt:hover {
+  transform: rotate(-2.5deg) translateY(-4px);
+}
+
+.home-page .home-menu-tilt {
+  transform: rotate(-4.5deg);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-page .home-menu-card:hover .home-menu-tilt {
+  transform: rotate(-1.5deg) translateY(-4px);
+}
+
+.home-page .home-btn-primary {
+  background-color: var(--home-ink);
+  color: var(--home-white);
+  border: 1px solid var(--home-ink);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.home-page .home-btn-primary:hover {
+  background-color: #2d312d;
+  border-color: #2d312d;
+  transform: translateY(-1px);
+}
+
+.home-page .home-btn-secondary {
+  background-color: var(--home-white);
+  color: var(--home-ink);
+  border: 1px solid var(--home-line-strong);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.home-page .home-btn-secondary:hover {
+  background-color: var(--home-sage-50);
+  border-color: #c2c9bc;
+  transform: translateY(-1px);
+}
+
+.home-page .home-btn-light {
+  background-color: var(--home-white);
+  color: var(--home-ink);
+  border: 1px solid var(--home-white);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+.home-page .home-btn-light:hover {
+  background-color: var(--home-sage-50);
+  transform: translateY(-1px);
+}
+
+.home-page .home-reveal {
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-page .home-reveal-hidden {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.home-page .home-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes home-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-page .home-ticket-enter {
+  animation: home-ticket-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page *,
+  .home-page *::before,
+  .home-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .home-page .home-reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-page .home-phone-tilt:hover,
+  .home-page .home-menu-card:hover .home-menu-tilt,
+  .home-page .home-btn-primary:hover,
+  .home-page .home-btn-secondary:hover,
+  .home-page .home-btn-light:hover {
+    transform: none;
+  }
+}

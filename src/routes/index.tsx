@@ -4,12 +4,24 @@ import { HomePage } from "@/features/home/HomePage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Table ReFit – bestellen aan tafel via QR" },
-      { name: "description", content: "Table ReFit: gasten bestellen aan tafel via de QR-code op de tafelhouder, de keuken ziet het live. Afrekenen via uw eigen kassa." },
-      { property: "og:title", content: "Table ReFit – bestellen aan tafel via QR" },
-      { property: "og:description", content: "Gasten bestellen aan tafel via een QR-code, de keuken ziet het live." },
+      { title: "TableRefit — Meer tijd voor uw gasten, minder voor bestellingen" },
+      {
+        name: "description",
+        content:
+          "TableRefit verbindt uw gasten, bediening en keuken via één peper- en zouthouder met geïntegreerde QR-code. Geen app nodig, afrekenen via uw eigen witte kassa.",
+      },
+      {
+        property: "og:title",
+        content: "TableRefit — Slimme horeca, menselijke service",
+      },
+      {
+        property: "og:description",
+        content:
+          "Digitaal menu in NL/FR/EN, allergenenfilter en rechtstreekse bestellingen naar de keuken via één compacte tafelhouder.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:locale", content: "nl_BE" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
