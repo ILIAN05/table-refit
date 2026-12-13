@@ -4,131 +4,124 @@ type TableHolderIllustrationProps = {
   className?: string;
 };
 
+const qrPath =
+  "M0 0h7v1H0ZM8 0h2v1H8ZM12 0h2v1H12ZM18 0h7v1H18ZM0 1h1v1H0ZM6 1h1v1H6ZM10 1h2v1H10ZM14 1h1v1H14ZM16 1h1v1H16ZM18 1h1v1H18ZM24 1h1v1H24ZM0 2h1v1H0ZM2 2h3v1H2ZM6 2h1v1H6ZM8 2h3v1H8ZM13 2h4v1H13ZM18 2h1v1H18ZM20 2h3v1H20ZM24 2h1v1H24ZM0 3h1v1H0ZM2 3h3v1H2ZM6 3h1v1H6ZM10 3h2v1H10ZM13 3h1v1H13ZM15 3h1v1H15ZM18 3h1v1H18ZM20 3h3v1H20ZM24 3h1v1H24ZM0 4h1v1H0ZM2 4h3v1H2ZM6 4h1v1H6ZM9 4h2v1H9ZM14 4h1v1H14ZM18 4h1v1H18ZM20 4h3v1H20ZM24 4h1v1H24ZM0 5h1v1H0ZM6 5h1v1H6ZM8 5h1v1H8ZM10 5h1v1H10ZM13 5h2v1H13ZM18 5h1v1H18ZM24 5h1v1H24ZM0 6h7v1H0ZM8 6h1v1H8ZM10 6h1v1H10ZM12 6h1v1H12ZM14 6h1v1H14ZM16 6h1v1H16ZM18 6h7v1H18ZM11 7h1v1H11ZM15 7h2v1H15ZM0 8h1v1H0ZM2 8h1v1H2ZM6 8h2v1H6ZM10 8h2v1H10ZM15 8h2v1H15ZM19 8h1v1H19ZM22 8h1v1H22ZM24 8h1v1H24ZM0 9h1v1H0ZM3 9h1v1H3ZM7 9h4v1H7ZM12 9h1v1H12ZM15 9h2v1H15ZM18 9h2v1H18ZM21 9h1v1H21ZM23 9h2v1H23ZM0 10h1v1H0ZM4 10h3v1H4ZM9 10h1v1H9ZM14 10h2v1H14ZM17 10h6v1H17ZM24 10h1v1H24ZM2 11h1v1H2ZM7 11h2v1H7ZM10 11h1v1H10ZM16 11h2v1H16ZM19 11h1v1H19ZM21 11h1v1H21ZM1 12h2v1H1ZM4 12h1v1H4ZM6 12h1v1H6ZM8 12h2v1H8ZM12 12h1v1H12ZM15 12h2v1H15ZM18 12h1v1H18ZM24 12h1v1H24ZM2 13h1v1H2ZM8 13h1v1H8ZM10 13h1v1H10ZM12 13h1v1H12ZM15 13h2v1H15ZM18 13h2v1H18ZM23 13h2v1H23ZM0 14h5v1H0ZM6 14h4v1H6ZM12 14h2v1H12ZM15 14h4v1H15ZM21 14h2v1H21ZM24 14h1v1H24ZM2 15h1v1H2ZM4 15h1v1H4ZM8 15h5v1H8ZM14 15h2v1H14ZM18 15h4v1H18ZM0 16h3v1H0ZM4 16h1v1H4ZM6 16h4v1H6ZM13 16h8v1H13ZM23 16h1v1H23ZM8 17h2v1H8ZM13 17h1v1H13ZM15 17h2v1H15ZM20 17h1v1H20ZM24 17h1v1H24ZM0 18h7v1H0ZM8 18h4v1H8ZM16 18h1v1H16ZM18 18h1v1H18ZM20 18h1v1H20ZM24 18h1v1H24ZM0 19h1v1H0ZM6 19h1v1H6ZM9 19h1v1H9ZM13 19h1v1H13ZM15 19h2v1H15ZM20 19h1v1H20ZM23 19h1v1H23ZM0 20h1v1H0ZM2 20h3v1H2ZM6 20h1v1H6ZM9 20h5v1H9ZM15 20h6v1H15ZM24 20h1v1H24ZM0 21h1v1H0ZM2 21h3v1H2ZM6 21h1v1H6ZM10 21h1v1H10ZM12 21h1v1H12ZM15 21h1v1H15ZM17 21h1v1H17ZM20 21h1v1H20ZM22 21h2v1H22ZM0 22h1v1H0ZM2 22h3v1H2ZM6 22h1v1H6ZM8 22h1v1H8ZM10 22h1v1H10ZM12 22h3v1H12ZM16 22h2v1H16ZM19 22h3v1H19ZM23 22h2v1H23ZM0 23h1v1H0ZM6 23h1v1H6ZM11 23h2v1H11ZM14 23h1v1H14ZM16 23h5v1H16ZM0 24h7v1H0ZM8 24h1v1H8ZM10 24h1v1H10ZM13 24h2v1H13ZM16 24h3v1H16ZM21 24h1v1H21ZM24 24h1v1H24Z";
+
 export function TableHolderIllustration({ className = "w-full" }: TableHolderIllustrationProps) {
-  const uid = useId().replace(/:/g, "");
-  const woodId = `${uid}-wood`;
-  const faceId = `${uid}-face`;
-  const glassId = `${uid}-glass`;
-  const pepperId = `${uid}-pep`;
-  const capId = `${uid}-cap`;
-  const grainId = `${uid}-grain`;
+  const id = useId().replace(/:/g, "");
+  const paint = (name: string) => `url(#${id}-${name})`;
 
   return (
     <svg
-      viewBox="0 0 360 245"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 60 360 185"
       className={className}
       role="img"
-      aria-label="Houten TableRefit peper- en zouthouder met geïntegreerde QR-code"
+      aria-label="Donkerhouten TableRefit-bakje met QR-code"
     >
       <defs>
-        <linearGradient id={woodId} x1="0" y1="0" x2="0.8" y2="1">
-          <stop stopColor="#eadac0" />
-          <stop offset="1" stopColor="#b99e77" />
+        <linearGradient id={`${id}-walnut`} x2="0.15" y2="1">
+          <stop stopColor="#754935" />
+          <stop offset=".35" stopColor="#8c5940" />
+          <stop offset=".8" stopColor="#70422f" />
+          <stop offset="1" stopColor="#5c3628" />
         </linearGradient>
-        <linearGradient id={faceId} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#f4e7cf" />
-          <stop offset="1" stopColor="#d2b68e" />
+        <linearGradient id={`${id}-side`} x1="0" x2="1" y2=".3">
+          <stop stopColor="#46291f" />
+          <stop offset=".6" stopColor="#603827" />
+          <stop offset="1" stopColor="#502d22" />
         </linearGradient>
-        <linearGradient id={glassId} x1="0" x2="1">
-          <stop stopColor="#e4e6e0" />
-          <stop offset="0.25" stopColor="#ffffff" />
-          <stop offset="0.65" stopColor="#ecefe9" />
-          <stop offset="1" stopColor="#c5c9c0" />
+        <linearGradient id={`${id}-inside`} x2="0" y2="1">
+          <stop stopColor="#603728" />
+          <stop offset="1" stopColor="#2d1915" />
         </linearGradient>
-        <linearGradient id={pepperId} x1="0" x2="1">
-          <stop stopColor="#45413a" />
-          <stop offset="0.4" stopColor="#726b61" />
-          <stop offset="1" stopColor="#312e29" />
-        </linearGradient>
-        <linearGradient id={capId} x1="0" x2="1">
-          <stop stopColor="#b5b7b1" />
-          <stop offset="0.35" stopColor="#fafbf8" />
-          <stop offset="1" stopColor="#949790" />
-        </linearGradient>
-        <pattern id={grainId} width="8" height="5" patternUnits="userSpaceOnUse">
+        <pattern
+          id={`${id}-grain`}
+          width="256"
+          height="74"
+          patternUnits="userSpaceOnUse"
+          fill="none"
+          strokeWidth=".55"
+        >
           <path
-            d="M0 2Q3 1 8 2"
-            stroke="#8d7556"
-            strokeOpacity="0.17"
-            strokeWidth="0.45"
-            fill="none"
+            stroke="#31180f"
+            opacity=".22"
+            d="M0 3C44 3 65 8 108 4S193 3 256 3M0 12Q40 11 67 15T148 14T256 12M0 23C70 21 65 29 141 23S211 26 256 23M0 32Q53 36 83 32T180 32T256 32M0 38C51 40 77 36 98 37S150 41 256 39M0 51Q23 50 42 46T84 46T175 48T256 48M0 56Q24 55 49 51T96 53T174 56T256 55M0 63C66 60 59 58 116 62S213 60 256 63"
+          />
+          <path
+            stroke="#f3c397"
+            opacity=".13"
+            d="M0 6C50 6 80 13 126 7S190 8 256 6M0 18C100 16 70 26 156 18S201 19 256 18M0 29C66 30 55 35 123 29S202 31 256 29M0 43Q38 44 51 41T94 42T209 44T256 43M0 53Q25 52 45 48T84 49T175 51T256 50M0 65C61 63 48 59 110 64S191 63 256 67"
           />
         </pattern>
+        <radialGradient id={`${id}-shadow`}>
+          <stop stopColor="#241914" stopOpacity=".4" />
+          <stop offset="1" stopColor="#33281f" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      <ellipse cx="185" cy="216" rx="154" ry="21" fill="#2b3027" opacity="0.11" />
-      <path d="M36 160 222 132 333 181 144 218Z" fill={`url(#${woodId})`} stroke="#b09773" />
-      <path d="M36 160 144 218 144 231 36 173Z" fill="#aa8f6c" />
-      <path d="M144 218 333 181 333 194 144 231Z" fill="#c3a57d" />
-      <path d="M36 160 222 132 333 181 144 218Z" fill={`url(#${grainId})`} />
+      <ellipse
+        cx="183"
+        cy="191"
+        rx="173"
+        ry="39"
+        transform="rotate(7 183 191)"
+        fill={paint("shadow")}
+      />
+      {/* Open back and left wall, with a thin laser-cut rim. */}
+      <path d="M36 111 96 79 348 120.58V190L266 227 14 185Z" fill="#281813" />
+      <path d="M96 83 341 123.5V181L96 141Z" fill={paint("inside")} />
+      <path
+        d="M0 0H245V56H0Z"
+        transform="matrix(1 .165 0 1 96 83)"
+        fill={paint("grain")}
+        opacity=".5"
+      />
+      <path d="M96 83 43 111 21 183 96 141Z" fill="#704635" />
+      <path d="M43 111 96 83 341 123.5" stroke="#ad7e5d" strokeWidth="1.2" fill="none" />
+      <path d="M96 83V141" stroke="#341e16" strokeWidth="2" />
 
-      <ellipse cx="130" cy="158" rx="30" ry="13" fill="#a28866" />
-      <ellipse cx="206" cy="150" rx="30" ry="13" fill="#a28866" />
+      {/* End panel and interlocking tabs at the rear edge. */}
+      <path d="M288 152.58 348 120.58V190.58L266.54 226.58Z" fill="#291711" />
+      <path d="M288 156 344 126V186L269 220Z" fill={paint("side")} />
+      <path
+        d="M0 0H56V60L-19 54Z"
+        transform="matrix(1 -.5357 0 1 288 156)"
+        fill={paint("grain")}
+        opacity=".5"
+      />
+      <path d="M288 156 344 126" stroke="#9e684c" strokeWidth="1.2" />
+      <path
+        d="M344 137 348 135V146L344 148ZM344 161 348 159V170L344 172ZM278 216L289 211V216L278 221ZM306 203L317 198V204L306 209ZM332 191L342 186V193L332 197Z"
+        fill="#85543c"
+      />
 
-      <g>
-        <path
-          d="M108 74Q108 66 116 64H143Q152 66 152 74V153Q130 164 108 153Z"
-          fill={`url(#${glassId})`}
-          stroke="#b8bcb3"
-        />
-        <path d="M108 106Q130 111 152 106V153Q130 164 108 153Z" fill="#fffdf7" opacity="0.92" />
-        <rect x="108" y="52" width="44" height="24" rx="8" fill={`url(#${capId})`} />
-        <ellipse cx="130" cy="56" rx="20" ry="5" fill="#e2e5de" />
-        <g fill="#6d7169">
-          <circle cx="123" cy="56" r="1.1" />
-          <circle cx="130" cy="54" r="1.1" />
-          <circle cx="137" cy="56" r="1.1" />
+      {/* The lettering, QR and joints follow the incline of the front panel. */}
+      <g transform="matrix(1 .165 -.29 1 36 111)">
+        <path d="M0 0H252V74H0Z" fill="#291711" />
+        <path d="M5 3H247V68H5Z" fill={paint("walnut")} />
+        <path d="M5 3H247V68H5Z" fill={paint("grain")} />
+        <path d="M5 3H247" stroke="#c28c67" strokeWidth="1.2" />
+        <path d="M5 67H247" stroke="#b37955" strokeOpacity=".6" />
+        {[14, 36, 58].map((y) => (
+          <g key={y} transform={`translate(0 ${y})`}>
+            <path d="M0 0H7V10H0ZM245 0H252V10H245Z" fill="#382019" />
+            <path d="M0 1H5V9H0ZM247 1H252V9H247Z" fill="#926044" />
+          </g>
+        ))}
+        <g transform="translate(78 10)">
+          <rect width="51" height="51" rx="3" fill="#fffdf7" />
+          <path transform="translate(5.5 5.5) scale(1.6)" d={qrPath} fill="#211c19" />
+        </g>
+        <g fill="#fff5e3" fontFamily="Inter Variable, Inter, Arial, sans-serif">
+          <text x="140" y="33" fontWeight="700" fontSize="16" letterSpacing="-.7">
+            TableRefit.
+          </text>
+          <text x="140" y="48" fontWeight="500" fontSize="10">
+            Scan &amp; bestel
+          </text>
         </g>
       </g>
-
-      <g>
-        <path
-          d="M183 65Q183 57 191 55H218Q227 57 227 65V145Q205 156 183 145Z"
-          fill={`url(#${glassId})`}
-          stroke="#b8bcb3"
-        />
-        <path d="M183 86Q205 91 227 86V145Q205 156 183 145Z" fill={`url(#${pepperId})`} />
-        <rect x="183" y="43" width="44" height="24" rx="8" fill={`url(#${capId})`} />
-        <ellipse cx="205" cy="47" rx="20" ry="5" fill="#e2e5de" />
-        <g fill="#6d7169">
-          <circle cx="198" cy="47" r="1.1" />
-          <circle cx="205" cy="45" r="1.1" />
-          <circle cx="212" cy="47" r="1.1" />
-        </g>
-      </g>
-
-      <path d="M146 210 166 157 314 130 333 181Z" fill={`url(#${faceId})`} stroke="#b79e78" />
-      <path d="M146 210 166 157 314 130 333 181Z" fill={`url(#${grainId})`} />
-
-      <g transform="translate(202 153) skewY(-10)">
-        <rect width="34" height="34" rx="2.5" fill="#ffffff" />
-        <g fill="#1c1f1c">
-          <path d="M3 3h10v10H3z M21 3h10v10H21z M3 21h10v10H3z M15 15h4v4h-4z M21 17h4v8h-4z M27 21h4v4h-4z M16 27h5v4h-5z M27 29h4v2h-4z M16 4h3v7h-3z M4 16h7v3H4z" />
-          <path d="M5 5h6v6H5z M23 5h6v6h-6z M5 23h6v6H5z" fill="#ffffff" />
-          <path d="M7 7h2v2H7z M25 7h2v2h-2z M7 25h2v2H7z" />
-        </g>
-      </g>
-
-      <text
-        x="245"
-        y="157"
-        transform="rotate(-10 245 157)"
-        fontSize="9"
-        fontWeight="700"
-        fill="#2e2a23"
-      >
-        TableRefit.
-      </text>
-      <text
-        x="245"
-        y="169"
-        transform="rotate(-10 245 169)"
-        fontSize="6"
-        fontWeight="500"
-        fill="#534a3d"
-      >
-        Scan &amp; bestel
-      </text>
     </svg>
   );
 }
