@@ -1,14 +1,25 @@
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
-import { formatEuro, HERO_PHONE_COPY, PREVIEW_DISHES, type HomePreviewLang } from "../home-data";
+import {
+  formatEuro,
+  HERO_PHONE_COPY,
+  MAX_PREVIEW_QUANTITY,
+  PREVIEW_DISHES,
+  type HomePreviewLang,
+  type OrderQuantities,
+} from "../home-data";
 import { DishIcon } from "./DishIcons";
 import { TableHolderIllustration } from "./TableHolderIllustration";
 
 const LANGS: readonly HomePreviewLang[] = ["NL", "FR", "EN"];
 
-export function HeroProductStage() {
+export function HeroProductStage({
+  onViewOrder,
+}: {
+  onViewOrder: (quantities: OrderQuantities) => void;
+}) {
   const [lang, setLang] = useState<HomePreviewLang>("NL");
-  const [counts, setCounts] = useState<Record<string, number>>({ stew: 1 });
+  const [counts, setCounts] = useState<OrderQuantities>({ stew: 1 });
   const [lastAdded, setLastAdded] = useState<string | null>(null);
 
   const copy = HERO_PHONE_COPY[lang];
@@ -21,13 +32,13 @@ export function HeroProductStage() {
   const addDish = (dishId: string, dishLabel: string) => {
     setCounts((prev) => ({
       ...prev,
-      [dishId]: Math.min((prev[dishId] ?? 0) + 1, 9),
+      [dishId]: Math.min((prev[dishId] ?? 0) + 1, MAX_PREVIEW_QUANTITY),
     }));
     setLastAdded(dishLabel);
   };
 
   return (
-    <div className="home-stage-surface relative isolate overflow-hidden rounded-[18px] px-4 pb-11 pt-14 sm:min-h-[490px] sm:px-6 sm:pb-8 sm:pt-14">
+    <div className="home-stage-surface @container relative isolate overflow-hidden rounded-[18px] px-4 pb-11 pt-14 sm:px-6">
       <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.13em] text-[var(--home-muted)] sm:inset-x-6 sm:top-5">
         <span>HET TABLEREFIT-SYSTEEM</span>
         <span className="inline-flex items-center gap-1.5 tracking-normal text-[11px] font-medium">
@@ -36,9 +47,8 @@ export function HeroProductStage() {
         </span>
       </div>
 
-      {/* Responsive composition: stacked cleanly on mobile, layered studio stage on sm+ */}
-      <div className="relative z-10 flex flex-col items-center gap-4 sm:block sm:h-[420px]">
-        <div className="home-phone-tilt relative z-20 w-[232px] rounded-[31px] bg-[#161816] p-[7px] shadow-[0_28px_46px_-14px_rgba(22,25,21,0.28),0_6px_14px_rgba(22,25,21,0.16)] sm:absolute sm:left-[5%] sm:top-2 sm:w-[228px] lg:left-[6%]">
+      <div className="relative z-10 flex flex-col items-center gap-4 @min-[520px]:block @min-[520px]:h-[420px]">
+        <div className="home-phone-tilt relative z-20 w-[232px] rounded-[31px] bg-[#161816] p-[7px] shadow-[0_28px_46px_-14px_rgba(22,25,21,0.28),0_6px_14px_rgba(22,25,21,0.16)] @min-[520px]:absolute @min-[520px]:left-[5%] @min-[520px]:top-2 @min-[520px]:w-[228px]">
           <div className="relative flex h-[390px] flex-col overflow-hidden rounded-[24px] bg-[var(--home-white)] px-3 pb-3 pt-3">
             <div
               className="absolute left-1/2 top-2 h-[15px] w-[58px] -translate-x-1/2 rounded-full bg-[#121412]"
@@ -116,9 +126,10 @@ export function HeroProductStage() {
                     </div>
                     <button
                       type="button"
+                      disabled={qty >= MAX_PREVIEW_QUANTITY}
                       onClick={() => addDish(dish.id, name)}
                       aria-label={`${name} toevoegen aan voorbeeld`}
-                      className={`grid h-6 w-6 shrink-0 place-items-center rounded-[6px] text-[10px] font-bold transition-colors ${
+                      className={`grid h-6 w-6 shrink-0 place-items-center rounded-[6px] text-[10px] font-bold transition-colors disabled:cursor-not-allowed ${
                         qty > 0
                           ? "bg-[var(--home-ink)] text-white"
                           : "bg-[var(--home-sage-50)] text-[var(--home-ink)] hover:bg-[var(--home-sage-200)]"
@@ -133,6 +144,7 @@ export function HeroProductStage() {
 
             <a
               href="#simulatie"
+              onClick={() => onViewOrder(counts)}
               className="mt-auto flex w-full items-center justify-between rounded-[9px] bg-[var(--home-ink)] px-3 py-2.5 text-[10px] font-semibold text-white transition-colors hover:bg-[#2d312d]"
             >
               <span>
@@ -143,10 +155,10 @@ export function HeroProductStage() {
           </div>
         </div>
 
-        {/* Floating kitchen confirmation toast: docked below phone on mobile, top-right on sm+ */}
+        {/* Dock below the phone until the stage has room for both side by side. */}
         <div
           aria-live="polite"
-          className="z-30 flex w-full max-w-[264px] items-center gap-2.5 rounded-[12px] border border-[var(--home-line)] bg-[var(--home-white)] px-3.5 py-3 shadow-[0_14px_28px_-8px_rgba(22,25,21,0.12)] sm:absolute sm:right-4 sm:top-10 sm:w-[232px] lg:right-5"
+          className="z-30 flex w-full max-w-[264px] items-center gap-2.5 rounded-[12px] border border-[var(--home-line)] bg-[var(--home-white)] px-3.5 py-3 shadow-[0_14px_28px_-8px_rgba(22,25,21,0.12)] @min-[520px]:absolute @min-[520px]:right-4 @min-[520px]:top-10 @min-[520px]:w-[232px]"
         >
           <span
             aria-hidden
@@ -165,7 +177,7 @@ export function HeroProductStage() {
         </div>
 
         {/* Physical wooden salt & pepper QR holder */}
-        <div className="pointer-events-none relative z-10 w-[86%] max-w-[300px] drop-shadow-[0_18px_14px_rgba(40,38,30,0.16)] sm:absolute sm:-right-3 sm:bottom-3 sm:w-[66%] sm:max-w-none lg:-right-2">
+        <div className="pointer-events-none relative z-10 w-[86%] max-w-[300px] drop-shadow-[0_18px_14px_rgba(40,38,30,0.16)] @min-[520px]:absolute @min-[520px]:-right-3 @min-[520px]:bottom-3 @min-[520px]:w-[66%] @min-[520px]:max-w-none">
           <TableHolderIllustration />
         </div>
       </div>

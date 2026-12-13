@@ -1,4 +1,7 @@
 export type HomePreviewLang = "NL" | "FR" | "EN";
+export type OrderQuantities = Readonly<Record<string, number>>;
+
+export const MAX_PREVIEW_QUANTITY = 9;
 
 export type DishIconKey = "stew" | "croquettes" | "lemonade";
 

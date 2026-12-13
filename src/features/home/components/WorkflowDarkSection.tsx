@@ -1,13 +1,10 @@
-import { useState } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { WORKFLOW_PILLARS, WORKFLOW_STEPS } from "../home-data";
 import { Reveal } from "./Reveal";
 
 export function WorkflowDarkSection({ demo }: { demo: boolean }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const currentStep = WORKFLOW_STEPS[activeIndex] ?? WORKFLOW_STEPS[0];
-
   return (
     <section
       id="hoe-het-werkt"
@@ -30,61 +27,50 @@ export function WorkflowDarkSection({ demo }: { demo: boolean }) {
           </div>
         </Reveal>
 
-        {/* Interactive 5-step process rail */}
-        <div
-          className="mb-4 flex flex-wrap gap-2"
-          role="tablist"
-          aria-label="Vijf stappen van tafel tot bediening"
-        >
-          {WORKFLOW_STEPS.map((step, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <button
-                key={step.index}
-                id={`workflow-tab-${step.index}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls="workflow-detail-panel"
-                onClick={() => setActiveIndex(index)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-[9px] border px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-                  isActive
-                    ? "border-[#4b5447] bg-[#252a24] text-white"
-                    : "border-[var(--home-charcoal-line)] bg-[var(--home-charcoal-surface)] text-[#a5aaa2] hover:border-[#424840] hover:text-white"
-                }`}
-              >
-                <span className={isActive ? "text-[#c2d1b6]" : "text-[#7c8279]"}>{step.index}</span>
-                <span>{step.shortLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Synchronized active step highlight strip */}
-        {currentStep && (
-          <div
-            id="workflow-detail-panel"
-            role="tabpanel"
-            aria-labelledby={`workflow-tab-${currentStep.index}`}
-            className="mb-4 flex flex-col justify-between gap-4 rounded-[12px] border border-[var(--home-charcoal-line)] bg-[var(--home-charcoal-surface)] p-5 sm:flex-row sm:items-center sm:px-6 sm:py-5"
+        <Tabs.Root defaultValue="01">
+          <Tabs.List
+            loop
+            className="mb-4 flex flex-wrap gap-2"
+            aria-label="Vijf stappen van tafel tot bediening"
           >
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-[0.12em] text-[#9fa59b]">
-                {currentStep.actor}
-              </p>
-              <p className="mt-1.5 text-[20px] font-bold tracking-[-0.03em] text-white sm:text-[22px]">
-                {currentStep.title}
-              </p>
-              <p className="mt-1.5 max-w-[600px] text-[13.5px] leading-[1.6] text-[#a9aea6]">
-                {currentStep.description}
-              </p>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#3c4439] bg-[#232822] px-3.5 py-1.5 text-[11.5px] font-medium text-[#c5d4b9] sm:self-center">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--home-sage-500)]" aria-hidden />
-              {currentStep.detail}
-            </span>
-          </div>
-        )}
+            {WORKFLOW_STEPS.map((step) => (
+              <Tabs.Trigger
+                key={step.index}
+                value={step.index}
+                className="group inline-flex shrink-0 items-center gap-2 rounded-[9px] border border-[var(--home-charcoal-line)] bg-[var(--home-charcoal-surface)] px-3.5 py-2 text-[12px] font-semibold text-[#a5aaa2] transition-colors hover:border-[#424840] hover:text-white data-[state=active]:border-[#4b5447] data-[state=active]:bg-[#252a24] data-[state=active]:text-white"
+              >
+                <span className="text-[#7c8279] group-data-[state=active]:text-[#c2d1b6]">
+                  {step.index}
+                </span>
+                <span>{step.shortLabel}</span>
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+
+          {WORKFLOW_STEPS.map((step) => (
+            <Tabs.Content
+              key={step.index}
+              value={step.index}
+              className="mb-4 flex flex-col justify-between gap-4 rounded-[12px] border border-[var(--home-charcoal-line)] bg-[var(--home-charcoal-surface)] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-sage-500)] sm:flex-row sm:items-center sm:px-6 sm:py-5"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold tracking-[0.12em] text-[#9fa59b]">
+                  {step.actor}
+                </p>
+                <p className="mt-1.5 text-[20px] font-bold tracking-[-0.03em] text-white sm:text-[22px]">
+                  {step.title}
+                </p>
+                <p className="mt-1.5 max-w-[600px] text-[13.5px] leading-[1.6] text-[#a9aea6]">
+                  {step.description}
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#3c4439] bg-[#232822] px-3.5 py-1.5 text-[11.5px] font-medium text-[#c5d4b9] sm:self-center">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--home-sage-500)]" aria-hidden />
+                {step.detail}
+              </span>
+            </Tabs.Content>
+          ))}
+        </Tabs.Root>
 
         {/* Signature 3-column hairline architectural grid matching prototype */}
         <div className="grid gap-px overflow-hidden rounded-[12px] border border-[var(--home-charcoal-line)] bg-[var(--home-charcoal-line)] md:grid-cols-3">

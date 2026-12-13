@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight, Check, Clock, MonitorCheck, Smartphone } from "lucide-react";
+import type { OrderQuantities } from "../home-data";
 import { HeroProductStage } from "./HeroProductStage";
 
 const MICRO_POINTS = [
@@ -23,7 +24,13 @@ const VALUE_STRIP = [
   },
 ] as const;
 
-export function HeroSection({ demo }: { demo: boolean }) {
+export function HeroSection({
+  demo,
+  onViewOrder,
+}: {
+  demo: boolean;
+  onViewOrder: (quantities: OrderQuantities) => void;
+}) {
   return (
     <section className="mx-auto max-w-[1280px] px-5 pt-10 sm:px-8 sm:pt-14 lg:px-14 lg:pt-[72px]">
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:gap-10 xl:gap-12">
@@ -41,8 +48,8 @@ export function HeroSection({ demo }: { demo: boolean }) {
           </h1>
 
           <p className="mt-6 max-w-[440px] text-[16.5px] leading-[1.62] text-[var(--home-muted)] sm:text-[17.5px]">
-            Van tafel tot keuken. Eén peper- en zouthouder met QR-code verbindt uw gasten, bediening
-            en keuken in één rustig systeem. Afrekenen blijft vertrouwd via uw eigen kassa.
+            Bestellen aan tafel via QR, zonder app. Eén peper- en zouthouder verbindt uw gasten,
+            bediening en keuken in één systeem. Afrekenen blijft via uw eigen kassa.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8">
@@ -82,7 +89,7 @@ export function HeroSection({ demo }: { demo: boolean }) {
           </ul>
         </div>
 
-        <HeroProductStage />
+        <HeroProductStage onViewOrder={onViewOrder} />
       </div>
 
       <div className="mt-10 grid border-y border-[var(--home-line)] py-5 md:mt-12 md:grid-cols-3 md:py-6">

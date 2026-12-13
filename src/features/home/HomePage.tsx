@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { isDemoEnabled } from "@/lib/demo";
 import { BentoSection } from "./components/BentoSection";
 import { HeroSection } from "./components/HeroSection";
@@ -6,9 +7,21 @@ import { HomeHeader } from "./components/HomeHeader";
 import { InteractiveSimulationSection } from "./components/InteractiveSimulationSection";
 import { PlatformAccessSection } from "./components/PlatformAccessSection";
 import { WorkflowDarkSection } from "./components/WorkflowDarkSection";
+import type { OrderQuantities } from "./home-data";
 
 export function HomePage() {
   const demo = isDemoEnabled();
+  const [previewOrder, setPreviewOrder] = useState<{
+    quantities: OrderQuantities;
+    revision: number;
+  }>();
+
+  const viewPreviewOrder = (quantities: OrderQuantities) => {
+    setPreviewOrder((previous) => ({
+      quantities,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+  };
 
   return (
     <div className="home-page flex min-h-screen flex-col overflow-x-clip">
@@ -22,10 +35,14 @@ export function HomePage() {
       <HomeHeader demo={demo} />
 
       <main id="main-content" className="flex-1">
-        <HeroSection demo={demo} />
+        <HeroSection demo={demo} onViewOrder={viewPreviewOrder} />
         <BentoSection />
         <WorkflowDarkSection demo={demo} />
-        <InteractiveSimulationSection demo={demo} />
+        <InteractiveSimulationSection
+          key={previewOrder?.revision ?? 0}
+          demo={demo}
+          initialQuantities={previewOrder?.quantities}
+        />
         <PlatformAccessSection demo={demo} />
       </main>
 

@@ -1,15 +1,27 @@
 import { useState } from "react";
 import { ArrowRight, Check, Minus, Plus, RotateCcw } from "lucide-react";
-import { formatEuro, PREVIEW_DISHES, SIM_STAGE_LABELS, type SimStage } from "../home-data";
+import {
+  formatEuro,
+  MAX_PREVIEW_QUANTITY,
+  PREVIEW_DISHES,
+  SIM_STAGE_LABELS,
+  type OrderQuantities,
+  type SimStage,
+} from "../home-data";
 import { DishIcon } from "./DishIcons";
 import { Reveal } from "./Reveal";
 import { SimulationKitchenPanel } from "./SimulationKitchenPanel";
 
-export function InteractiveSimulationSection({ demo }: { demo: boolean }) {
-  const [quantities, setQuantities] = useState<Record<string, number>>({
-    stew: 1,
-    lemonade: 1,
-  });
+const DEFAULT_QUANTITIES = { stew: 1, lemonade: 1 };
+
+export function InteractiveSimulationSection({
+  demo,
+  initialQuantities = DEFAULT_QUANTITIES,
+}: {
+  demo: boolean;
+  initialQuantities?: OrderQuantities | undefined;
+}) {
+  const [quantities, setQuantities] = useState(initialQuantities);
   const [stage, setStage] = useState<SimStage>("draft");
 
   const selectedItems = PREVIEW_DISHES.filter((d) => (quantities[d.id] ?? 0) > 0);
@@ -20,13 +32,13 @@ export function InteractiveSimulationSection({ demo }: { demo: boolean }) {
     if (stage !== "draft") return;
     setQuantities((prev) => ({
       ...prev,
-      [id]: Math.max(0, Math.min(5, (prev[id] ?? 0) + delta)),
+      [id]: Math.max(0, Math.min(MAX_PREVIEW_QUANTITY, (prev[id] ?? 0) + delta)),
     }));
   };
 
   const resetSimulation = () => {
     setStage("draft");
-    setQuantities({ stew: 1, lemonade: 1 });
+    setQuantities(initialQuantities);
   };
 
   const advanceKitchen = () => {
@@ -40,6 +52,7 @@ export function InteractiveSimulationSection({ demo }: { demo: boolean }) {
   return (
     <section
       id="simulatie"
+      tabIndex={-1}
       className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 sm:py-20 lg:px-14 lg:py-24"
     >
       <Reveal>
@@ -110,7 +123,7 @@ export function InteractiveSimulationSection({ demo }: { demo: boolean }) {
                         </span>
                         <button
                           type="button"
-                          disabled={stage !== "draft"}
+                          disabled={stage !== "draft" || qty >= MAX_PREVIEW_QUANTITY}
                           onClick={() => adjustQty(dish.id, 1)}
                           aria-label={`Eén ${dish.names.NL} meer`}
                           className="grid h-8 w-8 place-items-center rounded-[8px] border border-[var(--home-line)] text-[var(--home-ink)] transition-colors hover:bg-[var(--home-sage-50)] disabled:cursor-not-allowed disabled:opacity-35"
