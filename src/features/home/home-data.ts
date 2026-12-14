@@ -77,19 +77,19 @@ export const HERO_PHONE_COPY: Record<
   }
 > = {
   NL: {
-    header: "BRASSERIE · TAFEL 04",
+    header: "TAFEL 04",
     greeting: "Waar heeft u zin in?",
     tabs: ["Populair", "Hoofdgerecht", "Dranken"],
     cta: "Bekijk bestelling",
   },
   FR: {
-    header: "BRASSERIE · TABLE 04",
-    greeting: "Que souhaitez-vous ?",
+    header: "TABLE 04",
+    greeting: "Envie de quoi ?",
     tabs: ["Populaire", "Plats", "Boissons"],
     cta: "Voir la commande",
   },
   EN: {
-    header: "BRASSERIE · TABLE 04",
+    header: "TABLE 04",
     greeting: "What would you like?",
     tabs: ["Popular", "Mains", "Drinks"],
     cta: "View order",
@@ -110,67 +110,46 @@ export const WORKFLOW_STEPS: readonly WorkflowStep[] = [
     index: "01",
     shortLabel: "Scan QR-code",
     actor: "01 — AAN TAFEL",
-    title: "De gast scant de tafelhouder.",
+    title: "Eén scan aan tafel.",
     description:
-      "Op elke tafel staat de peper- en zouthouder met een vaste QR-code. Eén scan met de eigen smartphone volstaat — zonder app of registratie.",
-    detail: "Direct geopend in NL, FR of EN",
+      "De gast richt de camera op de QR-code van de peper- en zouthouder. Het menu opent meteen in de browser, zonder app of account.",
+    detail: "Elke QR-code hoort bij één tafel",
   },
   {
     index: "02",
     shortLabel: "Digitaal menu",
     actor: "02 — HET MENU",
-    title: "Rustig kiezen in eigen taal.",
+    title: "Het menu in eigen taal.",
     description:
-      "Gasten bladeren door uw actuele menukaart, filteren op de 14 EU-allergenen en zien meteen welke gerechten beschikbaar zijn.",
-    detail: "14 EU-allergenen · Live beschikbaarheid",
+      "Kies op de telefoon een taal en tik op + bij een gerecht. Op de menukaart van uw zaak kunnen gasten ook de 14 EU-allergenen filteren.",
+    detail: "NL / FR / EN",
   },
   {
     index: "03",
     shortLabel: "Bestel direct",
     actor: "03 — BESTELLING",
-    title: "Bestellen op eigen tempo.",
+    title: "Met één tik toegevoegd.",
     description:
-      "Gasten geven nieuwe rondes door wanneer het hen past, met eventuele opmerkingen of opties per gerecht.",
+      "Gasten kiezen een gerecht, voegen een opmerking toe en geven hun bestelling door. Nog iets nodig? Ze kunnen op elk moment bijbestellen.",
     detail: "Meerdere rondes per bezoek mogelijk",
   },
   {
     index: "04",
     shortLabel: "Keukenscherm",
     actor: "04 — DE KEUKEN",
-    title: "Rechtstreeks op het juiste station.",
+    title: "Meteen in de keuken.",
     description:
-      "Bestellingen verschijnen live op het keukenscherm per station (keuken of bar) met duidelijke wachttijden en statusopvolging.",
+      "De bestelling van tafel 04 verschijnt op het juiste scherm in de keuken of aan de bar. Het team ziet de wachttijd en past de status aan.",
     detail: "Nieuw → In bereiding → Klaar",
   },
   {
     index: "05",
     shortLabel: "Gastvrijheid",
     actor: "05 — DE BEDIENING",
-    title: "Meer tijd voor persoonlijke service.",
+    title: "Tijd om te serveren.",
     description:
-      "Uw team ziet op het zaaloverzicht wanneer een bestelling klaarstaat of een tafel de ober of rekening vraagt. Afrekenen blijft via uw eigen kassa.",
-    detail: "Geen betalingen in de app · Eigen witte kassa",
-  },
-] as const;
-
-export const WORKFLOW_PILLARS = [
-  {
-    tag: "01 — DE GAST",
-    title: "Scan & bestel.",
-    text: "De gast opent het meertalige menu via de QR-code op tafel, filtert allergenen en plaatst bestellingen zonder app.",
-    meta: "NL / FR / EN · 14 allergenen",
-  },
-  {
-    tag: "02 — DE KEUKEN",
-    title: "Ontvang & bereid.",
-    text: "Elke ronde verschijnt live op het keukenscherm met timers, opmerkingen en een duidelijk overzicht per station.",
-    meta: "Keuken & bar · Realtime bonnen",
-  },
-  {
-    tag: "03 — DE BEDIENING",
-    title: "Serveer & verbind.",
-    text: "Minder loopwerk om bestellingen te noteren betekent meer aandacht aan tafel. Afrekenen gebeurt vertrouwd via uw eigen kassa.",
-    meta: "Zaaloverzicht · Eigen kassa",
+      "De bediening krijgt een melding zodra het gerecht klaarstaat. Ook een oproep of een vraag om de rekening verschijnt in het zaaloverzicht.",
+    detail: "Afrekenen via uw eigen witte kassa",
   },
 ] as const;
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { isDemoEnabled } from "@/lib/demo";
 import { BentoSection } from "./components/BentoSection";
 import { HeroSection } from "./components/HeroSection";
@@ -11,6 +11,7 @@ import type { OrderQuantities } from "./home-data";
 
 export function HomePage() {
   const demo = isDemoEnabled();
+  const [session, setSession] = useState(0);
   const [previewOrder, setPreviewOrder] = useState<{
     quantities: OrderQuantities;
     revision: number;
@@ -35,11 +36,17 @@ export function HomePage() {
       <HomeHeader demo={demo} />
 
       <main id="main-content" className="flex-1">
-        <HeroSection demo={demo} onViewOrder={viewPreviewOrder} />
-        <BentoSection />
-        <WorkflowDarkSection demo={demo} />
+        <Fragment key={"visitor-" + session}>
+          <HeroSection onViewOrder={viewPreviewOrder} />
+          <BentoSection />
+          <WorkflowDarkSection onViewOrder={viewPreviewOrder} demo={demo} />
+        </Fragment>
         <InteractiveSimulationSection
           key={previewOrder?.revision ?? 0}
+          onReset={() => {
+            setPreviewOrder(undefined);
+            setSession((value) => value + 1);
+          }}
           demo={demo}
           initialQuantities={previewOrder?.quantities}
         />

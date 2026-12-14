@@ -6,7 +6,7 @@ import { BrandMark } from "./BrandMark";
 const ANCHOR_LINKS = [
   { href: "#het-systeem", label: "Het systeem" },
   { href: "#hoe-het-werkt", label: "Hoe het werkt" },
-  { href: "#simulatie", label: "Live simulatie" },
+  { href: "#simulatie", label: "Simulatie" },
 ] as const;
 
 export function HomeHeader({ demo }: { demo: boolean }) {
@@ -14,7 +14,7 @@ export function HomeHeader({ demo }: { demo: boolean }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--home-line)] bg-white/95 backdrop-blur-xs print:hidden">
-      <div className="mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:h-[82px] sm:px-8 lg:px-14">
+      <div className="mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:h-[74px] sm:px-8 lg:px-14">
         <Link to="/" className="shrink-0" aria-label="TableRefit startpagina">
           <BrandMark />
         </Link>
@@ -29,34 +29,24 @@ export function HomeHeader({ demo }: { demo: boolean }) {
               {item.label}
             </a>
           ))}
-          <Link
-            to="/login"
-            className="whitespace-nowrap text-[13.5px] font-medium text-[var(--home-muted)] transition-colors hover:text-[var(--home-ink)]"
-          >
-            Aanmelden
-          </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          {demo ? (
-            <Link
-              to="/demo"
-              className="home-btn-primary inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[13px] font-semibold sm:h-11 sm:px-5"
-            >
-              <span className="sm:hidden">Demo</span>
-              <span className="hidden sm:inline">Bekijk de demo</span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            </Link>
-          ) : (
-            <Link
-              to="/login"
-              className="home-btn-primary inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[13px] font-semibold sm:h-11 sm:px-5"
-            >
-              <span>Aanmelden</span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            </Link>
-          )}
-
+          <Link
+            to="/login"
+            className="hidden md:inline-flex whitespace-nowrap text-[13.5px] font-medium text-[var(--home-muted)] transition-colors hover:text-[var(--home-ink)]"
+          >
+            Aanmelden
+          </Link>
+          <a
+            href="#simulatie"
+            onClick={() => setMenuOpen(false)}
+            className="home-btn-primary ml-1 inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold sm:ml-4 sm:h-11 sm:px-5"
+          >
+            <span className="sm:hidden">Test</span>
+            <span className="hidden sm:inline">Probeer het zelf</span>
+            <ArrowUpRight size={15} aria-hidden />
+          </a>
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
