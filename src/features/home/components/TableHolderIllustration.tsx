@@ -1,4 +1,3 @@
-import { Shakers } from "./Shakers";
 import { useId } from "react";
 
 type TableHolderIllustrationProps = {
@@ -18,7 +17,7 @@ export function TableHolderIllustration({ className = "w-full" }: TableHolderIll
       viewBox="0 -4 360 265"
       className={className}
       role="img"
-      aria-label="Donkerhouten TableRefit-houder met peper, zout en QR-code"
+      aria-label="Donkerhouten TableRefit-houder met QR-code"
     >
       <defs>
         <linearGradient id={`${id}-walnut`} x2="0.15" y2="1">
@@ -110,7 +109,6 @@ export function TableHolderIllustration({ className = "w-full" }: TableHolderIll
       <path d="M96 83V141" stroke="#341e16" strokeWidth="2" />
 
       <path d="M36 111 96 79 348 120.58 340 124 96 84 43 112Z" fill="#ab7450" />
-      <Shakers />
       {/* End panel and interlocking tabs at the rear edge. */}
       <path d="M288 152.58 348 120.58V190.58L266.54 226.58Z" fill="#291711" />
       <path d="M288 156 344 126V186L269 220Z" fill={paint("side")} />
